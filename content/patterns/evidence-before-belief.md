@@ -291,6 +291,9 @@ new fact — see [rejected-value tombstone](../rejected-value-tombstone/).
 
 [TRACE](../../systems/pruvcode-trace/) binds a finding to the code it names rather than to its source text. A finding linked to a file stores the SHA-256 of the file and of the named definition's lines, and recall labels it `current`, `moved`, `deleted` or `stale` by recomputing both (`memory/freshness.py:41-95`); Git evidence is compared blob to blob with HEAD and the working file (`memory/evidence.py:60-80`). Evidence is a transcript row id or a commit and path, never a copy. A stale finding is labelled and ranked last, not withheld, and `verified` is a flag on the CLI the agent can run (`trace_memory/cli.py:225-226`).
 
+
+[afair](../../systems/afair/) asks its extractor for a quote and refuses the edge when the quote is not in the text. The canonicaliser normalises case and whitespace, requires at least ten characters of the claimed evidence as a substring of the event, and separately refuses an edge whose two endpoints were both created by the same event (`afair/agents/entity_canonicalizer.py:961-1001`, `:1363-1375`). Synthesis key points that cite no record in the cluster are dropped before the write (`afair/agents/living_syntheses.py:941-976`). The quote is checked and discarded: the edge row keeps its source event and not the passage (`afair/substrate/schema.py:263-275`), and tests cover a grounded and an ungrounded relation (`tests/test_entity_canonicalizer.py:1110`, `:1152`).
+
 ### Related: admission gates rather than evidence
 
 These decide what may become a belief — a shared derivation, a confirmation turn,

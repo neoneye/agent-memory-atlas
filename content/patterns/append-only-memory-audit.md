@@ -673,6 +673,9 @@ outlives a person erasure in a table the erasure cannot change.
 
 [Cairn Remembers](../../systems/cairn-remembers/) puts immutability in the database, so the audit only has to cover one column. A `BEFORE UPDATE` trigger on `nodes` refuses any change outside a named set of scheduling columns, a `BEFORE DELETE` trigger refuses every delete, and an identity table defeats `INSERT OR REPLACE` (`cairn/vault.py:599-726`). The one change to whether a node counts is a one-way `void`, and `Vault.void` writes a `void_audit` node with the target and code path in the same transaction, rolling the void back if that write fails (`cairn/vault.py:1480-1503`, `tests/test_void_audit.py:69-88`). The CLI supersede and the backfill reset void without that call and write their own record, a tagged successor and one bulk audit node. Flag, tier and stability changes are unlogged. **When content cannot change, a trigger proves the coverage the audit would otherwise have to claim.**
 
+
+[afair](../../systems/afair/) puts the rule in triggers and keeps its corrections in the same log. `events` and each entity-layer decision table carry a `BEFORE UPDATE` and a `BEFORE DELETE` trigger that abort, and tests issue the raw statements (`afair/substrate/schema.py:46-56`, `tests/test_substrate.py:314-343`). A correction is an `invalidate` event naming the target hash with a reason, and merges, retractions, edge reviews and edge invalidations are rows with an actor and a reason (`afair/agents/invalidation.py:58-86`, `afair/substrate/entities.py:734-790`). The proposal queues sit outside the rule: they are mutable and pruned past a retention window, and a decision the agent makes through `recall(decide=...)` is recorded as `operator`, the same name the MCP path gives a user's own decision (`afair/agents/pruner.py:151`, `afair/substrate/corrections.py:51-54`).
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

@@ -1687,6 +1687,22 @@ tagged successor and one bulk audit node. Flag, tier and stability
 changes are unlogged. <strong>When content cannot change, a trigger
 proves the coverage the audit would otherwise have to
 claim.</strong></p>
+<p><a href="../../systems/afair/">afair</a> puts the rule in triggers
+and keeps its corrections in the same log. <code>events</code> and each
+entity-layer decision table carry a <code>BEFORE UPDATE</code> and a
+<code>BEFORE DELETE</code> trigger that abort, and tests issue the raw
+statements (<code>afair/substrate/schema.py:46-56</code>,
+<code>tests/test_substrate.py:314-343</code>). A correction is an
+<code>invalidate</code> event naming the target hash with a reason, and
+merges, retractions, edge reviews and edge invalidations are rows with
+an actor and a reason (<code>afair/agents/invalidation.py:58-86</code>,
+<code>afair/substrate/entities.py:734-790</code>). The proposal queues
+sit outside the rule: they are mutable and pruned past a retention
+window, and a decision the agent makes through
+<code>recall(decide=...)</code> is recorded as <code>operator</code>,
+the same name the MCP path gives a user's own decision
+(<code>afair/agents/pruner.py:151</code>,
+<code>afair/substrate/corrections.py:51-54</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

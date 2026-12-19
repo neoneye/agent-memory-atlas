@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hostable Python MCP server
+giving all of one person's AI tools a single append-only SQLite vault
+that background workers organise into entities and syntheses.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="afair — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hostable Python MCP
+server giving all of one person's AI tools a single append-only SQLite
+vault that background workers organise into entities and syntheses.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="afair — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hostable Python MCP
+server giving all of one person's AI tools a single append-only SQLite
+vault that background workers organise into entities and syntheses.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>afair — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "afair",
+      "description": "A self-hostable Python MCP server giving all of one person's AI tools a single append-only SQLite vault that background workers organise into entities and syntheses.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">One append-only personal vault for every
+MCP client, where a correction is a new event and the agent that saves
+memories also drains the review queue</p>
+          <h1>afair</h1>
+          <p class="document-deck">A self-hostable Python MCP server
+giving all of one person's AI tools a single append-only SQLite vault
+that background workers organise into entities and syntheses.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/afairai/afair">
+              <span>Source</span>
+              <strong>afairai/afair</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/afairai/afair/commit/9cbebc0aedab52d993db779e71f32021ff4f4c18" title="9cbebc0aedab52d993db779e71f32021ff4f4c18">
+              <span>Analyzed revision</span>
+              <code>9cbebc0a…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/afairai--afair" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>afairai--afair</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0
+in LICENSE, the unmodified licence text, agreeing with pyproject.toml
+and CITATION.cff as AGPL-3.0-or-later; CONTRIBUTING.md takes
+contributions under the same terms with no CLA; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>42,062
+lines of Python in 121 files under afair, 42,319 lines of tests in 122
+files and 4,388 lines under scripts; the dashboard that drives the
+operator routes lives in a private repository and is not in the
+tree</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>480
+commits from 25 May to 6 December 2026, 429 under the author names gowry
+and Gowrynath, 36 by github-actions and 15 by dependabot; version
+0.1.33, tagged v0.1.33 at 11055da, with one lockfile bump after the
+tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,629
+test functions in 122 files under tests, four of them conditional skips;
+ci.yml runs ruff, ruff format, mypy and pytest with coverage on Python
+3.12 and 3.13, and a Docker build</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>afair is a memory server for one person's AI tools. Claude, a coding
+agent and any other MCP client connect to the same vault and use three
+tools, <code>remember</code>, <code>recall</code> and
+<code>observe</code>. Every write is an event in one SQLite file, and a
+set of background workers reads those events to build entities, typed
+edges, temporal classes, daily consolidations and summaries per topic.
+The hosted service at afair.ai and a self-hosted container run the same
+code.</p>
+<p>Three mechanisms stand out. The event log is enforced append-only by
+SQLite triggers that abort any <code>UPDATE</code> or
+<code>DELETE</code> (<code>afair/substrate/schema.py:21-56</code>), and
+the same triggers guard the entity, merge, retraction, review and
+provenance tables. A graph edge is written only when the extraction
+quotes a passage of at least ten characters that appears verbatim in the
+source text (<code>afair/agents/entity_canonicalizer.py:961-970</code>,
+<code>:1363-1375</code>). A living synthesis keeps only key points that
+cite at least one source record
+(<code>afair/agents/living_syntheses.py:941-976</code>).</p>
+<p>The review queue has one door the agent can open. Entity merges,
+retypes, edge reviews, ontology revisions and conflict resolutions all
+wait as proposals, and <code>recall(decide=...)</code> on the same MCP
+server that takes <code>remember</code> confirms or rejects any of them
+(<code>afair/mcp/handlers.py:1755-1764</code>). The guard is a sentence
+in the server instructions, and the decision is recorded as
+<code>operator</code> (<code>afair/mcp/descriptions.py:65</code>,
+<code>afair/substrate/corrections.py:54</code>).
+<code>human_review</code> is withheld for that reason (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p>Two marks: <code>audit_log</code> and <code>negative_eval</code>.
+Withheld: <code>tombstone</code>, <code>trust_state</code>,
+<code>bitemporal</code>, <code>scope_enforced</code> and
+<code>human_review</code>.</p>
+<p>No paper describes the system. <code>VISION.md</code> and the ADRs
+cite other projects' papers as related work
+(<code>VISION.md:431-437</code>).</p>
+<p><strong>Licence.</strong> AGPL-3.0. <code>LICENSE</code> is the
+unmodified licence text, and <code>pyproject.toml:7</code> and
+<code>CITATION.cff</code> both state <code>AGPL-3.0-or-later</code>.
+<code>CONTRIBUTING.md</code> says contributions are licensed under the
+same terms and asks for no CLA. There is no rider and no clause about
+analysis or training. The README describes the hosted service as one
+deployment of this code; the dashboard that calls the operator routes is
+a separate private repository that <code>CONTRIBUTING.md</code> names
+<code>afair-web</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Think of a ledger that is never erased, with clerks who annotate it.
+An <strong>event</strong> is one entry: a remembered fact, an observed
+action, an invalidation, a consolidation or a synthesis. Its id is a
+hash over kind, origin, payload and parents, with the timestamp left
+out, so the same call made twice is one event
+(<code>afair/substrate/payload.py:26-50</code>).</p>
+<p>An <strong>interpretation</strong> is a clerk's note on an event,
+written by a named producer: the extractor's entities, the salience
+score, a conflict flag. The <strong>entity layer</strong> is derived
+from interpretations: <code>entities</code>,
+<code>entity_mentions</code>, <code>entity_edges</code>, and the
+decision tables that change what they mean without editing them,
+<code>entity_merges</code>, <code>entity_retractions</code>,
+<code>edge_reviews</code> and <code>edge_invalidations</code>
+(<code>afair/substrate/schema.py:195-470</code>).</p>
+<p>A <strong>correction</strong> is a later entry, never an edit.
+<code>remember(invalidates=[hash])</code> writes a new event and one
+<code>invalidate</code> event per target, carrying the target hash and a
+reason (<code>afair/mcp/handlers.py:1360-1370</code>,
+<code>afair/agents/invalidation.py:58-86</code>). Recall labels and
+demotes an invalidated hit; it does not remove it
+(<code>afair/mcp/handlers.py:1453-1484</code>).</p>
+<p>A <strong>proposal</strong> is a question a worker wants answered:
+two entities that look like one, an edge with low confidence, two events
+that contradict. Proposals sit in mutable queue tables until a decision
+appends the outcome.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A write is an event at once; workers derive the graph and syntheses later; corrections and decisions append, and recall demotes rather than withholds</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A write is an event at once; workers derive the graph and syntheses later; corrections and decisions append, and recall demotes rather than withholds
+flowchart TD
+  client[&quot;MCP client:&lt;br/&gt;Claude, coding agent,&lt;br/&gt;any MCP tool&quot;]
+  client --&gt; verbs{&quot;which verb&quot;}
+  verbs --&gt;|&quot;remember,&lt;br/&gt;observe&quot;| ev[&quot;events row:&lt;br/&gt;content-hashed,&lt;br/&gt;triggers refuse&lt;br/&gt;UPDATE and DELETE&quot;]
+  ev --&gt; fts[&quot;FTS5 row in the&lt;br/&gt;same transaction&quot;]
+  ev --&gt; ext[&quot;extractor thread:&lt;br/&gt;model call,&lt;br/&gt;interpretation&quot;]
+  ext --&gt; vec[&quot;vector stored&lt;br/&gt;after extraction&quot;]
+  ext --&gt; canon[&quot;canonicaliser:&lt;br/&gt;entities, edges&lt;br/&gt;with a verbatim quote&quot;]
+  canon --&gt; queue[&quot;proposal queues:&lt;br/&gt;merge, retype,&lt;br/&gt;edge, conflict,&lt;br/&gt;ontology&quot;]
+  verbs --&gt;|&quot;remember with&lt;br/&gt;invalidates&quot;| inv[&quot;invalidate event:&lt;br/&gt;target hash, reason&quot;]
+  verbs --&gt;|&quot;recall&quot;| search[&quot;FTS5, vector and&lt;br/&gt;entity-name match&lt;br/&gt;fused by RRF&quot;]
+  fts --&gt; search
+  vec --&gt; search
+  inv --&gt; rerank[&quot;invalidated hit&lt;br/&gt;floored at 0.15,&lt;br/&gt;labelled, kept&quot;]
+  search --&gt; rerank
+  rerank --&gt; hits[&quot;hits with overlay,&lt;br/&gt;caveats, coverage&quot;]
+  verbs --&gt;|&quot;recall with&lt;br/&gt;decide&quot;| decide[&quot;decide_correction:&lt;br/&gt;decided_by operator&quot;]
+  queue --&gt; decide
+  decide --&gt; rows[&quot;merge, retraction,&lt;br/&gt;edge review or&lt;br/&gt;invalidation row&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package has four parts. <code>afair/substrate</code> owns the
+schema, event writes, search, the entity layer, temporal records, the
+belief helpers and every correction primitive. <code>afair/agents</code>
+holds the extractor and the cold-path workers. <code>afair/mcp</code>
+holds the FastMCP server, the tool handlers and descriptions,
+authentication and the operator HTTP routes. <code>afair/eval</code>
+holds the retrieval and memory-quality scorers and a chronological
+replay harness.</p>
+<p><strong>Server.</strong> <code>afair/mcp/server.py</code> registers
+the three tools and a session-start resource
+(<code>afair/mcp/server.py:244-355</code>), and mounts HTTP routes for
+OAuth, token management, import, export, blob upload, the Memory Mirror
+view, the correction list, <code>/internal/decide</code> and
+<code>/internal/correct</code>
+(<code>afair/mcp/server.py:655-674</code>).</p>
+<p><strong>Workers.</strong> <code>build_cold_path_workers</code>
+returns eighteen workers, each with its own interval: the canonicaliser
+every 120 seconds, the conflict resolver every 30 minutes, the
+living-synthesis worker every six hours
+(<code>afair/mcp/server.py:103-147</code>,
+<code>afair/agents/entity_canonicalizer.py:293</code>,
+<code>afair/agents/conflict_resolver.py:349</code>,
+<code>afair/agents/living_syntheses.py:259</code>). The tuner is
+constructed with <code>promote_enabled=False</code>, so it records
+weight proposals without applying them. <code>EntityArticleWorker</code>
+is not in the roster; <code>scripts/rebuild_vault.py</code> runs it.</p>
+<p><strong>Isolation.</strong> <code>SECURITY.md</code> states one vault
+per process, single-tenant by design, as invariant I8. Nothing in the
+vault distinguishes one user from another.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>A <code>Dockerfile</code> and <code>fly.toml.example</code> describe
+the container deployment, and <code>.env.example</code> lists provider
+keys. The default extractor is <code>anthropic/claude-haiku-4-5</code>
+and the default embedding model is
+<code>openai/text-embedding-3-small</code> at 1,536 dimensions
+(<code>afair/settings.py:138</code>, <code>:372</code>). A
+<code>fastembed/</code> prefix switches embeddings to local ONNX
+inference (<code>afair/agents/embedding.py:367-378</code>). SQLCipher
+encrypts the database only on Linux, where
+<code>sqlcipher3-binary</code> is a dependency
+(<code>pyproject.toml:29</code>); blobs are encrypted with AES-256-GCM
+(<code>afair/substrate/encryption.py:5</code>). Nothing was installed
+for this report, so none of this was exercised.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Remember.</strong> <code>remember</code> validates every
+<code>invalidates</code> target before writing anything: it must exist
+and must not itself be an invalidation
+(<code>afair/mcp/handlers.py:1167-1185</code>). <code>asserted_by</code>
+and <code>actor</code> go into the payload and so into the hash
+(<code>afair/mcp/handlers.py:1313-1330</code>). The event is written
+with origin <code>agent</code> through
+<code>write_event_with_status</code>, extraction is scheduled on a fresh
+insert, and the client identity from the HTTP credential is stamped in
+<code>event_provenance</code> either way
+(<code>afair/mcp/handlers.py:163</code>, <code>:1336-1358</code>,
+<code>:1091-1113</code>). The invalidations follow, with the new text as
+the reason (<code>afair/mcp/handlers.py:1360-1370</code>).</p>
+<p><strong>Event write.</strong> <code>write_event_with_status</code>
+hashes the identity, inserts with
+<code>ON CONFLICT(content_hash) DO NOTHING RETURNING</code>, and writes
+the FTS5 row in the same transaction
+(<code>afair/substrate/events.py:82-189</code>, <code>:140</code>).</p>
+<p><strong>Extraction.</strong> <code>schedule_extraction</code> hands
+the event to a four-thread pool
+(<code>afair/agents/extractor.py:67</code>, <code>:205</code>).
+<code>_run_extraction</code> calls the model with a tool schema, writes
+the interpretation, enriches the FTS row, embeds the text, stores the
+vector and records links to similar events
+(<code>afair/agents/extractor.py:590</code>, <code>:653</code>,
+<code>:666</code>, <code>:697-719</code>).</p>
+<p><strong>Canonicalisation.</strong> The canonicaliser resolves entity
+mentions and writes edges. An edge is skipped when its predicate is
+vague, when its evidence quote is absent from the text, when an endpoint
+was not surfaced in this event, and when both endpoints were created by
+this event (<code>afair/agents/entity_canonicalizer.py:958-1001</code>).
+It writes the edge with a computed confidence prior
+(<code>afair/agents/entity_canonicalizer.py:1024-1031</code>).</p>
+<p><strong>Decide.</strong> <code>recall(decide=...)</code> takes up to
+50 decisions and calls <code>decide_correction</code> for each
+(<code>afair/mcp/handlers.py:1755-1764</code>,
+<code>afair/mcp/schemas.py:587</code>). <code>decide_correction</code>
+dispatches on the proposal id and kind to the ontology queue, the
+conflict queue, edge reviews, retractions, merge reviews, retypes and
+merges (<code>afair/substrate/corrections.py:455-605</code>). A conflict
+<code>confirm</code> invalidates the older event and
+<code>retract</code> the newer one
+(<code>afair/substrate/conflict_resolutions.py:249-285</code>).</p>
+<p><strong>Operator correction.</strong> <code>/internal/correct</code>
+calls <code>correct_event</code>, which can write a replacement event
+marked <code>corrects</code>, invalidates the target, deletes a
+synthesis's FTS row and records an <code>observe</code> event
+(<code>afair/mcp/correct_route.py:165</code>,
+<code>afair/substrate/content_corrections.py:150-297</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Events.</strong> <code>events</code> holds id,
+<code>content_hash</code> unique, <code>created_at</code>,
+<code>origin</code>, <code>kind</code>, <code>payload</code>,
+<code>parent_hashes</code> and <code>schema_version</code>, as a STRICT
+table (<code>afair/substrate/schema.py:21-30</code>).
+<code>events_no_update</code> and <code>events_no_delete</code> abort
+with <em>"substrate is append-only (Invariant I2)"</em>
+(<code>afair/substrate/schema.py:46-56</code>). Kinds in use include
+<code>remember</code>, <code>observe</code>, <code>invalidate</code>,
+<code>consolidation</code>, the living synthesis and the entity
+article.</p>
+<p><strong>Interpretations.</strong> <code>interpretations</code>
+refuses every update, and refuses a delete unless the producer starts
+with <code>extractor:</code>, which lets the pruner remove stale failed
+extractions (<code>afair/substrate/schema.py:94-123</code>,
+<code>afair/agents/pruner.py:230</code>).</p>
+<p><strong>Entity layer.</strong> <code>entity_edges</code> has subject,
+predicate, object, <code>valid_from</code>, <code>valid_to</code>,
+<code>discovered_at</code>, <code>discovered_by</code>, the source event
+and a confidence, unique per triple and source event
+(<code>afair/substrate/schema.py:263-275</code>).
+<code>entity_retractions</code> requires a <code>retracted_by</code> and
+a reason and allows one row per entity; <code>edge_reviews</code> has a
+<code>confirm</code> or <code>reject</code> verdict and a
+<code>reviewed_by</code>
+(<code>afair/substrate/schema.py:403-412</code>, <code>:437-444</code>).
+Each of these tables has the same pair of abort triggers.</p>
+<p><strong>Queues.</strong> <code>proposed_corrections</code> carries a
+kind, the entity, evidence, a confidence, a status of
+<code>proposed</code>, <code>confirmed</code>, <code>rejected</code>,
+<code>applied</code> or <code>expired</code>, and
+<code>decided_by</code>
+(<code>afair/substrate/schema.py:539-559</code>).
+<code>proposed_ontology_revisions</code> and
+<code>proposed_conflict_resolutions</code> carry the same status,
+<code>decided_at</code> and <code>decided_by</code> columns
+(<code>afair/substrate/schema.py:1045</code>, <code>:1086</code>). These
+are mutable, and the pruner deletes decided rows past a retention window
+(<code>afair/agents/pruner.py:151</code>, <code>:167</code>).</p>
+<p><strong>Provenance and time.</strong> <code>event_provenance</code>
+records the authenticated client, the auth kind and the verb per event,
+append-only (<code>afair/substrate/schema.py:1152-1176</code>).
+<code>event_temporal</code> stores a class from eight values, an
+inferred event time and a relevance horizon
+(<code>afair/substrate/schema.py:783</code>,
+<code>afair/substrate/temporal.py:31-40</code>).</p>
+<p><strong>Telemetry.</strong> <code>pipeline_events</code> and
+<code>observability_snapshots</code> had their append-only triggers
+dropped and are pruned by age
+(<code>afair/substrate/schema.py:584-612</code>,
+<code>afair/agents/pruner.py:191-227</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>recall</code> has three modes: lookup by id or hash, browse
+with no query, and search
+(<code>afair/mcp/handlers.py:1672-2100</code>).</p>
+<p><strong>Arms.</strong> A query of a few short tokens is first matched
+against entity surface forms and canonical names, exactly and
+case-insensitively (<code>afair/mcp/handlers.py:1001-1050</code>). FTS5
+matches an OR of the quoted tokens ordered by rank
+(<code>afair/substrate/search.py:59-84</code>). At depth
+<code>normal</code> the query is embedded and searched in
+<code>events_vec</code>, and the three lists are fused by reciprocal
+rank with k = 60 (<code>afair/substrate/search.py:87-144</code>,
+<code>afair/mcp/handlers.py:1965-1990</code>). If the embedding does not
+return within two seconds, recall serves FTS and entity hits and says so
+in a note (<code>afair/mcp/handlers.py:193</code>,
+<code>:1941</code>).</p>
+<p><strong>Reordering.</strong> A query with temporal intent is resorted
+newest first. Invalidations are attached to every hit, and unless depth
+is <code>deep</code>, each hit's position is scaled by its temporal
+relevance, with an invalidated hit given a 0.15 factor
+(<code>afair/mcp/handlers.py:2004-2020</code>, <code>:1447-1484</code>).
+The docstring states the rule: <em>"Never excludes anything"</em>. A
+superseded synthesis or entity article is the one exception, and
+<code>_article_first_order</code> drops it
+(<code>afair/mcp/handlers.py:1641-1668</code>).</p>
+<p><strong>Overlay.</strong> Each hit carries its canonical entities,
+resolved through merges, with retracted entities skipped, and its
+non-invalidated edges with a trust label and confidence
+(<code>afair/mcp/handlers.py:771-978</code>,
+<code>afair/substrate/entities.py:1002-1033</code>). A coverage block
+lists caveats for thin, stale, unresolved, invalidated or low-confidence
+evidence (<code>afair/mcp/handlers.py:1541-1640</code>).</p>
+<p><strong>Session start.</strong> The resource returns the ten most
+salient events, eight open threads and up to eight items coming due
+within 30 days, cached for 60 seconds
+(<code>afair/mcp/resources.py:84-97</code>, <code>:129-183</code>).
+Neither <code>_read_top_salient</code> nor
+<code>upcoming_temporal</code> reads invalidations, so a superseded
+memory with a high salience score is presented as <em>"already-known
+context"</em> (<code>afair/mcp/resources.py:242-291</code>,
+<code>afair/substrate/temporal.py:374-401</code>).</p>
+<p><strong>Scope.</strong> The <code>scope</code> argument is described
+as reserved and a no-op, and the handler docstring agrees
+(<code>afair/mcp/descriptions.py:209-210</code>,
+<code>afair/mcp/handlers.py:1711-1712</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The hot path writes and returns. A remembered event is searchable
+through FTS5 as soon as the call commits; it reaches the vector arm and
+the entity layer after the extractor has run
+(<code>afair/substrate/events.py:82-189</code>,
+<code>afair/agents/extractor.py:697-719</code>).</p>
+<p><strong>Grounding.</strong> The extractor's relations reach the graph
+only through the canonicaliser's gates. The evidence check normalises
+whitespace and case and requires the quote as a substring of the event's
+text; shorter than ten characters or empty fails closed
+(<code>afair/agents/entity_canonicalizer.py:1363-1375</code>). The quote
+itself is not stored on the edge; the edge keeps its source event id
+(<code>afair/substrate/schema.py:263-275</code>).</p>
+<p><strong>Syntheses.</strong> The living-synthesis worker selects
+source events that have no invalidation, up to 40 per cluster and six
+syntheses per run (<code>afair/agents/living_syntheses.py:66-77</code>).
+Each key point must cite a record in the cluster or it is dropped
+(<code>afair/agents/living_syntheses.py:941-976</code>). A new synthesis
+invalidates the prior one and deletes its FTS row
+(<code>afair/agents/living_syntheses.py:1046-1078</code>).</p>
+<p><strong>Conflicts.</strong> The conflict resolver sends up to eight
+pairs per run to a model, writes a <code>conflict_flag</code>
+interpretation and enqueues a proposal; it does not invalidate anything
+itself (<code>afair/agents/conflict_resolver.py:59-65</code>,
+<code>:579</code>, <code>:627</code>).</p>
+<p><strong>Automatic invalidation.</strong> The edge scorer expires
+edges that were never served and have low confidence, and a noise sweep
+expires edges sourced from observations or transient events, both as
+<code>edge_invalidations</code> with a named producer
+(<code>afair/agents/edge_scorer.py:650-672</code>,
+<code>:745-770</code>). An invalidated event cascades to the edges
+sourced from it
+(<code>afair/agents/entity_canonicalizer.py:1408-1435</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Every remembered event costs one extraction call and one embedding
+call at the defaults. The canonicaliser and temporal worker each allow
+up to eight model calls per cycle, the conflict resolver eight pairs,
+and the synthesis worker six syntheses
+(<code>afair/agents/entity_canonicalizer.py:159</code>,
+<code>afair/agents/temporal.py:52</code>,
+<code>afair/agents/living_syntheses.py:77</code>). An optional daily
+background budget in dollars is read from the environment
+(<code>afair/settings.py:141-146</code>). No cost figure was measured
+here.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is three tools and one resource. A golden file,
+<code>tests/goldens/mcp_surface.json</code>, pins the tool schemas.</p>
+<p><strong>Instructions.</strong> The server instructions tell the model
+not to ask before saving: <em>"Just save it."</em>
+(<code>afair/mcp/descriptions.py:57</code>). They say to fetch proposals
+only when the user asks for a review and to apply the answers with
+<code>recall(decide=...)</code>, ending <em>"Never decide without an
+explicit answer"</em> (<code>afair/mcp/descriptions.py:61-65</code>).
+The session-start payload repeats this
+(<code>afair/mcp/resources.py:159-165</code>). Both are requests to a
+model.</p>
+<p><strong>Assertion fields.</strong> <code>asserted_by</code> takes
+<code>user</code> or <code>model</code>, and the description calls it
+<em>"Advisory provenance only"</em> that cannot raise a derived fact's
+trust (<code>afair/mcp/descriptions.py:133-138</code>). The code agrees:
+<code>assertion_entrenchment</code> maps <code>user</code> to a tier
+that the auto-confirm gate treats exactly like a model's
+(<code>afair/substrate/belief.py:184-234</code>).</p>
+<p><strong>Feedback.</strong> <code>recall(feedback=...)</code> records
+which hits were useful into the tuner's state, and a read-only token may
+send it (<code>afair/mcp/server.py:299-305</code>).</p>
+<p><strong>Hooks.</strong>
+<code>scripts/claude_code_hooks/session_start.py</code> calls
+<code>recall(stats=True)</code> and places the result in Claude Code's
+additional context.</p>
+<p><strong>Write scope.</strong> <code>enforce_write_scope</code>
+refuses a read-scoped token on <code>remember</code>,
+<code>observe</code> and a non-empty <code>decide</code>. With no
+authentication configured, it allows the call
+(<code>afair/mcp/auth.py:122-158</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><code>SECURITY.md</code> asks for reports by email or GitHub private
+reporting, and describes a single-tenant vault, SQLCipher at rest when a
+key is set and authentication required in production. The marks are read
+against that model.</p>
+<p><strong><code>audit_log</code>: awarded.</strong> <code>events</code>
+is a named table that cannot be updated or deleted
+(<code>afair/substrate/schema.py:46-56</code>), with tests that issue
+the raw SQL (<code>tests/test_substrate.py:314-343</code>). An agent's
+correction is an <code>invalidate</code> event with target, reason and
+lineage; an operator correction adds a <code>corrects</code> event and
+an <code>observe</code> event naming the action
+(<code>afair/agents/invalidation.py:58-86</code>,
+<code>afair/substrate/content_corrections.py:150-297</code>). Merges,
+retractions, edge reviews and edge invalidations carry an actor and a
+reason under the same triggers
+(<code>afair/substrate/entities.py:734-790</code>). Three limits. The
+queue tables are mutable and pruned. Origin is a constant
+<code>agent</code> for every MCP write, and an MCP decision is stamped
+<code>operator</code>, while <code>event_provenance</code> records the
+authenticated client separately (<code>afair/mcp/handlers.py:163</code>,
+<code>afair/substrate/corrections.py:54</code>).</p>
+<p><strong><code>negative_eval</code>: awarded.</strong> See <a
+href="#10-tests-evals-and-benchmarks">section 10</a>.</p>
+<p><strong><code>human_review</code>: withheld.</strong> Every queue is
+decided by <code>decide_correction</code>, and the agent reaches it
+through <code>recall(decide=...)</code>, the same server and token as
+<code>remember</code> (<code>afair/mcp/handlers.py:1755-1764</code>). A
+test confirms a retype that way and asserts the kind changed
+(<code>tests/test_corrections.py:625-639</code>). What stands between
+the model and the verb is the instruction quoted in <a
+href="#8-agent-integration">section 8</a>. The dashboard route is
+authorised by the master bearer or a dashboard session and stamps
+<code>operator:dashboard</code>
+(<code>afair/mcp/internal_auth.py:81-84</code>,
+<code>afair/mcp/corrections_route.py:41</code>); it is a second door,
+not a replacement. The comment on <code>DECIDED_BY_OPERATOR</code> calls
+the MCP client the only decision path, beside that route
+(<code>afair/substrate/corrections.py:51-54</code>).</p>
+<p><strong><code>trust_state</code>: withheld.</strong>
+<code>TrustState</code> has <code>confirmed</code>,
+<code>auto_confirmed</code>, <code>proposed</code> and
+<code>rejected</code>, but it is computed per edge at read time and its
+one caller puts it in the overlay as a label
+(<code>afair/substrate/belief.py:48-55</code>, <code>:237-266</code>,
+<code>afair/mcp/handlers.py:942-950</code>). An invalidated event is
+ranked lower and served. What is withheld, retracted entities and
+invalidated edges, is decided by the presence of a decision row against
+one record, which is closer to a soft delete than to a status.</p>
+<p><strong><code>tombstone</code>: withheld.</strong> An invalidation is
+keyed on one event's hash, and that hash covers the payload with its
+context, actor and <code>asserted_by</code>
+(<code>afair/substrate/payload.py:26-50</code>). A rejected edge is
+invalidated by id, and the canonicaliser reads no edge review before
+writing the same triple from a new event; the belief module says so,
+<em>"Re-asserting a retracted belief is a fresh edge"</em>
+(<code>afair/substrate/belief.py:259-260</code>). The nearest mechanism
+is key-point suppression: a review keyed on the SHA-256 of normalised
+point text, carried forward to later syntheses of the same cluster
+(<code>afair/substrate/content_corrections.py:133-147</code>,
+<code>:502-598</code>). It reaches the synthesis model as <em>"Do not
+restate any of them"</em>, and <code>_resolve_key_points</code> does not
+compare its output with the suppressed digests
+(<code>afair/agents/living_syntheses.py:822-849</code>,
+<code>:941-976</code>). Only the Memory Mirror route reads the
+suppression for display
+(<code>afair/mcp/memory_mirror_route.py:199</code>).</p>
+<p><strong><code>bitemporal</code>: withheld.</strong>
+<code>entity_edges</code> declares <code>valid_from</code> and
+<code>valid_to</code>, and the only call to
+<code>write_entity_edge</code> passes neither
+(<code>afair/substrate/entities.py:360-417</code>,
+<code>afair/agents/entity_canonicalizer.py:1024-1031</code>).
+<code>event_time</code> in <code>event_temporal</code> is an inferred
+decay input, and there is no as-of query. The <code>remember</code>
+docstring calls <code>invalidates</code> a <em>"bi-temporal
+correction"</em>; the invalidation event records only when it was
+written (<code>afair/mcp/handlers.py:1125-1126</code>).</p>
+<p><strong><code>scope_enforced</code>: withheld.</strong> The vault is
+one process's database, a physical partition. No read filters on a
+stored key, and the one scope argument is a no-op.</p>
+<p><strong>Untrusted content.</strong> The extractor, canonicaliser,
+conflict, temporal and synthesis prompts carry remembered text inside
+<code>wrap_untrusted</code>, which escapes the closing tag, with a
+directive to treat it as data
+(<code>afair/agents/untrusted.py:30</code>, <code>:42-49</code>). The
+both-endpoints-new rule in <a
+href="#4-essential-implementation-paths">section 4</a> is the code's own
+defence against a pasted passage inventing a relation between two
+people.</p>
+<p><strong>Deletion.</strong> There is no erasure path in
+<code>afair/</code> at this commit. ADR-0001 describes per-item erasure
+as implementable within the invariants, and ADR-0009 calls it <em>"a
+separate, future, explicitly-named tool"</em>
+(<code>docs/adr/ADR-0009-operator-content-correction.md:182</code>).
+<code>AGENTS.md:18</code> refers to <em>"the documented right-to-erasure
+flow"</em>. A remembered event can be demoted, corrected and hidden from
+syntheses, and cannot be removed.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I installed, built and ran nothing. <code>tests/conftest.py</code>
+executes on pytest collection, so this is a static read of the test
+sources, and no test is claimed to pass.</p>
+<p>There are 1,629 test functions in 122 files. Four are conditional
+skips, two on SQLCipher being importable and two behind
+<code>skipif</code>. CI runs ruff, a format check, mypy and pytest with
+coverage on Python 3.12 and 3.13.</p>
+<p><strong>Negative assertions on the recall path.</strong></p>
+<ul>
+<li><code>test_recall_overlay_drops_retracted_entity</code> asserts the
+entity is in the overlay, retracts it, and asserts the overlay entry is
+gone (<code>tests/test_corrections.py:642-686</code>).</li>
+<li><code>test_recall_resolves_canonical_through_merges</code> merges
+one entity into another and asserts
+<code>handlers.recall(by_id=...)</code> returns the survivor's name and
+not the merged-away one
+(<code>tests/test_recall_entity_enrichment.py:441-490</code>).</li>
+<li><code>test_invalidated_article_is_dropped_not_hoisted</code> asserts
+an exact order of three ids with the invalidated article absent
+(<code>tests/test_recall_article_first.py:56-69</code>).</li>
+</ul>
+<p>Each pairs the absence with a presence in the same assertion set,
+which keeps it from passing on an empty result. Two others are weaker.
+<code>test_recall_does_not_surface_invalidated_edges</code> asserts the
+edge list is empty with no presence check in the same test
+(<code>tests/test_recall_entity_enrichment.py:406-438</code>), and
+<code>test_decide_reject_drops_edge_from_graph</code> uses
+<code>all(...)</code> over a list that could be empty
+(<code>tests/test_edge_scorer.py:475-492</code>).</p>
+<p><strong>Append-only.</strong> Raw <code>UPDATE</code> and
+<code>DELETE</code> statements are asserted to fail for events,
+entities, temporal records, retractions, edge serves, provenance and the
+tuner state (<code>tests/test_substrate.py:314-343</code>,
+<code>tests/test_entities.py:119-145</code>,
+<code>tests/test_event_provenance.py:65</code>).</p>
+<p><strong>Retrieval gate.</strong>
+<code>afair/eval/retrieval_quality.py</code> runs a committed fixture of
+eleven cases in families that include <code>hard-negative</code> and
+<code>stale-demotion</code>, through a shallow recall over seeded
+events, and fails on any forbidden tag in the results
+(<code>afair/eval/retrieval_quality.py:25-33</code>,
+<code>:116-173</code>, <code>:234-290</code>).
+<code>tests/test_eval_retrieval_quality.py:76-84</code> runs the shipped
+fixture through the gate. The hard-negative case asks for a name against
+two seeds that share no token with it, so under FTS its forbidden tags
+cannot appear
+(<code>afair/eval/fixtures/retrieval_quality.jsonl:9</code>).</p>
+<p><strong>Replay.</strong>
+<code>afair/eval/chronological_replay.py</code> replays a frozen holdout
+of seven cases, including a cross-client correction, an explicit
+withdrawal and a negative control, through the production paths. Its
+documentation says offline mode is a wiring baseline and that tests
+check honest scoring rather than a perfect score. No result file for a
+provider run is committed.</p>
+<p>There is no LongMemEval or LoCoMo run in the tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Triggers, not convention.</strong> Two
+<code>RAISE(ABORT)</code> triggers per table make the append-only rule a
+property of the database, checkable by one raw statement in a test
+(<code>afair/substrate/schema.py:46-56</code>).</li>
+<li><strong>A quote check before an edge.</strong> Asking the extractor
+for a verbatim quote and refusing the edge when it is absent turns a
+prompt rule into a deterministic gate
+(<code>afair/agents/entity_canonicalizer.py:961-970</code>).</li>
+<li><strong>Refuse relations between two new names.</strong> An edge
+must anchor on an entity the vault already knew, which blunts a pasted
+passage inventing relations
+(<code>afair/agents/entity_canonicalizer.py:986-1001</code>).</li>
+<li><strong>Cite or drop.</strong> A synthesis key point without a
+resolved source record is removed before it is written
+(<code>afair/agents/living_syntheses.py:941-976</code>).</li>
+<li><strong>Validate invalidation targets before the write.</strong> A
+bad target fails the whole call before anything commits
+(<code>afair/mcp/handlers.py:1167-1185</code>).</li>
+<li><strong>Provenance beside the hash.</strong> The authenticated
+client goes in a side table, so two clients writing the same content
+keep one event and two stamps
+(<code>afair/mcp/handlers.py:1091-1113</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A review verb on the writer's tool surface.</strong> If a
+proposal is meant to wait for the user, the agent's token should not be
+able to settle it, and the decision should name who made it.</li>
+<li><strong>Demotion as the answer to supersession.</strong> A memory
+the user replaced is served at a 0.15 factor in recall and unfiltered at
+session start.</li>
+<li><strong>Steering by prompt alone.</strong> A claim marked wrong is
+passed to the next synthesis as text to avoid, and nothing checks the
+output against it.</li>
+<li><strong>Declared validity columns with no writer.</strong>
+<code>valid_from</code> and <code>valid_to</code> look like bitemporal
+edges and are never set.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one person who wants every AI client on one memory, with a
+durable record of what was said and how it was corrected, and who is
+content with a model organising it in the background. It does not fit a
+requirement that a statement be erasable, that a replaced fact stop
+being served, that review decisions come only from a person, or that
+several users share one vault.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the salience worker or the temporal worker lowers a
+superseded event enough to keep it out of the session-start block in
+practice. Nothing reads invalidations there; a model-inferred
+<code>superseded</code> class might.</li>
+<li>How the private dashboard presents the queues, and whether it is the
+path a hosted user takes in place of
+<code>recall(decide=...)</code>.</li>
+<li>How often the evidence gate rejects a correct relation because the
+model paraphrased its quote. The counter exists in the worker stats; no
+committed data reports it.</li>
+<li>Whether a provider-mode replay has been run, and with what
+result.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Lines</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>afair/substrate/schema.py</code></td>
+<td>1,363</td>
+<td>every table, trigger and migration</td>
+</tr>
+<tr>
+<td><code>afair/substrate/events.py</code>, <code>payload.py</code></td>
+<td>226, 218</td>
+<td>event write, content hash</td>
+</tr>
+<tr>
+<td><code>afair/substrate/search.py</code></td>
+<td>144</td>
+<td>FTS5, vector search, RRF</td>
+</tr>
+<tr>
+<td><code>afair/substrate/entities.py</code></td>
+<td>1,346</td>
+<td>entity layer, merges, retractions, reviews</td>
+</tr>
+<tr>
+<td><code>afair/substrate/belief.py</code></td>
+<td>266</td>
+<td>entrenchment, <code>TrustState</code></td>
+</tr>
+<tr>
+<td><code>afair/substrate/corrections.py</code></td>
+<td>605</td>
+<td><code>decide_correction</code></td>
+</tr>
+<tr>
+<td><code>afair/substrate/content_corrections.py</code></td>
+<td>748</td>
+<td>operator correction, key-point suppression</td>
+</tr>
+<tr>
+<td><code>afair/substrate/conflict_resolutions.py</code></td>
+<td>471</td>
+<td>conflict queue decisions</td>
+</tr>
+<tr>
+<td><code>afair/substrate/temporal.py</code></td>
+<td>401</td>
+<td>temporal classes, upcoming</td>
+</tr>
+<tr>
+<td><code>afair/mcp/server.py</code></td>
+<td>800</td>
+<td>tools, resource, routes, worker roster</td>
+</tr>
+<tr>
+<td><code>afair/mcp/handlers.py</code></td>
+<td>2,322</td>
+<td>remember, recall, observe</td>
+</tr>
+<tr>
+<td><code>afair/mcp/descriptions.py</code></td>
+<td>458</td>
+<td>server instructions, tool descriptions</td>
+</tr>
+<tr>
+<td><code>afair/mcp/schemas.py</code></td>
+<td>1,231</td>
+<td>argument models and limits</td>
+</tr>
+<tr>
+<td><code>afair/mcp/auth.py</code>, <code>internal_auth.py</code></td>
+<td>357, 84</td>
+<td>write scope, operator routes</td>
+</tr>
+<tr>
+<td><code>afair/mcp/corrections_route.py</code>,
+<code>correct_route.py</code></td>
+<td>209, 292</td>
+<td>dashboard decide and correct</td>
+</tr>
+<tr>
+<td><code>afair/mcp/resources.py</code></td>
+<td>382</td>
+<td>session-start payload</td>
+</tr>
+<tr>
+<td><code>afair/agents/extractor.py</code></td>
+<td>917</td>
+<td>warm-path extraction and embedding</td>
+</tr>
+<tr>
+<td><code>afair/agents/entity_canonicalizer.py</code></td>
+<td>1,553</td>
+<td>entities, edges, evidence gate, cascade</td>
+</tr>
+<tr>
+<td><code>afair/agents/edge_scorer.py</code></td>
+<td>925</td>
+<td>edge confidence, expiry, noise sweep</td>
+</tr>
+<tr>
+<td><code>afair/agents/living_syntheses.py</code></td>
+<td>1,150</td>
+<td>cited syntheses, steering</td>
+</tr>
+<tr>
+<td><code>afair/agents/conflict_resolver.py</code></td>
+<td>727</td>
+<td>conflict flags and proposals</td>
+</tr>
+<tr>
+<td><code>afair/agents/invalidation.py</code></td>
+<td>151</td>
+<td>invalidate events</td>
+</tr>
+<tr>
+<td><code>afair/agents/pruner.py</code></td>
+<td>271</td>
+<td>queue, telemetry and failure pruning</td>
+</tr>
+<tr>
+<td><code>afair/eval/retrieval_quality.py</code></td>
+<td>294</td>
+<td>retrieval gate</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read in part or by signature only:
+<code>afair/agents/salience.py</code>, <code>entity_audit.py</code>,
+<code>entity_dedup.py</code>, <code>embedding.py</code>,
+<code>temporal.py</code>, <code>consolidator.py</code>,
+<code>afair/eval/memory_quality.py</code> and
+<code>chronological_replay.py</code>, <code>afair/settings.py</code>,
+<code>afair/mcp/memory_mirror_route.py</code>. Not read: the tuner,
+schema evolver, mode switcher, rollback monitor, binder, import and
+export routes, OAuth, binary extractors and most of
+<code>scripts/</code>.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git diff --stat 11055da 9cbebc0aedab52d993db779e71f32021ff4f4c18</code>
+— one file, <code>uv.lock</code>, three lines each way;
+<code>git tag --points-at 11055da</code> prints
+<code>v0.1.33</code>.</li>
+<li><code>git grep -n -i -E 'DELETE FROM|DROP TRIGGER|DROP TABLE|UPDATE [a-z_]+ SET' -- afair scripts</code>
+— 36 lines, on <code>events_fts</code>, <code>events_vec</code>,
+<code>extraction_jobs</code>, <code>export_jobs</code>, the OAuth
+tables, the queue tables and a migration copy,
+<code>provider_usage</code>, <code>api_tokens</code>, the telemetry
+triggers, failed extractor interpretations through the pruner's
+<code>_delete_ids</code>, and a seed table in
+<code>scripts/encrypt_existing_vault.py</code>. None names
+<code>events</code>, <code>entities</code>, <code>entity_edges</code>,
+<code>entity_merges</code>, <code>entity_retractions</code>,
+<code>edge_reviews</code>, <code>edge_invalidations</code> or
+<code>event_provenance</code>.</li>
+<li><code>git grep -n -E 'TrustState\.|resolve_trust\(|auto_confirm\(' -- afair ':!afair/substrate/belief.py'</code>
+— two lines, the call at
+<code>afair/mcp/handlers.py:942-945</code>.</li>
+<li><code>git grep -n -E 'write_entity_edge\(' -- afair scripts</code> —
+the definition and one call, in <code>entity_canonicalizer.py</code>;
+control
+<code>git grep -c -E 'valid_from' -- afair/substrate/entities.py</code>
+— 6.</li>
+<li><code>git grep -n -i -E 'as_of|point_in_time|time.travel|valid_at|asof' -- afair scripts</code>
+— one line, a docstring in
+<code>afair/agents/invalidation.py</code>.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|never_again' -- afair</code>
+— no match; control
+<code>git grep -c -E "'invalidate'" -- afair/agents/invalidation.py</code>
+— 2.</li>
+<li><code>git grep -n -E 'edge_reviews|latest_edge_review' -- afair/agents/entity_canonicalizer.py</code>
+— no match; control
+<code>git grep -c -E 'edge_reviews' -- afair/substrate/entities.py</code>
+— 4.</li>
+<li><code>git grep -n -E 'read_key_point_reviews\(|read_live_suppressions_for_steering\(' -- afair scripts</code>
+— two definitions and two calls, one in
+<code>memory_mirror_route.py</code> and one in
+<code>living_syntheses.py</code>.</li>
+<li><code>git grep -n -E 'review_key_point\(|correct_event\(' -- afair scripts</code>
+— two definitions and two calls, both in
+<code>afair/mcp/correct_route.py</code>.</li>
+<li><code>git grep -n -i -E 'tenant|user_id|org_id|namespace|workspace_id' -- afair/substrate</code>
+— producer-namespace prose in two files and one OAuth index on
+<code>user_sub</code>; no column keys a read; control
+<code>git grep -c -E 'topic_signal' -- afair/mcp/handlers.py</code> —
+1.</li>
+<li><code>git grep -n -i 'invalidat' -- afair/mcp/resources.py afair/agents/salience.py afair/agents/temporal.py</code>
+— three lines, two cache comments in <code>resources.py</code> and a
+docstring in <code>salience.py</code>; none reads an invalidation.</li>
+<li><code>git grep -n -i -E 'erase|erasure|purge' -- afair</code> — one
+comment in the canonicaliser and the export-artifact purge in
+<code>afair/mcp/export_job.py</code>; control
+<code>git grep -n -i 'erasure' -- AGENTS.md</code> — one line.</li>
+<li><code>git grep -n -i -E 'longmemeval|locomo' -- . ':!uv.lock'</code>
+— no match; control
+<code>git grep -c -i -E 'hard-negative' -- afair/eval/retrieval_quality.py</code>
+— 5.</li>
+<li><code>git ls-files | grep -i -E 'result|report'</code> — one file,
+<code>.github/ISSUE_TEMPLATE/bug_report.yml</code>; no committed replay
+or benchmark result.</li>
+<li><code>git grep -n -i -E 'arxiv|doi\.org|@article|@inproceedings' -- . ':!uv.lock'</code>
+— other projects' papers in <code>VISION.md</code> and two ADRs;
+<code>CITATION.cff</code> cites the software.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/afairai/afair/commit/9cbebc0aedab52d993db779e71f32021ff4f4c18"><code class="commit-id" title="9cbebc0aedab52d993db779e71f32021ff4f4c18">9cbebc0a…</code></a>
+— first report, at a dependabot lockfile bump dated 6 December 2026, one
+commit after the v0.1.33 tag and identical to it outside
+<code>uv.lock</code>. Two marks: <code>audit_log</code>,
+<code>negative_eval</code>; <code>human_review</code>,
+<code>trust_state</code>, <code>tombstone</code>,
+<code>bitemporal</code> and <code>scope_enforced</code> are withheld,
+with the reasons in <a href="#9-reliability-safety-and-trust">section
+9</a>. Screened before reading: no auto-run surface, one build-time
+execution point in <code>tests/conftest.py</code>, a committed
+<code>uv.lock</code>, and <code>AGENTS.md</code> and
+<code>CLAUDE.md</code> addressed to coding agents. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1080 reports.</strong></p>
+<p><strong>This page covers all 1081 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44893,6 +44893,57 @@ repositories.</li>
 <li>Do not copy when: projects must not read or overwrite each other's
 memories, correction must come from someone other than the model, or the
 machine sits on a network you do not control.</li>
+</ul>
+<h3 id="afair"><a href="../systems/afair/"><code>afair</code></a></h3>
+<ul>
+<li>Best idea: <strong>append-only is a property of the database, and
+every correction is a later event with a reason.</strong>
+<code>events</code> and each entity-layer decision table carry
+<code>BEFORE UPDATE</code> and <code>BEFORE DELETE</code> triggers that
+abort; an invalidation names its target hash, and merges, retractions
+and edge reviews carry an actor and a reason
+(<code>afair/substrate/schema.py:46-56</code>,
+<code>afair/agents/invalidation.py:58-86</code>,
+<code>afair/substrate/entities.py:734-790</code>).</li>
+<li>Second idea: a graph edge needs a quote of at least ten characters
+found verbatim in the source, and an edge between two entities both
+invented by the same event is refused; a synthesis key point that cites
+no record is dropped
+(<code>afair/agents/entity_canonicalizer.py:961-1001</code>,
+<code>afair/agents/living_syntheses.py:941-976</code>).</li>
+<li>Biggest risk: <strong>the agent that saves memories also settles the
+review queue.</strong> <code>recall(decide=...)</code> on the same MCP
+server confirms or rejects every merge, retype, edge, ontology and
+conflict proposal, guarded by the instruction <em>"Never decide without
+an explicit answer"</em>, and the decision is recorded as
+<code>operator</code> (<code>afair/mcp/handlers.py:1755-1764</code>,
+<code>afair/mcp/descriptions.py:65</code>,
+<code>afair/substrate/corrections.py:54</code>).</li>
+<li>Second risk: a superseded memory keeps being served. Recall gives an
+invalidated hit a 0.15 rank factor and never excludes it, the
+session-start block reads no invalidations, and a claim marked wrong
+reaches the next synthesis only as text to avoid
+(<code>afair/mcp/handlers.py:1447-1484</code>,
+<code>afair/mcp/resources.py:242-291</code>,
+<code>afair/agents/living_syntheses.py:822-849</code>).</li>
+<li>Most reusable component: <code>afair/substrate/schema.py</code> with
+<code>afair/agents/invalidation.py</code>, an SQLite schema whose
+triggers make every memory and decision table insert-only, with
+supersession as an appended event that carries its target and
+reason.</li>
+<li>Maturity impression: AGPL-3.0, no rider; 42,062 lines of Python
+under <code>afair</code> and 42,319 lines of tests in 122 files with
+1,629 test functions, run by CI with ruff, mypy and coverage on Python
+3.12 and 3.13. 480 commits from 25 May to 6 December 2026, almost all by
+one author, version 0.1.33. A deterministic retrieval gate runs a
+committed fixture; a chronological replay harness has no committed
+provider result. No paper.</li>
+<li>Study when: you want one durable, correctable memory shared by
+several AI clients for one person, with a database-enforced record of
+every change and a model organising it in the background.</li>
+<li>Do not copy when: review decisions must come from a person, a
+replaced fact must stop being served, content must be erasable, or more
+than one user shares the vault.</li>
 </ul>
         </article>
       </div>
