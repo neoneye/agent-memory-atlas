@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted TypeScript MCP and
+REST server over Postgres and pgvector: documents, an entity-observation
+memory graph, saved conversations and LLM insights, searched hybrid.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Textrawl — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted TypeScript
+MCP and REST server over Postgres and pgvector: documents, an
+entity-observation memory graph, saved conversations and LLM insights,
+searched hybrid.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Textrawl — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted TypeScript
+MCP and REST server over Postgres and pgvector: documents, an
+entity-observation memory graph, saved conversations and LLM insights,
+searched hybrid.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Textrawl — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Textrawl",
+      "description": "A self-hosted TypeScript MCP and REST server over Postgres and pgvector: documents, an entity-observation memory graph, saved conversations and LLM insights, searched hybrid.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A personal knowledge server whose default
+tool surface can write a memory and has no verb to forget one</p>
+          <h1>Textrawl</h1>
+          <p class="document-deck">A self-hosted TypeScript MCP and REST
+server over Postgres and pgvector: documents, an entity-observation
+memory graph, saved conversations and LLM insights, searched hybrid.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/jeffgreendesign/textrawl">
+              <span>Source</span>
+              <strong>jeffgreendesign/textrawl</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/jeffgreendesign/textrawl/commit/463a3e701c7cab0bc999093198ba33db2ae92fd0" title="463a3e701c7cab0bc999093198ba33db2ae92fd0">
+              <span>Analyzed revision</span>
+              <code>463a3e70…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/jeffgreendesign--textrawl" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>jeffgreendesign--textrawl</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json and desktop/package.json; no
+rider; no SECURITY.md</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>22,426
+lines of TypeScript in 111 source files under src, 4,946 lines of SQL in
+28 setup and migration scripts, 11,009 lines of CLI converters under
+scripts/cli and 16,049 lines of dashboard and desktop
+TypeScript</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>563
+commits from 31 December 2025 to 21 November 2026, 311 by Jeff Green and
+239 under the author name Claude; version 0.4.1 by release-please, the
+pin four commits after the textrawl-v0.4.1 tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>44
+vitest files under src with 389 it() cases, the memory ones with every
+database and model call mocked; ci.yml runs them through pnpm verify on
+pushes and pull requests to main; a separate dashboard vitest
+file</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Textrawl is a single-owner knowledge server. It keeps imported
+documents, an entity-observation memory graph, saved conversation
+summaries and LLM-written insights in Postgres, and serves them over
+MCP, REST and A2A. Its memory is the reference MCP knowledge-graph shape
+moved into SQL. Facts are observations about typed entities, searched by
+reciprocal-rank fusion of full text and pgvector inside Postgres
+functions. The notable engineering is the tool-surface split: the
+default <code>normal</code> surface advertises seven workflow tools and
+keeps every destructive tool off it, and a test asserts the split. The
+weak part is that the same split leaves nothing able to correct or
+forget a memory. On the default surface <code>remember</code> writes,
+and no tool or route deletes, expires or edits an observation. Where
+<code>forget_entity</code> is reachable, it removes a whole entity found
+by an unescaped <code>ILIKE</code>.</p>
+<p>The privacy boundary the code calls central is an argument the caller
+chooses. <code>ask</code> and <code>search</code> accept an
+<code>audience</code>, default it to the owner, and accept an
+<code>allowCrossProfile</code> override on the same call.
+<code>daily_briefing</code> and the A2A task route read private sources
+without consulting it. No paper is cited.
+<code>docs/research/memory-systems.md</code> and <code>TODO.md</code>
+survey Mem0, Graphiti and others and plan bi-temporal lineage as future
+phases. No benchmark harness or result is committed.</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, copyright
+"Textrawl Contributors", matching the <code>license</code> fields in
+<code>package.json</code> and <code>desktop/package.json</code>. Nothing
+in the tree narrows the grant.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is an observation: one string attached to an entity row,
+where the entity is unique on <code>(name, entity_type)</code> and the
+type is one of seven values
+(<code>scripts/setup-db-memory.sql:9-19</code>, <code>:24-35</code>).
+Relations join two entities by a free-text type
+(<code>scripts/setup-db-memory.sql:40-50</code>). The model writes both
+through <code>remember</code>, and an optional Claude extraction pass
+writes them from notes, clipped pages and uploaded documents
+(<code>src/tools/remember.ts:38-152</code>,
+<code>src/services/memory-extraction.ts:392-402</code>).</p>
+<p>An observation has no state. Every write path stores it with
+<code>confidence</code> 1.0 and leaves <code>valid_from</code> to the
+column default <code>NOW()</code>
+(<code>src/db/memory-observations.ts:50-62</code>). It is searchable at
+once and every reader treats it as true. <code>source</code> is one of
+<code>conversation</code>, <code>note</code>, <code>document</code>,
+<code>manual</code> or <code>extraction</code>, and on
+<code>remember</code> the caller picks it
+(<code>src/tools/remember.ts:52-55</code>).</p>
+<p>A memory leaves search in three ways, none of them on the default
+surface:</p>
+<ul>
+<li><strong>Expiry.</strong> <code>remember_fact</code>, a legacy tool,
+takes a <code>validUntil</code> date, and the search functions drop a
+row once it passes (<code>src/tools/memory.ts:280-285</code>,
+<code>scripts/setup-db-memory.sql:172</code>, <code>:185</code>). The
+row is deleted only by <code>cleanup_expired_observations()</code>,
+whose schedule is a commented <code>pg_cron</code> line
+(<code>scripts/setup-db-memory.sql:321-338</code>).</li>
+<li><strong>Entity deletion.</strong> <code>forget_entity</code> deletes
+the entity and cascades to every observation and relation on it
+(<code>src/tools/memory.ts:837-935</code>).</li>
+<li><strong>Direct SQL.</strong> <code>deleteObservation</code>,
+<code>expireObservation</code>, <code>deleteObservationByContent</code>,
+<code>deleteRelation</code>, <code>updateRelationStrength</code>,
+<code>deleteTurn</code> and <code>deleteTurnsAfter</code> exist in the
+data layer, and nothing in the tree calls them (Recorded searches).</li>
+</ul>
+<p>Nothing records that a memory was removed. The next
+<code>remember</code> or extraction that states the same fact creates it
+again.</p>
+<p>The diagram follows one fact from its write to its only exits.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A fact is written with no state and found at once; on the default surface nothing removes it, and where forget_entity exists the next extraction can write it back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A fact is written with no state and found at once; on the default surface nothing removes it, and where forget_entity exists the next extraction can write it back
+flowchart TD
+  w[&quot;remember, or Claude&lt;br/&gt;extraction from a note,&lt;br/&gt;URL or upload&quot;]
+  w --&gt; ent[&quot;getOrCreateEntity:&lt;br/&gt;upsert on&lt;br/&gt;name + type&quot;]
+  ent --&gt; dup{&quot;same text on this&lt;br/&gt;entity, or cosine 0.95&lt;br/&gt;in the global top 10?&quot;}
+  dup --&gt;|&quot;yes&quot;| skip[&quot;reported duplicate,&lt;br/&gt;nothing stored;&lt;br/&gt;an expired row&lt;br/&gt;counts as a match&quot;]
+  dup --&gt;|&quot;no&quot;| obs[&quot;observation row:&lt;br/&gt;confidence 1.0,&lt;br/&gt;valid_from NOW,&lt;br/&gt;no state&quot;]
+  obs --&gt; read[&quot;ask, search,&lt;br/&gt;query_memory: RRF of&lt;br/&gt;FTS and vector,&lt;br/&gt;expired rows hidden&quot;]
+  read --&gt; out{&quot;how it leaves&quot;}
+  out --&gt;|&quot;normal surface&quot;| none[&quot;no verb: REST&lt;br/&gt;memory routes&lt;br/&gt;are GET only&quot;]
+  out --&gt;|&quot;full or legacy&quot;| fe[&quot;forget_entity: first&lt;br/&gt;ILIKE match, whole&lt;br/&gt;entity, cascade&quot;]
+  out --&gt;|&quot;remember_fact&lt;br/&gt;validUntil&quot;| exp[&quot;hidden after the&lt;br/&gt;date; deleted by a&lt;br/&gt;cron left commented&quot;]
+  fe --&gt; back[&quot;no record kept:&lt;br/&gt;the next extraction&lt;br/&gt;writes it again&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Node 22 process built with esbuild. <code>src/index.ts</code>
+mounts Express with the MCP Streamable HTTP endpoint at
+<code>/mcp</code> behind <code>bearerAuth</code>
+(<code>src/index.ts:104</code>), the REST routers under
+<code>/api</code> (<code>src/index.ts:139-143</code>), an A2A agent card
+and task route, and OAuth routes when <code>GOOGLE_CLIENT_ID</code> is
+set (<code>src/index.ts:61-65</code>).</p>
+<p><code>createMcpServer</code> picks one of three tool surfaces from
+<code>MCP_TOOLSET</code>, which defaults to <code>normal</code>
+(<code>src/utils/config.ts:108</code>,
+<code>src/server.ts:89-110</code>):</p>
+<ul>
+<li><strong><code>normal</code></strong>: <code>ask</code>,
+<code>search</code>, <code>get_document</code>, <code>capture</code>,
+<code>daily_briefing</code>, <code>timeline</code>, and
+<code>remember</code> when <code>ENABLE_MEMORY</code> is true
+(<code>src/server.ts:131-145</code>). <code>EXPOSE_ADMIN_TOOLS</code>
+adds health, stats, the insight tools and Postgres analysis
+(<code>src/server.ts:152-165</code>).</li>
+<li><strong><code>full</code></strong>: the above plus the granular
+legacy tools, which include <code>remember_fact</code>,
+<code>query_memory</code>, <code>relate_entities</code>,
+<code>forget_entity</code>, <code>extract_memories</code>,
+<code>build_knowledge</code> and the conversation tools
+(<code>src/server.ts:171-182</code>).</li>
+<li><strong><code>legacy</code></strong>: the granular tools alone
+(<code>src/server.ts:188-215</code>).</li>
+</ul>
+<p>Storage is Postgres with pgvector. Neon is the documented host, and
+any pgvector Postgres works. There are no migrations in code. The
+operator runs <code>scripts/setup-db.sql</code>, then
+<code>setup-db-memory.sql</code>,
+<code>setup-db-conversation.sql</code>,
+<code>setup-db-insights.sql</code> and others with <code>psql</code>,
+choosing the variant whose vector width matches the embedding provider.
+Embeddings come from OpenAI, Google or Ollama. Extraction uses
+Anthropic's API with <code>claude-haiku-4-5</code> by default, and
+insight synthesis uses <code>claude-sonnet-5</code>
+(<code>src/utils/config.ts:80-94</code>). Large uploads go through
+Google Cloud Storage and Cloud Tasks when those are configured.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>It needs a Postgres with pgvector and an embedding provider before
+<code>remember</code> will store a fact
+(<code>src/tools/remember.ts:98-105</code>). With Ollama and a local
+Postgres it runs offline, with extraction and insights off, since both
+need an Anthropic key. The install path is <code>pnpm install</code>, an
+interactive <code>pnpm setup</code>, several <code>psql -f</code> runs
+and <code>pnpm dev</code>; there is a Dockerfile and two compose files.
+When neither <code>API_BEARER_TOKEN</code> nor
+<code>GOOGLE_CLIENT_ID</code> is set, <code>bearerAuth</code> lets every
+request through (<code>src/api/middleware/auth.ts:24-27</code>). The
+store is ordinary SQL tables, so a person can repair or delete a fact by
+hand with <code>psql</code>. For the memory tables that is the only
+per-fact correction path the tree offers.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>remember</code> validates up to 50
+facts and 50 relations and hands them to <code>runBuildKnowledge</code>,
+which loops <code>runRememberFact</code> and <code>runRelate</code> and
+collects per-item errors (<code>src/tools/remember.ts:107-126</code>,
+<code>src/tools/memory.ts:196-242</code>). <code>runRememberFact</code>
+upserts the entity, embeds the observation, checks for a duplicate and
+inserts (<code>src/tools/memory.ts:89-121</code>).
+<code>runRelate</code> infers a missing entity type from
+<code>findEntityByName</code>, else <code>concept</code>
+(<code>src/tools/memory.ts:141-166</code>).</p>
+<p><strong>Extraction.</strong> <code>extractMemoriesFromText</code>
+truncates to 30,000 characters, sends one prompt asking for explicitly
+stated facts as JSON, and filters the result by shape
+(<code>src/services/memory-extraction.ts:56-90</code>,
+<code>:128-131</code>, <code>:177-217</code>).
+<code>storeExtractedMemories</code> writes entities, deduplicated
+observations and relations, creating relation endpoints as
+<code>concept</code> when absent
+(<code>src/services/memory-extraction.ts:251-387</code>). It is reached
+from the note and URL cores behind <code>capture</code>,
+<code>add_note</code> and <code>save_url</code> when
+<code>extractMemories</code> is set, from the legacy
+<code>extract_memories</code> tool, and from
+<code>onDocumentIngested</code> after an upload when
+<code>ENABLE_MEMORY_EXTRACTION</code> is on
+(<code>src/tools/note.ts:74</code>, <code>src/tools/url.ts:208</code>,
+<code>src/tools/memory.ts:1025</code>,
+<code>src/services/pipeline.ts:38-71</code>).</p>
+<p><strong>Retrieval.</strong> <code>hybridMemorySearch</code> calls
+<code>memory_hybrid_search</code>, which takes the top
+<code>2 × limit</code> from full text and from cosine distance and fuses
+them by RRF at k 60 (<code>src/db/memory-search.ts:115-161</code>,
+<code>scripts/setup-db-memory.sql:139-207</code>).
+<code>query_memory</code> has search, entity and list modes
+(<code>src/tools/memory.ts:528-716</code>). <code>ask</code> runs
+documents, memory, conversations and insights in sequence and sorts the
+union by score (<code>src/tools/ask.ts:78-158</code>).</p>
+<p><strong>Forget.</strong> <code>forget_entity</code> resolves the name
+with <code>findEntityByName</code>, offers a dry run, then calls
+<code>confirmDestructive</code> and <code>deleteEntity</code>
+(<code>src/tools/memory.ts:870-911</code>).
+<code>delete_conversation</code> follows the same shape for a session
+(<code>src/tools/conversation.ts:632-687</code>).</p>
+<p><strong>Background.</strong> <code>runInsightScan</code> fetches
+recent chunks, finds cross-document neighbours and outliers, asks the
+model for insights, embeds them, drops near-duplicates and stores the
+rest (<code>src/services/insight-analysis.ts:79-180</code>). An external
+scheduler drives it through <code>POST /insights/scan</code>
+(<code>src/api/insight-routes.ts:83</code>).</p>
+<p><strong>Tests.</strong> Mocked unit tests for the tools and services;
+see section 10.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>memory_entities</code> holds <code>name</code>,
+<code>entity_type</code>, <code>description</code>, an embedding and
+metadata, unique on <code>(name, entity_type)</code>
+(<code>scripts/setup-db-memory.sql:9-19</code>). The constraint compares
+names case-sensitively and every lookup compares them
+case-insensitively. <code>memory_observations</code> carries
+<code>content</code>, <code>source</code>, <code>confidence</code>,
+<code>valid_from</code>, <code>valid_until</code>, an embedding,
+metadata, <code>created_at</code> and a generated English
+<code>tsvector</code> (<code>scripts/setup-db-memory.sql:24-35</code>,
+<code>:77-79</code>). <code>memory_relations</code> is unique on
+<code>(from, to, relation_type)</code>, with a <code>strength</code>
+that every writer leaves at 1.0
+(<code>scripts/setup-db-memory.sql:40-50</code>,
+<code>src/db/memory-relations.ts:71</code>).</p>
+<p>No memory row carries a user, project, agent or audience. The RLS
+block in the memory schema is commented out, and
+<code>scripts/security-rls-memory.sql</code> denies the Supabase
+<code>anon</code> and <code>authenticated</code> roles rather than
+partitioning by owner (<code>scripts/setup-db-memory.sql:297-316</code>,
+<code>scripts/security-rls-memory.sql:6-7</code>).</p>
+<p>The temporal columns are declared wider than they are used.
+<code>valid_from</code> has a default and no writer, so it equals the
+insert time on every row
+(<code>src/db/memory-observations.ts:50-53</code>). No read returns it:
+<code>get_entity_context</code> returns <code>created_at</code>
+(<code>scripts/setup-db-memory.sql:236-242</code>).
+<code>valid_until</code> is an expiry, not a validity interval. Only
+<code>remember_fact</code> sets it, from a caller string, and
+<code>remember</code> and extraction write null
+(<code>src/tools/memory.ts:111</code>,
+<code>src/services/memory-extraction.ts:308</code>). The documents table
+has a <code>content_date</code> column whose comment separates it from
+ingestion time (<code>scripts/migration-temporal.sql:4-9</code>).
+Nothing writes it. The <code>timeline</code> tool reads a
+<code>metadata.content_date</code> key instead, which nothing writes
+either (<code>src/tools/timeline.ts:59-65</code>).</p>
+<p>Conversations are a <code>conversation_sessions</code> row with a
+title, a rolling summary and its embedding, and
+<code>conversation_turns</code> unique on
+<code>(session_id, turn_index)</code>
+(<code>scripts/setup-db-conversation.sql:9-35</code>). Insights are
+<code>proactive_insights</code> rows with a type, title, summary,
+evidence JSON, entities, an embedding and <code>status</code> in
+<code>new</code>, <code>seen</code> or <code>dismissed</code>
+(<code>scripts/setup-db-insights.sql:34-51</code>).</p>
+<p><code>claims</code> is the most governed table in the tree, and it is
+declared and unwired. It anchors a claim to a verified span of one chunk
+and carries <code>status</code> in <code>unreviewed</code>,
+<code>approved</code> or <code>rejected</code>, <code>state</code> in
+<code>current</code>, <code>stale</code>, <code>conflicting</code> or
+<code>superseded</code>, <code>superseded_by</code> and
+<code>sensitivity</code>
+(<code>scripts/setup-db-claims.sql:38-92</code>). Its header says
+nothing in the server reads or writes it. A search of <code>src</code>,
+<code>scripts/cli</code>, <code>dashboard</code> and
+<code>desktop</code> finds no reference outside a text test of the SQL
+(<code>scripts/setup-db-claims.sql:6-10</code>,
+<code>src/db/__tests__/claims-schema.test.ts:1-15</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Every memory read is lexical plus vector inside one SQL function.
+Full text uses <code>websearch_to_tsquery</code> and
+<code>ts_rank_cd</code>; the vector arm orders by pgvector cosine
+distance over an HNSW index; each takes <code>2 × match_count</code>. A
+full outer join adds <code>1/(k + rank)</code> per arm at weight 1.0 and
+k 60 (<code>scripts/setup-db-memory.sql:162-206</code>). Both arms
+exclude expired observations unless <code>include_expired</code> is
+passed, and the hybrid caller has no such argument
+(<code>src/db/memory-search.ts:132-143</code>).
+<code>entity_types</code> is the only other filter. There is no recency
+term, reranker or token budget. Results are capped at 50 and cut to 500
+characters in <code>ask</code>
+(<code>src/tools/memory.ts:540-549</code>,
+<code>src/tools/ask.ts:112</code>).</p>
+<p>Entity mode returns one entity by
+<code>LOWER(name) = LOWER(target) LIMIT 1</code>, with no
+<code>ORDER BY</code> and no type. When <code>Ada</code> exists as a
+person and as a concept, the one returned is whichever Postgres reads
+first (<code>scripts/setup-db-memory.sql:226-231</code>).</p>
+<p><code>ask</code> mixes scores that are not on one scale. Documents,
+memory and conversations each return RRF sums, which cannot exceed
+<code>2/61</code>, about 0.033
+(<code>scripts/setup-db.sql:122-123</code>,
+<code>scripts/setup-db-conversation.sql:200-201</code>). Insights enter
+with a fixed score of 0.5 (<code>src/tools/ask.ts:136-153</code>). After
+the sort and the cut to <code>2 × limit</code>, every insight returned
+outranks every document, fact and conversation. A query that matches ten
+insights at <code>limit</code> 5 returns only insights
+(<code>src/tools/ask.ts:157-158</code>). The insight search passes no
+status, so dismissed insights are among them
+(<code>src/tools/ask.ts:138-140</code>,
+<code>scripts/setup-db-insights.sql:149</code>).</p>
+<p><code>search</code> fuses differently. <code>unifiedSearch</code>
+multiplies memory scores by <code>memoryWeight</code> and conversation
+scores by <code>conversationWeight</code>, both caller arguments, before
+merging with documents (<code>src/services/search.ts:113</code>,
+<code>:162</code>, <code>:175</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and tool-mediated. <code>remember</code> blocks
+on one embedding call per fact and two or three queries for dedupe.
+Extraction adds one Anthropic call of up to 4,096 output tokens per text
+(<code>src/services/memory-extraction.ts:142-157</code>). A new
+observation is retrievable as soon as the insert commits. During a bulk
+upload, extraction can be deferred to a bounded queue the upload
+processor drains (<code>src/services/pipeline.ts:63-70</code>).</p>
+<p>Dedupe is per entity and has two gaps. Stage one is an exact
+<code>content</code> match on the entity with no expiry clause.
+Restating a fact whose <code>valid_until</code> has passed returns
+<code>duplicate: true</code> and stores nothing, while search hides the
+expired row (<code>src/db/memory-observations.ts:288-295</code>). Stage
+two calls <code>memory_semantic_search</code> for the global top 10 and
+keeps a hit only if it belongs to this entity at cosine 0.95 or more. A
+near-duplicate ranked below ten other entities' observations is missed
+(<code>src/db/memory-observations.ts:298-330</code>). Nothing makes
+<code>(entity_id, content)</code> unique, so two concurrent identical
+writes can both pass the check
+(<code>scripts/setup-db-memory.sql:24-35</code>).</p>
+<p>Nothing is updated in place. A correction is a second observation
+beside the first, and both are returned. An entity upsert can overwrite
+<code>description</code> and <code>metadata</code> when a caller
+supplies them, and no write path in the tree supplies them
+(<code>src/db/memory-entities.ts:95-101</code>).</p>
+<p>A conversation save overwrites the session summary when it differs,
+and appends the supplied turns after the highest existing index. Saving
+the same <code>recentTurns</code> twice stores them twice
+(<code>src/tools/conversation.ts:109-116</code>, <code>:137-140</code>,
+<code>src/db/conversation-turns.ts:148-156</code>).</p>
+<p>Extracted facts carry <code>source</code> <code>document</code>,
+<code>note</code> or <code>extraction</code> and no pointer to the
+document they came from, because <code>storeExtractedMemories</code>
+passes no metadata
+(<code>src/services/memory-extraction.ts:303-309</code>). The server has
+no document delete either (Recorded searches). A fact extracted from a
+document can be traced to it only by its wording.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No background pass rewrites memory. The insight scan reads the chunks
+since the last scan, capped at 200 by default, or the whole corpus with
+<code>fullScan</code>. It makes one synthesis call per scan plus one
+embedding and one dedupe query per insight
+(<code>src/services/insight-analysis.ts:79-104</code>,
+<code>:153-171</code>). Nothing is injected into a prompt automatically.
+Every read is a tool call whose result size is set by
+<code>limit</code>.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model holds the write verb and, on the default surface, no
+correction verb. <code>remember</code> is annotated idempotent and
+non-destructive and accepts any <code>source</code> label
+(<code>src/tools/remember.ts:45-83</code>). There is no session hook, no
+automatic recall and no compaction handling. A client has to call
+<code>ask</code> or <code>search</code> itself.</p>
+<p><code>forget_entity</code> and <code>delete_conversation</code> ask
+for a human through MCP elicitation when the client advertises it, and
+otherwise accept the model's own <code>confirm=true</code>
+(<code>src/tools/lib/confirm.ts:19-62</code>). The dry run and the
+confirmation text both show the name the caller typed, not the name of
+the row found (<code>src/tools/memory.ts:887-900</code>).
+<code>findEntityByName</code> passes that name unescaped to
+<code>ILIKE ... LIMIT 1</code> with no <code>ORDER BY</code>
+(<code>src/db/memory-entities.ts:179-182</code>). A name containing
+<code>%</code> or <code>_</code> matches other entities, and a name
+shared by two types matches either. A deletion confirmed for
+<code>"Ada_"</code> can remove <code>Adam</code>.</p>
+<p>The REST memory routes are four <code>GET</code>s behind the same
+bearer token (<code>src/api/memory-routes.ts:68</code>,
+<code>:96</code>, <code>:124</code>, <code>:181</code>). The dashboard's
+memory page reads them. Besides uploads, its one write is
+<code>PATCH /insights/:id/status</code>, which marks an insight seen or
+dismissed (<code>dashboard/lib/api.ts:817-821</code>,
+<code>src/api/insight-routes.ts:125</code>).</p>
+<p>The A2A task route runs <code>unifiedSearch</code> with memories and
+conversations on whenever their feature flags are on
+(<code>src/api/a2a.ts:87-92</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The audience boundary is the caller's declaration.</strong>
+The access policy says it is enforced <em>"on the central routing path —
+NOT via prompt instructions"</em>
+(<code>src/services/access-policy.ts:4-9</code>). What it enforces is a
+filter on source types. The key is an <code>audience</code> the tool
+call supplies and defaults to <code>private_jeff</code>, and
+<code>allowCrossProfile</code> on the same call lifts it
+(<code>src/services/access-policy.ts:65-104</code>,
+<code>src/tools/ask.ts:37-46</code>). The authenticated principal never
+reaches it: no handler reads the OAuth email or the token (Recorded
+searches). The policy runs on <code>ask</code> and <code>search</code>.
+<code>daily_briefing</code>, on the same default surface, returns new
+insight titles and summaries with no audience input
+(<code>src/tools/briefing.ts:79-94</code>). The A2A route reads memory
+and conversations with none (<code>src/api/a2a.ts:87-92</code>).</p>
+<p><strong>A stored audience nothing reads.</strong>
+<code>capture</code> writes an <code>audience</code> tag into document
+metadata <em>"for later filtering"</em>, and no read path filters on it.
+A <code>family_shared</code> ask returns notes tagged
+<code>private_jeff</code> (<code>src/tools/capture.ts:51-54</code>,
+<code>src/tools/note.ts:42</code>, <code>src/tools/ask.ts:79-84</code>).
+This is why <code>scope_enforced</code> is withheld: neither the tag nor
+the audience is a key applied to memory rows on a read.</p>
+<p><strong>OAuth admits any Google account unless an allowlist is
+set.</strong> The callback rejects an email only when
+<code>OAUTH_ALLOWED_EMAILS</code> is non-empty, and the README lists
+that variable as optional (<code>src/api/oauth/routes.ts:137-145</code>,
+<code>README.md:204</code>). An admitted caller reaches the whole
+store.</p>
+<p><strong>Prompt-injected memory.</strong> With
+<code>extractMemories</code> on, URL capture sends the fetched page to
+the extraction prompt and stores what comes back as facts about
+entities, with <code>source</code> <code>document</code>
+(<code>src/tools/url.ts:203-208</code>). Nothing marks those facts as
+third-party, and <code>ask</code> returns them beside the owner's
+own.</p>
+<p><strong>Withheld marks.</strong></p>
+<ul>
+<li><strong>Tombstone: withheld.</strong> <code>forget_entity</code>
+leaves no record, and observation dedupe compares only against rows
+present at write time. The nearest shape is insight dedupe. It compares
+a new insight's embedding with every stored insight at cosine 0.92
+whatever its status, so a dismissed insight's near-duplicate is not
+created again (<code>src/services/insight-analysis.ts:188-227</code>,
+<code>src/db/insights.ts:299-311</code>). It blocks a repeat of any
+stored insight, not of a rejected one, and <code>ask</code> keeps
+serving the dismissed row.</li>
+<li><strong>Trust state: withheld.</strong> Observations have none.
+<code>new</code>, <code>seen</code> and <code>dismissed</code> on
+insights record whether the owner has looked, and <code>ask</code>
+ignores them. The <code>claims</code> status and state columns would
+qualify and have no writer.</li>
+<li><strong>Bi-temporal: withheld.</strong> <code>valid_from</code> is
+never written apart from its default and never returned.</li>
+<li><strong>Audit log: withheld.</strong> No table records a memory
+mutation. <code>events</code> is an in-process emitter for the WebSocket
+feed (<code>src/services/events.ts:1-35</code>).</li>
+<li><strong>Human review: withheld.</strong> No memory waits for anyone.
+The elicitation prompt gates a delete, falls back to the model's own
+<code>confirm</code>, and is not a review of content.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the test files' imports, mocks and case names, and the bodies
+of the memory, audience, insight-dedupe and tool-surface tests. I ran
+nothing: the read was static, and nothing was installed, built or
+run.</p>
+<p><code>vitest.config.ts</code> includes
+<code>src/**/__tests__/**/*.test.ts</code>: 44 files with 389
+<code>it</code> cases. <code>ci.yml</code> runs them through
+<code>pnpm verify</code> on pushes and pull requests to
+<code>main</code>, after lint and typecheck
+(<code>package.json:22</code>). Every memory-related test mocks
+<code>pg-client</code> or the <code>db/*</code> modules, and the schema
+tests read SQL as text. No committed memory test runs the SQL functions,
+the dedupe queries or the cascade.</p>
+<ul>
+<li><code>src/__tests__/server-surface.test.ts</code> builds the server
+under each <code>MCP_TOOLSET</code>. It asserts the exact seven-tool
+default, and that <code>forget_entity</code> and
+<code>delete_conversation</code> stay off <code>normal</code> with admin
+tools on (<code>src/__tests__/server-surface.test.ts:34-53</code>).</li>
+<li><code>src/tools/__tests__/ask.test.ts</code> asserts that a
+<code>family_shared</code> call does not invoke the memory, conversation
+or insight search, and that a <code>private_jeff</code> call does
+(<code>src/tools/__tests__/ask.test.ts:60-82</code>). Every search mock
+returns <code>[]</code>. The case asserts which functions were called,
+not that material stayed out of a populated result, so it does not earn
+<code>negative_eval</code>.</li>
+<li><code>src/tools/__tests__/forget-entity.test.ts</code> covers the
+dry run, a declined confirmation, a granted one and an unknown name,
+with <code>findEntityByName</code> and <code>deleteEntity</code>
+mocked.</li>
+<li><code>src/services/__tests__/insight-dedup.test.ts</code> covers
+in-batch and stored duplicates against a mocked
+<code>searchInsights</code>.</li>
+<li><code>src/db/__tests__/claims-schema.test.ts</code> reads the claims
+SQL as text and asserts its CHECK sets and constraints.</li>
+</ul>
+<p>No retrieval-quality test, benchmark harness or result is committed.
+Tests I would want first: a <code>remember</code> after
+<code>forget_entity</code> showing the fact returns; a
+<code>forget_entity</code> on a name containing <code>%</code>; an
+<code>ask</code> with <code>family_shared</code> against seeded private
+memory, asserting its absence; and <code>daily_briefing</code> under the
+same audience.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Separate the tool surface a model gets from the one an
+operator gets.</strong> An environment switch that drops destructive
+tools from the default registration, with a test asserting the exact
+list, is cheap and survives refactors.</li>
+<li><strong>Do hybrid fusion in the database.</strong> One SQL function
+per store that runs both arms, applies the same expiry predicate to each
+and returns fused rows keeps the filter from drifting between arms.</li>
+<li><strong>Elicit before deleting.</strong> Asking the client for a
+human answer through MCP elicitation, after a dry run, is the right
+shape. Show the row that will go, not the string that was typed.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A write verb with no correction verb.</strong> If the agent
+can store a fact about a person, something reachable on the same
+deployment has to be able to retract that one fact and remember that it
+did.</li>
+<li><strong>A privacy boundary keyed on an argument.</strong> If the
+audience matters, derive it from the authenticated principal and apply
+it in every reader, briefings and agent-to-agent routes included.</li>
+<li><strong>Merging scores from different scorers by one sort.</strong>
+A fixed constant beside RRF sums decides the ranking by itself.</li>
+<li><strong><code>ILIKE</code> on a user-supplied name for a destructive
+lookup.</strong> Escape the wildcards and require a unique match before
+deleting.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who wants self-hosted search over their own
+email, PDFs and notes, with a small fact graph an assistant can add to,
+and who is comfortable correcting rows in <code>psql</code>. It is wrong
+for anyone whose memory must be correctable through the assistant. It is
+also wrong for a household that needs the family assistant kept away
+from the owner's facts, since the boundary is the family assistant's own
+argument. The cost is a Postgres and several hand-run SQL scripts. That
+is reasonable for the document side and heavy for a memory that cannot
+forget one sentence.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the family assistant is meant to run with its own
+credential, and how its audience would then be fixed, given that no
+handler reads the principal.</li>
+<li>Whether <code>TODO.md</code> Phase 12, bi-temporal observations with
+<code>invalidated_by</code>, is the intended path to correction, and
+what is meant to delete a fact before then
+(<code>TODO.md:142-158</code>).</li>
+<li>Whether the claims table will feed <code>ask</code>, and whether its
+<code>rejected</code> status will block re-extraction or only hide a
+row.</li>
+<li>How the fixed 0.5 insight score behaves on a real corpus. Answering
+that needs a run.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Schema:</strong> <code>scripts/setup-db-memory.sql</code>,
+<code>scripts/setup-db-conversation.sql</code>,
+<code>scripts/setup-db-insights.sql</code>,
+<code>scripts/setup-db-claims.sql</code>,
+<code>scripts/setup-db.sql</code>,
+<code>scripts/migration-temporal.sql</code>,
+<code>scripts/security-rls-memory.sql</code>.</li>
+<li><strong>Memory data layer:</strong>
+<code>src/db/memory-entities.ts</code>,
+<code>src/db/memory-observations.ts</code>,
+<code>src/db/memory-relations.ts</code>,
+<code>src/db/memory-search.ts</code>.</li>
+<li><strong>Write and extraction:</strong>
+<code>src/tools/remember.ts</code>, <code>src/tools/memory.ts</code>,
+<code>src/services/memory-extraction.ts</code>,
+<code>src/services/pipeline.ts</code>,
+<code>src/tools/capture.ts</code>, <code>src/tools/note.ts</code>,
+<code>src/tools/url.ts</code>.</li>
+<li><strong>Retrieval and access:</strong>
+<code>src/tools/ask.ts</code>, <code>src/tools/search.ts</code>,
+<code>src/services/search.ts</code>,
+<code>src/services/access-policy.ts</code>,
+<code>src/tools/briefing.ts</code>,
+<code>src/tools/timeline.ts</code>.</li>
+<li><strong>Conversations and insights:</strong>
+<code>src/tools/conversation.ts</code>,
+<code>src/db/conversation-sessions.ts</code>,
+<code>src/db/conversation-turns.ts</code>,
+<code>src/services/insight-analysis.ts</code>,
+<code>src/db/insights.ts</code>,
+<code>src/tools/insights.ts</code>.</li>
+<li><strong>Server, auth, API:</strong> <code>src/server.ts</code>,
+<code>src/index.ts</code>, <code>src/utils/config.ts</code>,
+<code>src/api/middleware/auth.ts</code>,
+<code>src/api/oauth/routes.ts</code>,
+<code>src/api/memory-routes.ts</code>, <code>src/api/a2a.ts</code>,
+<code>src/api/insight-routes.ts</code>,
+<code>src/tools/lib/confirm.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>src/__tests__/server-surface.test.ts</code>,
+<code>src/tools/__tests__/ask.test.ts</code>,
+<code>src/tools/__tests__/forget-entity.test.ts</code>,
+<code>src/services/__tests__/insight-dedup.test.ts</code>,
+<code>src/db/__tests__/claims-schema.test.ts</code>,
+<code>vitest.config.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>for s in expireObservation deleteObservation deleteObservationByContent updateRelationStrength deleteRelation deleteRelationsBetween deleteTurn deleteTurnsAfter; do git grep -n -w "$s" -- src dashboard desktop scripts/cli | grep -v 'export async function'; done</code>
+— no match; control
+<code>git grep -n -w deleteEntity -- src/tools/memory.ts</code> — the
+import and the call at <code>src/tools/memory.ts:911</code>.</li>
+<li><code>git grep -n -E "claims|unreviewed" -- src scripts/cli dashboard desktop</code>
+— only <code>src/db/__tests__/claims-schema.test.ts</code>; control
+<code>git grep -c 'create table if not exists claims' -- src/db/__tests__/claims-schema.test.ts</code>
+— 1.</li>
+<li><code>git grep -n -w audience -- src 'scripts/*.sql' scripts/migrations</code>,
+read past tests, OIDC and Cloud Tasks — writers in
+<code>capture.ts</code>, <code>note.ts</code> and <code>url.ts</code>,
+readers only the <code>ask</code> and <code>search</code> arguments, no
+SQL; control
+<code>git grep -c -w audience -- src/services/access-policy.ts</code> —
+12.</li>
+<li><code>git grep -n -E 'authInfo|req\.user|req\.auth|OAUTH_ALLOWED_EMAILS' -- src</code>
+— only <code>src/api/oauth/routes.ts:139</code> and
+<code>src/utils/config.ts:122</code>; control
+<code>git grep -c bearerAuth -- src/api/memory-routes.ts</code> —
+6.</li>
+<li><code>git grep -n -i 'delete from' -- src</code>, read past tests —
+memory, relation, observation, session and turn deletes and one
+recommendation string in <code>pg-analyze</code>, no
+<code>documents</code> or <code>chunks</code> delete; control
+<code>git grep -c -i 'delete from memory_entities' -- src/db/memory-entities.ts</code>
+— 1.</li>
+<li><code>git grep -n -E 'valid_from|validFrom' -- src</code> —
+<code>src/types/database.ts:87</code> and the empty literal at
+<code>src/db/memory-observations.ts:323</code>; control
+<code>git grep -c valid_from -- scripts/setup-db-memory.sql</code> —
+2.</li>
+<li><code>git grep -l -E 'content_date|contentDate'</code> —
+<code>docs/mcp-tools/timeline.mdx</code>,
+<code>scripts/migration-temporal.sql</code> and
+<code>src/tools/timeline.ts</code>, no writer.</li>
+<li><code>git grep -n -i -E 'audit|append-only|event_log|_history' -- 'scripts/*.sql' 'scripts/migrations/*' src</code>,
+read past <code>pg-analyze</code> and tests — no match; control
+<code>git grep -c -i audit -- docs/archive/security-audit-2026-02.md</code>
+— 4.</li>
+<li><code>git grep -n -E 'confidence[?]?:' -- src</code>, read past
+tests and types — no writer passes a confidence; control
+<code>git grep -c confidence -- src/db/memory-observations.ts</code> —
+8.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|doi\.org|CITATION' -- ':!pnpm-lock.yaml'</code>
+— citations of other systems' papers under <code>docs/</code> only;
+<code>git ls-files | grep -i -E 'bench|eval|citation'</code> — no match;
+control
+<code>git grep -c -i arxiv -- docs/research/memory-systems.md</code> —
+18.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/jeffgreendesign/textrawl/commit/463a3e701c7cab0bc999093198ba33db2ae92fd0"><code class="commit-id" title="463a3e701c7cab0bc999093198ba33db2ae92fd0">463a3e70…</code></a>
+— first report, at a Biome formatting commit on <code>main</code> dated
+21 November 2026, four commits after the <code>textrawl-v0.4.1</code>
+tag. No mark; each is withheld with its reason in <a
+href="#9-reliability-safety-and-trust">section 9</a>, and the near-miss
+on <code>negative_eval</code> is in <a
+href="#10-tests-evals-and-benchmarks">section 10</a>. Screened before
+reading: auto-run <code>.claude</code> and <code>.cursor</code> harness
+files, <code>preinstall</code> and <code>prepare</code> lifecycle
+scripts, a non-registry <code>xlsx</code> tarball, floating ranges
+beside one committed lockfile, an inert <code>.husky</code> hook, and
+<code>AGENTS.md</code> and <code>CLAUDE.md</code> addressed to agents,
+read as data. Read only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

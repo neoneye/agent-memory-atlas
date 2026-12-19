@@ -1132,6 +1132,9 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [Symphony](../../systems/symphony/) takes the key from the loop configuration and leaves the model no argument to name it. Its two note tables are unique on `(workspace_id, key)` and `(goal_id, key)`, and each list applies its id in SQL for the system-prompt injection and for `recall_memory` alike, with both ids from `AgentLoopConfig` (`crates/symphony-core/src/store/skills.rs:132-143`, `:234-245`, `crates/symphony-orchestrator/src/agent_loop/mod.rs:476-492`). The memory tools take a `scope` that picks the table and no id of either (`crates/symphony-skills/src/registry.rs:661-724`). The boundary is also per device: the mesh replicates workspace records and chats but not notes, so a loop that runs on a node other than the workspace's owner reads and writes a separate set under the same id (`crates/symphony-mesh/src/agent_chat.rs:1443-1467`).
 
+
+[Textrawl](../../systems/textrawl/) keys its family boundary on an argument rather than a row. `ask` and `search` take an `audience` that defaults to the owner and an `allowCrossProfile` that lifts it, and use them to choose which source types are searched; no memory row carries an owner or audience, and no handler reads the authenticated principal (`src/services/access-policy.ts:65-104`, `src/tools/ask.ts:37-46`). `capture` stores an `audience` tag in document metadata that no reader filters on, and `daily_briefing` and the A2A route read private sources without the policy (`src/tools/capture.ts:51-54`, `src/tools/briefing.ts:79-94`, `src/api/a2a.ts:87-92`). **A boundary the reader declares is a filter the reader can drop.**
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

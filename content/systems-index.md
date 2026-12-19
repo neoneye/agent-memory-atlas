@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **1083 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **1084 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -1097,6 +1097,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/terse-memory/"><span class="az-id">TERSE Memory</span><span class="az-what">A linter where the verbs should be</span><code class="az-repo">terse-lang/terse</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/tessellum/"><span class="az-id">Tessellum</span><span class="az-what">A promotion path without a demotion path entrenches whatever was believed first</span><code class="az-repo">TianpeiLuke/Tessellum</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/textfold/"><span class="az-id">TextFold</span><span class="az-what">A document folded into five levels, with notes that find their passage again</span><code class="az-repo">chenxiachan/textfold</code><span class="az-caps"></span></a></li>
+<li><a class="az-row" href="../systems/textrawl/"><span class="az-id">Textrawl</span><span class="az-what">A personal knowledge server whose default tool surface can write a memory and has no verb to forget one</span><code class="az-repo">jeffgreendesign/textrawl</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/guild/"><span class="az-id">The Agent Guild</span><span class="az-what">Shared agent substrate</span><code class="az-repo">mathomhaus/guild</code><span class="az-caps"><span class="az-cap">Trust state</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/the-librarian/"><span class="az-id">The Librarian</span><span class="az-what">One rule decides, and it never asks the model how risky it was</span><code class="az-repo">code-ministry-ltd/the-librarian</code><span class="az-caps"><span class="az-cap">Human review</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/the-vault/"><span class="az-id">The Vault</span><span class="az-what">Project memory for coding agents whose lifecycle sweep and review verbs both run ahead of the person</span><code class="az-repo">aliihsaad/the-vault</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>

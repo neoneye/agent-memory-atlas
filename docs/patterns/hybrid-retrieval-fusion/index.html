@@ -687,6 +687,18 @@ final score is decay strength. A row sharing one ordinary word with the
 query passes the gate. <strong>A gate on one arm with a bypass from the
 other filters the vector arm only; say so, or gate the fused
 list.</strong></p>
+<p><strong><a href="../../systems/textrawl/">Textrawl</a> fuses
+correctly inside each store and then sorts across stores by raw
+score.</strong> Its memory function runs full text and pgvector under
+one expiry predicate and fuses them by reciprocal rank at k 60; the
+document and conversation functions fuse the same way, so no fused score
+exceeds 2/61 (<code>scripts/setup-db-memory.sql:162-206</code>,
+<code>scripts/setup-db.sql:122-123</code>). The <code>ask</code> tool
+then appends insights at a fixed 0.5 and sorts the union, so every
+insight it returns outranks every fact, document and conversation,
+dismissed insights included (<code>src/tools/ask.ts:136-158</code>).
+<strong>A merge across stores needs its own fusion; a constant beside
+RRF sums is the ranking.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exact identifiers, paraphrases, dates, negation, and typo

@@ -2850,6 +2850,20 @@ boundary is also per device: the mesh replicates workspace records and
 chats but not notes, so a loop that runs on a node other than the
 workspace's owner reads and writes a separate set under the same id
 (<code>crates/symphony-mesh/src/agent_chat.rs:1443-1467</code>).</p>
+<p><a href="../../systems/textrawl/">Textrawl</a> keys its family
+boundary on an argument rather than a row. <code>ask</code> and
+<code>search</code> take an <code>audience</code> that defaults to the
+owner and an <code>allowCrossProfile</code> that lifts it, and use them
+to choose which source types are searched; no memory row carries an
+owner or audience, and no handler reads the authenticated principal
+(<code>src/services/access-policy.ts:65-104</code>,
+<code>src/tools/ask.ts:37-46</code>). <code>capture</code> stores an
+<code>audience</code> tag in document metadata that no reader filters
+on, and <code>daily_briefing</code> and the A2A route read private
+sources without the policy (<code>src/tools/capture.ts:51-54</code>,
+<code>src/tools/briefing.ts:79-94</code>,
+<code>src/api/a2a.ts:87-92</code>). <strong>A boundary the reader
+declares is a filter the reader can drop.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

@@ -284,6 +284,9 @@ between a retriever that degrades and one that degrades silently.
 
 **[Agent Memory Engine (ljftwq-dev)](../../systems/ljftwq-dev-agent-memory-engine/) lets the lexical arm walk around the semantic gate.** Fifteen sqlite-vec neighbours are dropped beyond L2 0.9 unless FTS5 also found them, and the BM25 query joins every token with `OR` (`engine/recall.py:164-168`, `engine/db.py:246`). RRF at k 60 is divided by `2/61` into 0..1, and an optional cross-encoder replaces that relevance for the whole gated pool, because reranking a slice under min-max scaling sank borderline rows below unreranked ones (`engine/recall.py:153-191`, `:194-221`). Half the final score is decay strength. A row sharing one ordinary word with the query passes the gate. **A gate on one arm with a bypass from the other filters the vector arm only; say so, or gate the fused list.**
 
+
+**[Textrawl](../../systems/textrawl/) fuses correctly inside each store and then sorts across stores by raw score.** Its memory function runs full text and pgvector under one expiry predicate and fuses them by reciprocal rank at k 60; the document and conversation functions fuse the same way, so no fused score exceeds 2/61 (`scripts/setup-db-memory.sql:162-206`, `scripts/setup-db.sql:122-123`). The `ask` tool then appends insights at a fixed 0.5 and sorts the union, so every insight it returns outranks every fact, document and conversation, dismissed insights included (`src/tools/ask.ts:136-158`). **A merge across stores needs its own fusion; a constant beside RRF sums is the ranking.**
+
 ## Tests to require
 
 - Exact identifiers, paraphrases, dates, negation, and typo cases.

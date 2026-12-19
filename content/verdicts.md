@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1083 reports.**
+**This page covers all 1084 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10154,3 +10154,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, no rider; the DeepSeek Harness plugin's manifest says MIT with no MIT text. 21,117 lines of Python under `src/agentnavi` and 238 test methods in 43 files, run by CI on Python 3.11 to 3.13 with MCP contract and UI jobs. 94 commits by two authors from 14 August to 15 September 2026, version 0.3.0. The README's 75% token saving is arithmetic over two typed constants, as its own note says. No paper.
 - Study when: one developer wants a model-free, rebuildable project map fed by agent hooks, with a person able to correct its concept grouping durably.
 - Do not copy when: captured prompts and commands must be erasable, a rejected item must stop reaching the prompt, or the agent is meant to write memories itself.
+
+### [`textrawl`](../systems/textrawl/)
+- Best idea: **the tool surface a model gets is a configuration, and a test pins it.** `MCP_TOOLSET=normal` registers seven workflow tools and keeps `forget_entity` and `delete_conversation` off, admin tools are a second switch, and `server-surface.test.ts` asserts the exact list (`src/server.ts:89-110`, `src/__tests__/server-surface.test.ts:34-53`).
+- Second idea: hybrid memory search is one SQL function that runs full text and pgvector under the same expiry predicate and fuses them by reciprocal rank, so the filter cannot drift between arms (`scripts/setup-db-memory.sql:139-207`).
+- Biggest risk: **on the default surface a fact can be written and never taken back.** `remember` is registered, no forget, expire or edit verb is, the REST memory routes are `GET`s, and the observation, relation and turn deletes in the data layer have no caller; where `forget_entity` exists it leaves no record, so the next extraction writes the fact again (`src/server.ts:131-145`, `src/api/memory-routes.ts:68-181`).
+- Second risk: the family boundary is an `audience` argument the caller supplies and can lift with `allowCrossProfile`, no handler reads the authenticated principal, and `daily_briefing` and the A2A route read private sources without it (`src/services/access-policy.ts:65-104`, `src/tools/briefing.ts:79-94`, `src/api/a2a.ts:87-92`).
+- Most reusable component: `src/tools/lib/confirm.ts`, a small MCP elicitation helper that asks the client for a human answer before a destructive call, once it shows the row found rather than the name typed.
+- Maturity impression: MIT, no rider; 22,426 lines of TypeScript under `src` and 4,946 lines of hand-run SQL; 44 vitest files with 389 cases, the memory ones fully mocked, run by CI on pushes and pull requests. 563 commits from 31 December 2025 to 21 November 2026, 311 by Jeff Green and 239 under the author name Claude, version 0.4.1. A `claims` table with review and supersession states is declared and has no writer.
+- Study when: one person wants self-hosted hybrid search over their own email, PDFs and notes with a small fact graph an assistant adds to, and will correct rows in `psql`.
+- Do not copy when: the assistant must be able to retract a fact, a family or second user must be kept away from the owner's memory, or deletion by name must remove exactly the entity named.

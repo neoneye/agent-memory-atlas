@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1082 of 1083 screened at the report's current pin.**
+**Progress: 1083 of 1084 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 526 |
+| Repositories with an auto-run surface (`RUNS`) | 527 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 478 |
-| Repositories with build-time execution (`EXEC`) | 768 |
+| Repositories with build-time execution (`EXEC`) | 769 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -504,6 +504,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`temporalstore`](../../content/systems/temporalstore.md) | `.claude-plugin/`, `.gitmodules`, `integrations/claude-plugin/.claude-plugin/plugin.json`, `integrations/claude-plugin/.mcp.json`, `integrations/claude-plugin/hooks/`, `integrations/claude-plugin/hooks/hooks.json` |
 | [`termem`](../../content/systems/termem.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `server.json` |
 | [`textfold`](../../content/systems/textfold.md) | `.claude-plugin/`, `plugins/textfold/.claude-plugin/plugin.json`, `plugins/textfold/hooks/`, `plugins/textfold/hooks/hooks.json` |
+| [`textrawl`](../../content/systems/textrawl.md) | `.claude/hooks/`, `.claude/settings.json`, `.cursor/mcp.json`, `.cursor/rules/` |
 | [`the-librarian`](../../content/systems/the-librarian.md) | `.claude-plugin/`, `integrations/claude/.claude-plugin/plugin.json`, `integrations/claude/.mcp.json`, `integrations/claude/hooks/`, `integrations/claude/hooks/hooks.json` |
 | [`thor-memory-bible-for-ai`](../../content/systems/thor-memory-bible-for-ai.md) | `server.json` |
 | [`timps`](../../content/systems/timps.md) | `.devcontainer/devcontainer.json` |
