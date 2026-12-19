@@ -349,6 +349,19 @@ moves to a fresh one only once the cache is cold
 profile goes in as one text block when a session has not had its
 revision, and notes arrive only as tool results. The cost: a profile
 rewrite reaches an open session as an added block on its next turn.</li>
+<li><strong><a href="../../systems/jimovonz-cairn/">Cairn
+(jimovonz)</a></strong> — the split done by a local proxy on the wire
+rather than by the host. The session's bootstrap is added as a system
+block and the request's last <code>cache_control</code> breakpoint is
+moved onto it; the per-prompt recall block is appended to the last user
+message, after every breakpoint
+(<code>cairn/proxy/request_inject.py:157-224</code>). The proxy hashes
+the bootstrap each turn, and once it changes mid-session it stops moving
+the breakpoint, so a volatile bootstrap is re-billed instead of
+invalidating the prefix (<code>cairn/proxy/server.py:221-258</code>);
+<code>tests/test_proxy_request_inject.py:46-115</code> pins both
+placements. The cost: without the proxy, the same context enters the
+transcript through hook output.</li>
 <li><strong><a href="../../systems/helm/">Helm</a></strong>, <strong><a
 href="../../systems/csm/">CSM</a></strong>, <strong><a
 href="../../systems/risuai/">RisuAI</a></strong>, <strong><a

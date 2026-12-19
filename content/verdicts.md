@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1079 reports.**
+**This page covers all 1080 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10114,3 +10114,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Business Source License 1.1, MIT from 8 July 2030 or four years per version; a provisional patent application in `NOTICE`. 38,025 lines of Python under `cairn`, plus a bundled 30,875-line Workspace; 57 commits by one author from 12 July to 11 December 2026, version 0.4.4. 1,087 test functions run by CI on Windows and Ubuntu. No retrieval benchmark and no paper.
 - Study when: one developer wants a lossless shared record of every coding agent's turns with model-free writes and a provable append-only store.
 - Do not copy when: captured text must be erasable, accounts or projects must be kept apart without the model choosing to, or a business will roll it out to a team without a commercial licence.
+
+### [`jimovonz-cairn`](../systems/jimovonz-cairn/)
+- Best idea: **capture is a precondition of the reply.** The model ends every reply with a hidden `[cm]` block of typed entries, and the Stop hook refuses a reply without a valid one and re-prompts, at most twice a turn, so memory writing is a protocol rather than a tool the model may forget to call (`hooks/stop_hook.py:638-645`, `cairn/config.py:222`).
+- Second idea: a local proxy keeps memory off the prompt-cache prefix. The stable bootstrap goes into the system prompt under a moved breakpoint, per-prompt recall after the last breakpoint, and a hash check stops moving the breakpoint once the bootstrap changes mid-session (`cairn/proxy/request_inject.py:157-224`, `cairn/proxy/server.py:221-258`).
+- Biggest risk: **restating a topic archives the newest text.** A same type and topic at cosine 0.8 or above annotates and then rewrites one row, so the row holding the new content carries `archived_reason = "superseded: <new content>"`, renders as superseded and leaves the bootstrap. The match has no project predicate and the update moves the row into the writer's project, and the only test reimplements the SQL inline (`hooks/storage.py:547-550`, `:580-591`, `tests/test_integration.py:185-216`).
+- Second risk: the embedding daemon's TCP listener is on by default, binds `docker0` or falls back to `0.0.0.0`, and serves recall, vector search, memory insert and hook execution with no credential (`cairn/config.py:163-164`, `cairn/daemon.py:460-577`).
+- Most reusable component: the secret pointer store, which moves a detected value to a mode-600 file and keeps `$NAME` in the memory, with a `protect` pass that rewrites an existing database history-last (`cairn/secrets.py:1-23`, `:251-275`).
+- Maturity impression: MIT, no rider; 41,916 lines of Python under `cairn/` and `hooks/` and 1,682 test functions in 116 files, run by a workflow on Python 3.10 and 3.12, though tests take a synchronous write path production does not. 553 commits by one author from March to November 2026, 28 tags to v0.17.0. No committed benchmark result. No paper.
+- Study when: one developer wants the coding agent to record what it learned on every turn without a separate extraction model, across many repositories.
+- Do not copy when: projects must not read or overwrite each other's memories, correction must come from someone other than the model, or the machine sits on a network you do not control.

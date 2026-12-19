@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Claude Code hook system where
+the model appends a hidden memory block to every reply, stored in SQLite
+and recalled across projects.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Cairn
+(jimovonz) — Agent Memory Atlas">
+    <meta property="og:description" content="A Claude Code hook system
+where the model appends a hidden memory block to every reply, stored in
+SQLite and recalled across projects.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cairn
+(jimovonz) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Claude Code hook system
+where the model appends a hidden memory block to every reply, stored in
+SQLite and recalled across projects.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Cairn (jimovonz) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cairn (jimovonz)",
+      "description": "A Claude Code hook system where the model appends a hidden memory block to every reply, stored in SQLite and recalled across projects.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Memory the model writes into every reply,
+enforced by a Stop hook, where a restated topic is rewritten in place
+and labelled superseded</p>
+          <h1>Cairn (jimovonz)</h1>
+          <p class="document-deck">A Claude Code hook system where the
+model appends a hidden memory block to every reply, stored in SQLite and
+recalled across projects.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/jimovonz/cairn">
+              <span>Source</span>
+              <strong>jimovonz/cairn</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/jimovonz/cairn/commit/26969d6eceed92a4ef6119413925708584ea4746" title="26969d6eceed92a4ef6119413925708584ea4746">
+              <span>Analyzed revision</span>
+              <code>26969d6e…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/jimovonz--cairn" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>jimovonz--cairn</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; CONTRIBUTING.md licenses
+contributions under MIT; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>41,916
+lines of Python in 95 files under cairn and hooks, 34,260 lines of tests
+in 120 files, and a 1,771-line ARCHITECTURE.md</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>553
+commits from 21 March to 12 November 2026 under one author name in two
+casings; 28 tags from v0.1.0 to v0.17.0, the last on 2 October 2026; the
+pin is a merge commit</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,682
+pytest functions in 116 test files; tests.yml runs them on Python 3.10
+and 3.12 for pushes and pull requests to main; under pytest the hooks
+take a synchronous write path that production does not</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Cairn (jimovonz) makes the coding agent its own memory writer. Every
+Claude Code reply ends with a hidden <code>[cm]</code> block of typed
+entries, a Stop hook parses it, and the reply is refused and re-prompted
+when the block is missing or malformed. Entries land in SQLite and come
+back through several injection paths in later sessions and other
+projects. This is a different system from <a href="../cairn/">Cairn
+(oritera)</a>, a penetration-testing blackboard that shares only the
+name.</p>
+<p>What is notable is that capture is a gate rather than a request. The
+same hook also blocks replies that defer work, decline without trying,
+or match a stored correction's trigger phrase
+(<code>hooks/stop_hook.py:638-645</code>,
+<code>hooks/enforcement.py:496-560</code>). A local proxy strips the
+block from the response stream and puts it back on later requests so the
+cached prefix stays byte-stable
+(<code>cairn/proxy/request_inject.py:1-19</code>). Secret values move to
+a mode-600 file before a row is written
+(<code>hooks/storage.py:365-373</code>).</p>
+<p>What is weak is correction. Writing the same type and topic again
+with similar text rewrites the matched row in place and stamps that
+row's <code>archived_reason</code> with its own new content. The match
+carries no project predicate, and the update moves the row into the
+writer's project (<code>hooks/storage.py:547-550</code>,
+<code>:580-591</code>, <code>:439-446</code>). Archived rows are
+deliberately delivered, labelled <code>superseded="true"</code>, so the
+newest statement of a topic can reach the prompt marked as superseded
+and drop out of the session bootstrap.</p>
+<p>One mark: <code>negative_eval</code>. Withheld:
+<code>tombstone</code>, <code>trust_state</code>,
+<code>bitemporal</code>, <code>scope_enforced</code>,
+<code>audit_log</code> and <code>human_review</code>, each with its
+reason in <a href="#9-reliability-safety-and-trust">section 9</a>.</p>
+<p>The embedding daemon's TCP listener is enabled by default, binds the
+<code>docker0</code> address or falls back to <code>0.0.0.0</code>, and
+answers recall, write and hook-execution requests with no authentication
+(<code>cairn/config.py:163-164</code>,
+<code>cairn/daemon.py:536-577</code>). The repository has no
+<code>SECURITY.md</code>.</p>
+<p>No paper is cited and no benchmark result is committed (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>).</p>
+<p><strong>Licence.</strong> MIT, in <code>LICENSE</code>,
+<em>"Copyright (c) 2026 Jimovonz"</em>, agreeing with
+<code>license = {text = "MIT"}</code> and the OSI classifier in
+<code>pyproject.toml:10</code>, <code>:19</code>.
+<code>CONTRIBUTING.md</code> states that contributions are licensed
+under MIT. No rider and no clause about analysis or training. The
+installer downloads three Hugging Face models
+(<code>install.sh:281-292</code>); the tree states the licence of none
+of them.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A <strong>memory</strong> is one entry the model wrote into its own
+reply: a type from a fixed list, a topic, one line of content, keywords,
+optional exact <code>facts</code>, and for a correction an optional
+<strong>trigger</strong>, a phrase describing what the mistaken reply
+looked like (<code>hooks/parser.py:320-400</code>). The rules file the
+installer copies into <code>~/.claude/rules</code> tells the model to
+capture only knowledge the current turn introduced
+(<code>install.sh:164-174</code>,
+<code>.claude/rules/memory-system.md:107</code>). Nothing else authors
+conversational memory: no extractor reads the transcript at write
+time.</p>
+<p>A row has three effective states, carried by two columns:</p>
+<pre class="text"><code>live       archived_reason NULL or &#39;&#39;, deleted_at NULL
+archived   archived_reason non-empty free text: &quot;superseded: ...&quot;,
+           &quot;consolidated:N&quot;, &quot;superseded: ... (by #N)&quot;,
+           &quot;stale-assertion: ...&quot;, a -! reason, or a CLI reason
+deleted    deleted_at set; row, FTS entry, vector, history and excerpt remain</code></pre>
+<p><strong>How a thing becomes a belief.</strong> It does not pass
+through a candidate state. An entry is live at insert with
+<code>confidence</code> 0.7 (<code>cairn/config.py:66</code>).
+Confidence is a float the model raises with a <code>+</code> on a memory
+it was shown, and nothing lowers it except archival, which sets 0
+(<code>hooks/storage.py:253-263</code>,
+<code>cairn/query.py:624</code>). Its ranking weight is zero
+(<code>cairn/config.py:94</code>), and its only use as a condition is
+the bootstrap's 0.7 floor, which every new row meets
+(<code>hooks/prompt_hook.py:406</code>).</p>
+<p><strong>How it stops being one.</strong> Archival is one-way: no
+statement clears <code>archived_reason</code> (Recorded searches). The
+producers are the model's <code>-!</code> on any id it names, the write
+path's same-topic and negation checks, the nightly consolidation and
+contradiction passes, <code>cairn-verify-stale --apply</code>,
+re-ingestion and the CLI. An archived row leaves the scoring pool but is
+not withheld. <code>find_similar</code> keeps it in an archived pool and
+appends it to the results (<code>cairn/embeddings.py:729-737</code>,
+<code>:1135-1138</code>). <code>format_entry</code> renders it as
+<code>superseded="true"</code> with the reason
+(<code>hooks/hook_helpers.py:762-772</code>). The design calls this
+negative knowledge: what was tried and abandoned.</p>
+<p><strong>The defect in the update path.</strong> When the new entry's
+type and topic match an existing row and the two texts embed at cosine
+0.8 or above, the code calls <code>_annotate_archived</code> on the
+matched id and then <code>_update_memory_full</code> on the same id
+(<code>hooks/storage.py:580-591</code>). The old text goes to
+<code>memory_history</code> through a trigger
+(<code>cairn/init_db.py:116-121</code>). The row that holds the new text
+carries <code>archived_reason = "superseded: &lt;new text&gt;"</code>.
+From then on it renders as superseded, and the project bootstrap, which
+reads live rows only, skips it
+(<code>hooks/prompt_hook.py:389-424</code>). The one test of this branch
+reproduces the two <code>UPDATE</code> statements inline rather than
+calling <code>insert_memories</code>, and asserts that the row with the
+new content carries the annotation
+(<code>tests/test_integration.py:185-216</code>).</p>
+<p>The diagram follows one entry from the reply to the prompt.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — The model writes every entry; a restated topic is rewritten in place and labelled superseded, and archived rows are delivered with that label</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: The model writes every entry; a restated topic is rewritten in place and labelled superseded, and archived rows are delivered with that label
+flowchart TD
+  reply[&quot;Model reply ends with&lt;br/&gt;a hidden cm block&quot;]
+  reply --&gt; stop{&quot;Stop hook:&lt;br/&gt;valid block?&quot;}
+  stop --&gt;|&quot;no&quot;| reprompt[&quot;reply blocked,&lt;br/&gt;re-prompted, max 2&quot;]
+  stop --&gt;|&quot;yes&quot;| queue[&quot;pending_writes row,&lt;br/&gt;detached drain&quot;]
+  queue --&gt; topic{&quot;same type and topic&lt;br/&gt;in any project?&quot;}
+  topic --&gt;|&quot;none&quot;| near{&quot;nearest vector&lt;br/&gt;0.95 or above?&quot;}
+  near --&gt;|&quot;yes&quot;| moved[&quot;that row rewritten,&lt;br/&gt;moved to this project&quot;]
+  near --&gt;|&quot;no&quot;| live[&quot;new live row,&lt;br/&gt;confidence 0.7&quot;]
+  topic --&gt;|&quot;cosine under 0.8&quot;| live
+  topic --&gt;|&quot;cosine 0.8 or above&quot;| inplace[&quot;same row rewritten,&lt;br/&gt;archived_reason set&lt;br/&gt;to its own new text&quot;]
+  live --&gt;|&quot;model -!, nightly&lt;br/&gt;Haiku, CLI&quot;| arch[&quot;archived: free-text&lt;br/&gt;reason, one-way&quot;]
+  live --&gt; ranked[&quot;ranked by cosine,&lt;br/&gt;BM25 and reranker&quot;]
+  ranked --&gt; prompt[&quot;entry injected&lt;br/&gt;into the prompt&quot;]
+  arch --&gt; label[&quot;injected beside it&lt;br/&gt;as superseded=true&quot;]
+  inplace --&gt; label
+  live --&gt;|&quot;CLI --delete&quot;| del[&quot;deleted_at set,&lt;br/&gt;text kept in the row&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The system is a set of Python hook scripts and supporting processes
+installed into a home-directory checkout. <code>hooks/</code> holds the
+five hook entry points and their shared modules: the parser, storage,
+retrieval, enforcement and the write queue. <code>cairn/</code> holds
+the schema, embeddings, the daemon, the CLI (<code>query.py</code>),
+consolidation, the proxy, sync, calibration, ingestion, the dashboard
+and the Jev gate.</p>
+<p><strong>Persistence.</strong> <code>cairn/cairn.db</code> is the
+durable store, overridable with <code>CAIRN_DB_PATH</code>
+(<code>hooks/hook_helpers.py:34</code>). <code>cairn-ephemeral.db</code>
+beside it holds instrumentation and rebuildable state: metrics, hook
+state, the write queue and delivery logs
+(<code>cairn/init_db.py:22-31</code>, <code>cairn/config.py:739</code>).
+Every writer imports <code>pysqlite3</code> and refuses the
+standard-library build unless <code>CAIRN_ALLOW_STDLIB_SQLITE=1</code>,
+citing WAL corruption under mixed SQLite versions
+(<code>cairn/init_db.py:4-16</code>). Vectors are 384-dimension MiniLM
+floats stored as blobs and in a <code>vec0</code> table
+(<code>cairn/init_db.py:104-113</code>).</p>
+<p><strong>Processes.</strong> The embedding daemon owns the
+sentence-transformer, the cross-encoder and the NLI model, answers on a
+Unix socket, and caches the normalised vector matrices for search
+(<code>cairn/daemon.py:180-200</code>, <code>:321-530</code>). It also
+starts a TCP listener on port 47390 by default (<a
+href="#9-reliability-safety-and-trust">section 9</a>). The proxy listens
+on loopback port 8789 and forwards to Anthropic
+(<code>cairn/config.py:779-780</code>). The dashboard binds loopback
+port 8420 (<code>cairn/dashboard.py:2131-2141</code>). Optional LAN sync
+runs a server with Ed25519 pairing when
+<code>CAIRN_SYNC_ENABLED=1</code>
+(<code>cairn/sync/identity.py:167-180</code>).</p>
+<p><strong>Background work.</strong> The installer writes cron entries
+for consolidation at 03:00, contradiction detection at 03:30,
+calibration passes after midnight, an hourly code-graph sweep and a
+proxy keep-alive every five minutes (<code>install.sh:431-495</code>).
+The two nightly memory passes call <code>claude -p --model haiku</code>
+as a subprocess (<code>cairn/consolidate.py:144-180</code>,
+<code>:646-652</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>install.sh</code> creates a venv, installs PyTorch and the
+ranged dependencies, initialises the database, downloads the MiniLM
+embedder, a MiniLM cross-encoder and an NLI cross-encoder, starts the
+daemon, writes the hooks into <code>~/.claude/settings.json</code> for
+every session, and installs the cron jobs
+(<code>install.sh:58-75</code>, <code>:156-235</code>,
+<code>:251-297</code>). It runs on one machine with no API key; the
+Haiku passes use the user's Claude Code login. A GPU is optional.</p>
+<p>The store is SQLite and readable with <code>query.py</code>, which
+lists, searches, shows history, archives, updates and soft-deletes by id
+(<code>cairn/query.py:2176-2202</code>). Retrieval fails open, so a
+stopped daemon means a turn without injection rather than a blocked
+session (<code>cairn/embeddings.py:839-848</code>). The project's own
+<code>.claude/settings.json</code> is an empty object; the hooks are
+global, written by the installer from
+<code>templates/global-settings.json</code>.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> The Stop hook reads the last assistant
+message and calls <code>parse_memory_block</code>
+(<code>hooks/stop_hook.py:456</code>). The link-definition form
+<code>[cm]: # '{...}'</code> is decoded with salvage passes for broken
+JSON (<code>hooks/parser.py:66-214</code>, <code>:320-370</code>). A
+reply with no block is blocked with a minimal example
+(<code>hooks/stop_hook.py:638-645</code>).</p>
+<p><strong>Write.</strong> Confidence updates and entries go to
+<code>_enqueue_or_apply_confidence</code> and
+<code>_enqueue_or_insert</code>
+(<code>hooks/stop_hook.py:771-786</code>). In production these insert a
+<code>pending_writes</code> row in the ephemeral database and spawn
+<code>drain_queue.py</code> detached; under pytest, detected by
+<code>PYTEST_CURRENT_TEST</code>, they call the store directly
+(<code>hooks/stop_hook.py:43-81</code>,
+<code>hooks/write_queue.py:28-78</code>). The drain takes a file lock,
+processes rows in sequence order and drops a row after three failures
+(<code>hooks/drain_queue.py:35</code>, <code>:60-139</code>).</p>
+<p><strong>Insert.</strong> <code>insert_memories</code> moves secrets
+out, caps the batch at five entries by type priority, and rejects
+content under ten characters or matching an "I don't know" pattern
+(<code>hooks/storage.py:365-384</code>, <code>:166-176</code>,
+<code>:517-520</code>). It embeds
+<code>"{project} {type} {topic} {content}"</code> and the topic
+separately (<code>:522-544</code>). Then it looks for a row with the
+same type and topic, in any project (<code>:547-550</code>). With no
+such row it checks the nearest vector: at 0.95 or above it overwrites
+that row; between 0.6 and 0.95 with a negation mismatch it archives the
+neighbour and inserts (<code>:596-623</code>).</p>
+<p><strong>Contradiction at write time.</strong>
+<code>_has_negation_mismatch</code> compares word sets for negation
+words and directional pairs such as <code>use</code> against
+<code>avoid</code> (<code>hooks/storage.py:179-195</code>). In the
+distinct-variant branch a mismatch archives the old row before the new
+one is inserted (<code>:565-578</code>).</p>
+<p><strong>Feedback.</strong> A <code>cu</code> entry
+<code>"17:+"</code>, <code>"17:-"</code> or <code>"17:-!:reason"</code>
+reaches <code>apply_confidence_updates</code>. With the sync columns
+present it appends a <code>confidence_log</code> row, recomputes
+confidence from the whole log, and for <code>-!</code> sets
+<code>archived_reason</code> to the reason
+(<code>hooks/storage.py:225-273</code>,
+<code>cairn/sync/changeset.py:526-556</code>). It mirrors the event into
+<code>memory_annotation_log</code>
+(<code>hooks/storage.py:276-291</code>).</p>
+<p><strong>Retrieval.</strong> <code>hybrid_search</code> runs
+<code>find_similar</code> and an FTS5 query over topic, content,
+keywords and facts, fuses them by RRF with <code>k</code> 60, and splits
+the result into project and global lists
+(<code>hooks/retrieval.py:158-369</code>). <code>find_similar</code>
+embeds a project-prefixed variant, a bare variant and fourteen
+type-prefixed variants in one daemon call, takes the best variant per
+row, adds topic and question-form vectors, and applies garbage,
+relative, diversity and cross-encoder gates
+(<code>cairn/embeddings.py:706-1143</code>, <code>:774-794</code>).</p>
+<p><strong>Injection.</strong> <code>build_context_xml</code> drops
+same-session rows whose turn is in the window, a superseded row whose
+superseder is present, earlier snapshots of a topic and push-suppressed
+rows, then renders <code>&lt;cairn_context&gt;</code> with one
+<code>&lt;entry&gt;</code> per memory
+(<code>hooks/hook_helpers.py:937-965</code>). The proxy, when on,
+appends the per-prompt block to the last user message inside
+<code>&lt;system-reminder&gt;</code> tags
+(<code>cairn/proxy/request_inject.py:193-224</code>).</p>
+<p><strong>Correction triggers.</strong> A correction entry with
+<code>tr</code> stores the phrase and its vector
+(<code>hooks/storage.py:661-675</code>). Before allowing a stop, the
+hook embeds the last 500 characters of the reply and blocks it when the
+vector matches a live correction's trigger above threshold
+(<code>hooks/enforcement.py:496-560</code>,
+<code>hooks/stop_hook.py:1264-1282</code>).</p>
+<p><strong>Background passes.</strong>
+<code>execute_consolidation</code> inserts the Haiku summary as a new
+row with the newest member's type, topic and project, and archives every
+member with <code>consolidated:N</code> and <code>superseded_by</code>
+(<code>cairn/consolidate.py:225-276</code>).
+<code>execute_supersession</code> archives the older member of a pair
+Haiku judged superseded (<code>cairn/consolidate.py:738-752</code>).</p>
+<p><strong>CLI.</strong> <code>--add</code>, <code>--update</code>,
+<code>--archive</code> and <code>--delete</code> call
+<code>add_memory</code>, <code>update_memory</code>,
+<code>archive_memory</code> and <code>delete_memory</code>
+(<code>cairn/query.py:2178-2202</code>). Delete sets
+<code>deleted_at</code>; archive sets confidence 0 and the reason
+(<code>cairn/query.py:548-560</code>, <code>:612-631</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>memories</code> began with id, type, topic, content, embedding
+and two timestamps, and grew by migration to session, project,
+confidence, archived reason, associated files, keywords, facts, origin
+UUID, user and team ids, <code>source_ref</code>,
+<code>deleted_at</code>, <code>push_suppressed</code> and
+<code>superseded_by</code> (<code>cairn/init_db.py:39-53</code>). Sync
+added node ids, a Lamport clock, <code>visibility</code> defaulting to
+<code>team</code>, and the embedding model version
+(<code>cairn/init_db.py:209-220</code>). <code>topic_embedding</code> is
+a second vector column (<code>cairn/init_db.py:442-443</code>).</p>
+<p>Beside it:</p>
+<ul>
+<li><code>memory_history</code>: memory id, old content, session and
+time, written by a <code>BEFORE UPDATE OF content</code> trigger
+(<code>cairn/init_db.py:58-67</code>, <code>:116-121</code>).</li>
+<li><code>confidence_log</code>: one row per <code>+</code>,
+<code>-</code> or <code>-!</code> with origin, reason, node, user,
+session and Lamport value; confidence is derived from it
+(<code>cairn/init_db.py:235-247</code>).</li>
+<li><code>memory_annotation_log</code>: the same feedback keyed on the
+local id, plus <code>archive</code> and <code>flag</code> rows from the
+source-ref archive and the stale check
+(<code>cairn/init_db.py:331-342</code>,
+<code>cairn/query.py:698-701</code>,
+<code>cairn/verify_stale.py:182-197</code>).</li>
+<li><code>correction_triggers</code>: phrase and vector per correction
+(<code>cairn/init_db.py:92-101</code>).</li>
+<li><code>memory_source_excerpt</code>: lines of the reply that produced
+a memory, kept for recovery after the transcript is purged
+(<code>cairn/init_db.py:317-327</code>,
+<code>hooks/stop_hook.py:111-150</code>).</li>
+<li><code>calibration_rows</code>: a separate store of how to interact
+with the user, with <code>superseded_by</code> and follow counters
+(<code>cairn/init_db.py:375-396</code>).</li>
+</ul>
+<p><strong>Scope.</strong> <code>project</code> is the lowercased
+basename of the working directory, or <code>CAIRN_PROJECT</code> when
+set; the home directory falls back to a VS Code workspace folder
+(<code>hooks/hook_helpers.py:366-389</code>). Two checkouts named
+<code>api</code> in different paths share a project.
+<code>user_id</code> and <code>team_id</code> are written by the sync
+path and read by no retrieval query (Recorded searches).</p>
+<p><strong>Time.</strong> <code>created_at</code> and
+<code>updated_at</code> only. Ranking's recency weight is zero
+(<code>cairn/config.py:96</code>). No column records when a fact was
+true.</p>
+<p><strong>Separation.</strong> Types are a column, not tables. A
+correction is a memory of type <code>correction</code>; a session
+handoff is type <code>project</code> with topic
+<code>session handoff</code>, requested every ten turns
+(<code>hooks/prompt_hook.py:806-822</code>). Ingested documents carry a
+JSON <code>source_ref</code> naming the chunk, which the nightly passes
+skip (<code>cairn/embeddings.py:262-266</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is automatic on every prompt and on demand when the model
+declares a <code>context_need</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>When</th>
+<th>Read</th>
+<th>Cap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project bootstrap</td>
+<td>first prompt</td>
+<td>live rows of the project: newest handoff, facts and decisions at
+confidence 0.7 or above, project and preference rows</td>
+<td>1 + 15 + 5 (<code>cairn/config.py:251-256</code>)</td>
+</tr>
+<tr>
+<td>Correction bootstrap</td>
+<td>first prompt</td>
+<td>top live corrections</td>
+<td>5 (<code>cairn/config.py:257</code>)</td>
+</tr>
+<tr>
+<td>Layer 1</td>
+<td>first prompt</td>
+<td><code>hybrid_search</code> on the prompt</td>
+<td>per scope</td>
+</tr>
+<tr>
+<td>Layer 1.5</td>
+<td>later prompts</td>
+<td><code>hybrid_search</code> at 0.55, skipped on the same topic</td>
+<td>3 (<code>cairn/config.py:324-330</code>)</td>
+</tr>
+<tr>
+<td>Layer 2</td>
+<td>after a stop</td>
+<td><code>hybrid_search</code> with the current project excluded</td>
+<td>3 (<code>cairn/config.py:82</code>)</td>
+</tr>
+<tr>
+<td>Layer 3</td>
+<td><code>context_need</code> in the block</td>
+<td><code>retrieve_context</code>, then the reply is re-prompted with
+results</td>
+<td>7 + 7 (<code>cairn/config.py:77-78</code>)</td>
+</tr>
+<tr>
+<td>Gotchas</td>
+<td>before Read, Edit, Write</td>
+<td>live rows whose <code>associated_files</code> hold the path;
+basename matches only within the project</td>
+<td>dampened after 10 deliveries (<code>cairn/config.py:295</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Scoring.</strong> <code>composite_score</code> is 0.50 ×
+similarity, scaled by 0.85 for another project's row unless the type is
+<code>person</code> or <code>preference</code>, plus 0.15 × keyword
+overlap; confidence and recency weights are 0
+(<code>cairn/embeddings.py:459-484</code>,
+<code>cairn/config.py:93-99</code>). RRF adds a boost proportional to
+the fused rank, larger for a row both lanes found
+(<code>hooks/retrieval.py:275-302</code>). In the split, other projects'
+rows pass the same similarity threshold as the current project's, and a
+project row more than 0.20 below the best global one loses its slot
+(<code>hooks/retrieval.py:309-345</code>,
+<code>cairn/config.py:99</code>).</p>
+<p><strong>Archived rows.</strong> The semantic lane builds them a
+separate pool, keeps those within 0.7 of the best active similarity, and
+appends them after the active results
+(<code>cairn/embeddings.py:1041-1050</code>, <code>:1135-1138</code>).
+The FTS lane does not filter <code>archived_reason</code> at all
+(<code>hooks/retrieval.py:233-245</code>).
+<code>_suppress_superseded_pairs</code> drops an archived row only when
+its reason names a superseder <code>by #N</code> present in the same
+result, which only the nightly supersession writes
+(<code>hooks/hook_helpers.py:877-900</code>,
+<code>cairn/consolidate.py:744</code>).</p>
+<p><strong>Failure modes in the code.</strong> The same-topic update
+path sends a topic's newest text through the archived lane. Keyword
+overlap counts a substring match in either direction, so a short query
+term matches every keyword that contains it
+(<code>cairn/embeddings.py:448-456</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The model writes; code filters and merges. There is no extraction
+prompt because the generation prompt is the extraction prompt, versioned
+as <code>GENERATION_PROMPT_VERSION</code> and stamped into
+<code>source_ref</code> (<code>hooks/stop_hook.py:84-97</code>).
+<code>archive_by_source_ref</code> retracts every row a prompt version
+or ingest wrote, with a dry run and a refusal of a pattern that matches
+everything (<code>cairn/query.py:634-704</code>).</p>
+<p>Other writers use their own <code>INSERT</code>: ingestion, the
+calibration analyser, consolidation, the CLI and sync (Recorded
+searches). The daemon's <code>cairn_remember</code> calls the CLI's
+<code>add_memory</code>, which does not call the secret extractor
+(<code>cairn/daemon.py:509-520</code>,
+<code>cairn/query.py:563-610</code>).</p>
+<p><strong>Deduplication.</strong> Exact identity is type plus topic,
+across the whole store. A semantic match at 0.95 rewrites the
+neighbour's content and project and keeps its type and topic
+(<code>hooks/storage.py:601-609</code>). The module states its own
+limit: anything below the threshold always inserts and is never
+consolidated by this path (<code>hooks/storage.py:334-339</code>). That
+string names 0.85; the constant is 0.95
+(<code>cairn/config.py:58</code>).</p>
+<p><strong>Delete.</strong> Soft only. <code>delete_memory</code> sets
+<code>deleted_at</code> and leaves the content, the FTS row, the
+<code>vec0</code> row, the history rows and the excerpt
+(<code>cairn/query.py:548-560</code>). Every read filters on
+<code>deleted_at</code>. Sync ships the deletion as a tombstone on the
+origin id (<code>cairn/sync/changeset.py:199-214</code>,
+<code>:349-367</code>).</p>
+<p><strong>Model-generated facts.</strong> All of them are. The checks
+on content are the length and pattern gate, secret extraction, and, when
+an OpenRouter key is in the environment or
+<code>~/.pi/agent/auth.json</code>, the Jev judge
+(<code>cairn/jev_gate.py:139-162</code>). Jev asks whether each entry's
+details match the turn; a flagged entry becomes a one-shot obligation
+for the next turn to restate or rebut, and <em>"Nothing is deleted"</em>
+(<code>cairn/jev_gate.py:1-29</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The Stop hook is synchronous: the reply is held while parsing, the
+enforcement checks and, with a key, one Jev call bounded at four seconds
+run (<code>hooks/stop_hook.py:1173-1195</code>,
+<code>cairn/jev_gate.py:489</code>, <code>:591-596</code>). The
+per-entry assessment is spawned detached with a 20-second call timeout
+(<code>cairn/jev_gate.py:52</code>,
+<code>hooks/stop_hook.py:1299-1313</code>). Each re-prompt is a model
+turn, capped at two per turn (<code>cairn/config.py:222</code>). The
+insert is deferred to the drain, so the next prompt's retrieval can run
+before the turn's rows exist (<code>hooks/write_queue.py:1-27</code>). I
+did not measure the lag.</p>
+<p>The nightly passes read every active row. <code>find_clusters</code>
+compares each row with every later one in Python
+(<code>cairn/embeddings.py:279-294</code>), and the contradiction pass
+does the same for cross-topic pairs above 0.70, then sends up to 2,000
+unassessed pairs to Haiku (<code>cairn/consolidate.py:437-554</code>,
+<code>cairn/config.py:711-712</code>). The similarity work grows with
+the square of the store, not with the day's activity.</p>
+<p>Injection per prompt is bounded by the caps above. With the proxy,
+the stable bootstrap sits in the system prompt under a moved cache
+breakpoint and the volatile block follows the last breakpoint
+(<code>cairn/proxy/request_inject.py:157-224</code>,
+<code>cairn/proxy/server.py:221-258</code>). Without the proxy, hook
+output enters the transcript.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Claude Code is the primary host, through global hooks
+(<code>templates/global-settings.json:1-60</code>).
+<code>hooks/pi_bridge.py</code> runs the same block through the pi
+agent, and Copilot hook templates and a transcript adapter cover VS
+Code. Dev containers reach the host daemon over TCP, with a
+<code>hook</code> action that runs the host's hook scripts on the
+container's payload (<code>cairn/daemon.py:460-493</code>).</p>
+<p>The model has full agency over memory. It writes every entry, rates
+every memory it was shown, archives any id with <code>-!</code>, and
+declares when it needs more context. The CLI's <code>--archive</code>,
+<code>--update</code> and <code>--delete</code> are ordinary shell
+commands (<code>cairn/query.py:2191-2202</code>).
+<code>CAIRN_MODE=read-only</code> exists so the background audit agent's
+own turns do not re-enter capture
+(<code>hooks/hook_helpers.py:991-996</code>).</p>
+<p>Subagents are detected by <code>agent_id</code> and skip enforcement;
+their entries are stored under the parent session with a
+<code>subagent:</code> source tag (<code>hooks/stop_hook.py:384</code>,
+<code>:551-566</code>). Compaction is handled by a watermark: a
+same-session memory is withheld while its originating turn is in the
+window and admitted after a compaction removes it
+(<code>hooks/hook_helpers.py:656-700</code>).</p>
+<p>Adapting it to another agent means reproducing the block grammar, the
+blocking stop hook and the transcript adapter. A host without a stop
+hook that can refuse a reply loses the guarantee that defines the
+design.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance.</strong> A row carries its session, its project,
+the generation prompt version and a verbatim excerpt of the producing
+reply, and <code>--context</code> recovers the transcript lines
+(<code>hooks/stop_hook.py:111-150</code>). That ties a belief to the
+turn that wrote it. It does not record whether the turn's content came
+from the user, a tool result or a fetched page.</p>
+<p><strong>Prompt-injected memories.</strong> Anything the model says in
+a turn it can write as a memory. The Jev judge compares an entry with
+the turn, so a planted instruction that the turn itself contains passes.
+The proxy wraps injected memory in <code>&lt;system-reminder&gt;</code>
+tags so that it reads like Claude Code's own harness context, and its
+docstring gives that as the reason
+(<code>cairn/proxy/request_inject.py:193-206</code>). A memory derived
+from a hostile page can return to later sessions in every project with
+that framing.</p>
+<p><strong>Network surface.</strong>
+<code>CAIRN_TCP_LISTENER_ENABLED</code> defaults to true
+(<code>cairn/config.py:163-164</code>). The daemon binds the address of
+<code>docker0</code>, or <code>0.0.0.0</code> when the interface or the
+Linux <code>ip</code> command is missing
+(<code>cairn/daemon.py:536-577</code>, <code>:611-619</code>). The
+handler checks no credential. <code>cairn_recall</code> returns semantic
+search results from the store, <code>vector_search</code> returns rows
+with their content, <code>cairn_remember</code> inserts a memory with a
+caller-chosen project, and <code>hook</code> runs a hook script with the
+caller's payload and transcript body
+(<code>cairn/daemon.py:347-355</code>, <code>:460-520</code>). On a
+bridge network any container can read and write the host's memory; on a
+host without <code>docker0</code>, any machine that reaches port 47390
+can. The dashboard's POST routes, including sync pairing approval, check
+no <code>Origin</code> header
+(<code>cairn/dashboard.py:2059-2120</code>).</p>
+<p><strong>Concurrency and loss.</strong> A queue row that fails three
+times is deleted and logged as poison
+(<code>hooks/drain_queue.py:114-123</code>). Under the async default,
+the excerpt snapshot runs after the enqueue and before the drain has
+inserted the turn's rows, so it may attach the reply to earlier rows of
+the session (<code>hooks/stop_hook.py:780-792</code>,
+<code>:111-122</code>).</p>
+<p><strong>Privacy.</strong> Secret extraction runs on the stop-hook
+sink and on excerpts, and <code>protect</code> rewrites an existing
+database, history last (<code>cairn/secrets.py:1-23</code>,
+<code>:251-275</code>). Deletion is soft. With a key, the Jev gate posts
+redacted turn text, entries and delivered memories to
+<code>https://openrouter.ai/api/alpha/decisions</code>
+(<code>cairn/jev_gate.py:45</code>, <code>:165-176</code>). The README
+says <em>"No cloud. No API keys."</em> and <em>"No additional LLM
+calls"</em> (<code>README.md:16</code>); the Jev calls and the nightly
+Haiku passes are model calls.</p>
+<p><strong>Marks.</strong></p>
+<ul>
+<li><strong><code>tombstone</code> — withheld.</strong> The nearest
+thing is the correction trigger: an embedded phrase that blocks a reply
+resembling it (<code>hooks/enforcement.py:496-560</code>). It guards
+what the model says, not what the store accepts.
+<code>insert_memories</code> consults no record of a rejected value, and
+a <code>-!</code> annotation is on the row (Recorded searches).</li>
+<li><strong><code>trust_state</code> — withheld.</strong> The states are
+live, archived and deleted, with no candidate state;
+<code>archived_reason</code> is prose, and archived rows are delivered
+on the semantic and FTS lanes with a label rather than filtered.
+<code>confidence</code> is a float with zero ranking weight.</li>
+<li><strong><code>bitemporal</code> — withheld.</strong> One time axis
+(Recorded searches).</li>
+<li><strong><code>scope_enforced</code> — withheld.</strong> The project
+bootstrap filters <code>project = ?</code>
+(<code>hooks/prompt_hook.py:389-424</code>). Every query layer returns
+other projects' rows with a 0.85 multiplier, Layer 2 asks for them, and
+the same-topic write match, the semantic dedup and both nightly passes
+run without a project predicate (<code>hooks/storage.py:547-550</code>,
+<code>cairn/embeddings.py:250-270</code>,
+<code>cairn/consolidate.py:456-474</code>). The key selects standing
+context; it does not bound a read.</li>
+<li><strong><code>audit_log</code> — withheld.</strong>
+<code>memory_history</code> is version history of the content column,
+with no event kind or new value. <code>confidence_log</code> and
+<code>memory_annotation_log</code> record feedback, source-ref archives
+and stale-check flags. The write path's supersession, consolidation,
+contradiction archival, CLI archive, CLI delete and the project change
+on update write no event row (Recorded searches).</li>
+<li><strong><code>human_review</code> — withheld.</strong> The
+calibration review queue is filled by a nightly self-modification pass,
+and <code>resolve_review_item</code> has no caller outside a test;
+resolving an item changes nothing in <code>calibration_rows</code>
+(<code>cairn/calibration_selfmod.py:389-406</code>). The dashboard shows
+memories and has no memory write route.</li>
+<li><strong><code>negative_eval</code> — awarded</strong> on the project
+bootstrap (<a href="#10-tests-evals-and-benchmarks">section
+10</a>).</li>
+</ul>
+<p><strong>Uncertainty.</strong> The system can say "superseded, here is
+why" and cannot say "on record, not believed". A memory the model
+flagged as wrong and the newest restatement of a topic carry the same
+label.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the code and the test sources at the pin. Nothing was
+installed, built or run; the two <code>conftest.py</code> files execute
+at collection and the installer registers the hook scripts globally, so
+no test is claimed to pass.</p>
+<p>There are 1,682 <code>def test_</code> functions in 116 test files,
+against the README's 1,656 in 106 and <code>CONTRIBUTING.md</code>'s 185
+in 11 (<code>README.md:602</code>).
+<code>.github/workflows/tests.yml</code> installs the package with its
+test extra, initialises the database and runs <code>pytest -x</code> on
+Python 3.10 and 3.12. The root <code>conftest.py</code> pops
+<code>CAIRN_PROXY_ENABLED</code> before any test imports the config
+(<code>tests/conftest.py:1-20</code>).</p>
+<p><strong>The negative assertion that earns the mark.</strong>
+<code>test_project_bootstrap_behavioural</code> inserts three admissible
+rows, an archived row of type <code>project</code>, a correction and a
+skill in one project, then asserts exactly three entries in recency
+order and that <code>archived decision</code> is absent
+(<code>tests/test_project_bootstrap.py:88-137</code>). Type
+<code>project</code> is admitted by the capped query, so the archive
+predicate alone excludes that row. A related case renders a same-session
+row and a foreign one and asserts the first is dropped and the second
+kept (<code>tests/test_same_session_gate.py:183-192</code>).</p>
+<p><strong>What the suite does not reach.</strong></p>
+<ul>
+<li>The near-variant branch of <code>insert_memories</code>: its test
+reimplements the SQL inline
+(<code>tests/test_integration.py:185-216</code>).
+<code>test_storage.py</code> patches the embedder to <code>None</code>,
+so <code>old_sim</code> is 0 and only the distinct-variant branch runs
+(<code>tests/test_storage.py:82-94</code>, <code>:326-337</code>).</li>
+<li>The production write path: <code>_async_writes_enabled</code>
+returns false under pytest, and no test names <code>write_queue</code>
+or <code>drain_queue</code> (Recorded searches).</li>
+<li>Cross-project exclusion on any layer: no test names
+<code>exclude_project</code>.</li>
+<li>The archived lane: no test asserts <code>superseded="true"</code>
+rendering.</li>
+<li>The TCP listener.</li>
+</ul>
+<p><strong>Quality suites.</strong>
+<code>test_retrieval_quality.py</code> and
+<code>test_retrieval_quality_hard.py</code> build synthetic corpora with
+distractors and assert ranking bounds with real MiniLM embeddings. Both
+skip when the model cannot load
+(<code>tests/test_retrieval_quality.py:35-42</code>,
+<code>tests/test_retrieval_quality_hard.py:49</code>); the CI job
+installs <code>sentence-transformers</code> and does not block the
+download, so whether they ran there is not visible in the tree.
+<code>test_noise_never_dominates</code> asserts no noise memory ranks
+first for any topical query
+(<code>tests/test_retrieval_quality.py:541-555</code>).</p>
+<p><strong>Benchmarks.</strong> <code>bin/cairn-bench-b</code> launches
+a Claude Code session with Cairn disabled, and
+<code>cairn/bench_report.py</code> compares token and time totals of two
+transcripts. No result file is committed. The Jev thresholds cite a
+scratchpad evaluation that is not in the tree
+(<code>cairn/jev_gate.py:22-26</code>). No paper is cited (Recorded
+searches).</p>
+<p>Tests I would want first: an <code>insert_memories</code> call with a
+working embedder that writes a topic twice and asserts the second text
+is live; a write in project A and a query from project B on Layer 1.5;
+and a connection to port 47390 from another address.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make capture a precondition of the reply, not a tool the
+model may call.</strong> A stop hook that refuses a reply with no memory
+block turns "remember to save" into a protocol, and the re-prompt cap
+keeps it from looping (<code>hooks/stop_hook.py:638-645</code>,
+<code>cairn/config.py:222</code>).</li>
+<li><strong>Keep injected memory off the cache prefix.</strong> Stable
+bootstrap in the system prompt under the breakpoint, volatile recall
+after the last breakpoint, and a hash check that stops moving the
+breakpoint once the bootstrap changes mid-session
+(<code>cairn/proxy/server.py:221-258</code>).</li>
+<li><strong>Store a pointer for a secret.</strong> Moving the value to a
+mode-600 file and keeping <code>$NAME</code> lets recall say what a
+credential is for without the value reaching the index, an injection or
+sync (<code>cairn/secrets.py:1-23</code>).</li>
+<li><strong>A correction that guards the next reply.</strong> A trigger
+phrase embedded with the correction catches the mistake in output, where
+a retrieval-only correction waits to be retrieved
+(<code>hooks/enforcement.py:496-560</code>).</li>
+<li><strong>Stamp the generation prompt version on every write</strong>
+and give the stamp a retraction verb with a dry run
+(<code>cairn/query.py:634-704</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Annotating and updating one row in place.</strong> If the
+old value must keep a status, insert the new one; an in-place
+<code>UPDATE</code> behind a version table cannot label the old value
+without labelling the new one.</li>
+<li><strong>A free-text column as the state.</strong> Several writers
+put their own prefixes into <code>archived_reason</code>, and a reader
+parses it with a regular expression to find a superseder.</li>
+<li><strong>Identity keyed on type and topic without scope.</strong> The
+model chooses the topic string, so collisions across projects are a
+matter of wording.</li>
+<li><strong>A convenience listener that falls back to every
+interface.</strong></li>
+<li><strong>Tests that run a different write path from
+production.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer on one machine who lives in Claude Code
+across many repositories and wants cross-project recall, and who accepts
+a daemon, a proxy, cron jobs and an installer that edits global
+settings. It assumes the model is a reliable author and editor of its
+own memory. Walk away if more than one person shares the store, if
+memory must be correctable by someone other than the model, if a
+forgotten value must stay forgotten, or if the machine is on a network
+you do not control while the TCP listener is on. For a different project
+under the same name, see <a href="../cairn/">Cairn (oritera)</a>.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How often consecutive statements of one topic embed at 0.8 or above
+in real use, which decides how much live knowledge sits in archived
+rows. Answering it needs the author's database.</li>
+<li>Whether the session handoff, written every ten turns under one type
+and topic, hits the in-place branch and drops out of the bootstrap's
+handoff query, which reads live rows only.</li>
+<li>What the Jev gate's flags have caught.</li>
+<li>Whether the drain keeps up in long sessions, and how often poison
+rows are dropped.</li>
+<li>How sync's last-write-wins treats a row rewritten in place on two
+nodes.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Lines</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cairn/init_db.py</code></td>
+<td>867</td>
+<td>schema, migrations, triggers</td>
+</tr>
+<tr>
+<td><code>hooks/storage.py</code></td>
+<td>752</td>
+<td><code>insert_memories</code>,
+<code>apply_confidence_updates</code></td>
+</tr>
+<tr>
+<td><code>hooks/stop_hook.py</code></td>
+<td>1,343</td>
+<td>capture, enforcement, Layers 2 and 3</td>
+</tr>
+<tr>
+<td><code>hooks/parser.py</code></td>
+<td>771</td>
+<td>block grammar and salvage</td>
+</tr>
+<tr>
+<td><code>hooks/write_queue.py</code>,
+<code>hooks/drain_queue.py</code></td>
+<td>78, 157</td>
+<td>async write path</td>
+</tr>
+<tr>
+<td><code>hooks/retrieval.py</code></td>
+<td>753</td>
+<td><code>hybrid_search</code>, <code>retrieve_context</code>, Layer
+2</td>
+</tr>
+<tr>
+<td><code>hooks/prompt_hook.py</code></td>
+<td>1,117</td>
+<td>bootstraps, Layers 1 and 1.5, handoff request</td>
+</tr>
+<tr>
+<td><code>hooks/pretool_hook.py</code></td>
+<td>634</td>
+<td>file gotchas</td>
+</tr>
+<tr>
+<td><code>hooks/hook_helpers.py</code></td>
+<td>1,129</td>
+<td>project resolution, rendering, gates</td>
+</tr>
+<tr>
+<td><code>hooks/enforcement.py</code></td>
+<td>582</td>
+<td>stop checks, correction triggers</td>
+</tr>
+<tr>
+<td><code>cairn/embeddings.py</code></td>
+<td>1,249</td>
+<td>scoring, <code>find_similar</code>, <code>find_nearest</code>,
+clusters</td>
+</tr>
+<tr>
+<td><code>cairn/consolidate.py</code></td>
+<td>881</td>
+<td>nightly merge and contradiction passes</td>
+</tr>
+<tr>
+<td><code>cairn/query.py</code></td>
+<td>2,258</td>
+<td>CLI</td>
+</tr>
+<tr>
+<td><code>cairn/daemon.py</code></td>
+<td>929</td>
+<td>embedding daemon, TCP listener</td>
+</tr>
+<tr>
+<td><code>cairn/proxy/server.py</code>,
+<code>cairn/proxy/request_inject.py</code></td>
+<td>651, 340</td>
+<td>cache-aware proxy</td>
+</tr>
+<tr>
+<td><code>cairn/jev_gate.py</code></td>
+<td>1,179</td>
+<td>OpenRouter judge</td>
+</tr>
+<tr>
+<td><code>cairn/secrets.py</code></td>
+<td>362</td>
+<td>secret pointers</td>
+</tr>
+<tr>
+<td><code>cairn/sync/changeset.py</code></td>
+<td>556</td>
+<td>sync merge</td>
+</tr>
+<tr>
+<td><code>cairn/calibration_selfmod.py</code></td>
+<td>446</td>
+<td>calibration review queue</td>
+</tr>
+<tr>
+<td><code>cairn/verify_stale.py</code></td>
+<td>227</td>
+<td>stale-assertion flagging</td>
+</tr>
+<tr>
+<td><code>cairn/config.py</code></td>
+<td>837</td>
+<td>thresholds</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read in part or by signature only: <code>cairn/dashboard.py</code>,
+<code>cairn/sync/</code> beyond <code>changeset.py</code>,
+<code>cairn/analyser.py</code>, <code>cairn/ingest.py</code>,
+<code>cairn/contradiction_scan.py</code>,
+<code>cairn/memory_selfmod.py</code>, <code>hooks/pi_bridge.py</code>,
+<code>hooks/posttool_hook.py</code>, and the test files cited above. Not
+read: the graph fleet, org index, interface registry, AST parser,
+relevance grading, the A/B harnesses, the <code>docs/</code> specs and
+the remaining test files beyond their names.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -i -E "archived_reason *= *(NULL|'')|unarchive|restore_memory|--restore" -- 'cairn/*.py' 'hooks/*.py'</code>
+— 19 hits, every one a
+<code>WHERE ... archived_reason IS NULL OR archived_reason = ''</code>
+read.
+<code>git grep -n -E 'archived_reason ?= ?\?' -- 'cairn/*.py' 'hooks/*.py'</code>
+lists the 14 writers; each binds a reason string. Control
+<code>git grep -c -E "archived_reason = \?" -- cairn/query.py</code> —
+2.</li>
+<li><code>git grep -n -E 'INSERT INTO (memory_annotation_log|confidence_log|memory_history)' -- 'cairn/*.py' 'hooks/*.py'</code>
+— nine hits: the history trigger, two in sync apply, three in
+<code>hooks/storage.py</code> feedback, <code>cairn/query.py:699</code>
+and two in <code>cairn/verify_stale.py</code>; none in
+<code>consolidate.py</code>, <code>contradiction_scan.py</code>,
+<code>archive_memory</code>, <code>delete_memory</code> or the
+supersession branches of <code>insert_memories</code>.</li>
+<li><code>git grep -n -i -E 'DELETE FROM|UPDATE memory_history|UPDATE confidence_log|UPDATE memory_annotation_log' -- 'cairn/*.py' 'hooks/*.py'</code>
+— 22 hits; none deletes from <code>memories</code> or a log table, the
+one <code>memories_vec</code> delete precedes a re-insert
+(<code>cairn/embeddings.py:650-652</code>), and the one
+<code>UPDATE memory_history</code> is a backfill
+(<code>cairn/init_db.py:494</code>).</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected_value|never_store|do_not_store' -- 'cairn/*.py' 'hooks/*.py'</code>
+— eleven hits, all in <code>cairn/sync/changeset.py</code> and
+<code>cairn/sync/client.py</code>, the delete-sync tombstone on origin
+id. Control
+<code>git grep -c -E 'INSERT INTO correction_triggers' -- hooks/storage.py</code>
+— 1.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until|invalid_at|event_time|occurred_at|bitemporal|effective_(from|at)' -- .</code>
+— no match. Control
+<code>git grep -c -E 'created_at|updated_at' -- cairn/init_db.py</code>
+— 16.</li>
+<li><code>git grep -n -E 'user_id|team_id' -- hooks/retrieval.py hooks/prompt_hook.py cairn/embeddings.py hooks/pretool_hook.py</code>
+— no match. Control
+<code>git grep -c -E 'user_id' -- hooks/storage.py</code> — 10.</li>
+<li><code>git grep -n -i -E 'quarantin|pending_review|candidate_status' -- 'cairn/*.py' 'hooks/*.py'</code>
+— no match. Control
+<code>git grep -c -E 'push_suppressed' -- cairn/memory_selfmod.py</code>
+— 8.</li>
+<li><code>git grep -n 'resolve_review_item(' -- .</code> — three hits:
+the definition, a printed hint at <code>cairn/calibration.py:199</code>
+and <code>tests/test_calibration_selfmod.py:307</code>.</li>
+<li><code>git grep -l -E 'drain_queue|write_queue|CAIRN_HOOK_ASYNC_WRITES' -- tests</code>
+— no match. Control
+<code>git grep -l -E 'insert_memories' -- tests</code> — 8 files.</li>
+<li><code>git grep -n -E 'exclude_project' -- tests</code> — no match.
+Control
+<code>git grep -c -E 'exclude_project' -- hooks/retrieval.py</code> —
+4.</li>
+<li><code>git grep -n -E 'superseded=' -- tests</code> — no match.
+Control
+<code>git grep -c -E 'superseded="true"' -- hooks/hook_helpers.py</code>
+— 1.</li>
+<li><code>git grep -n -E 'INSERT (OR [A-Z]+ )?INTO memories[[:space:](]' -- 'cairn/*.py' 'hooks/*.py'</code>
+— seven: <code>cairn/analyser.py:700</code>,
+<code>cairn/consolidate.py:254</code>,
+<code>cairn/ingest.py:1865</code>, <code>cairn/query.py:587</code>,
+<code>cairn/sync/changeset.py:451</code>,
+<code>hooks/storage.py:408</code> and <code>:417</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@inproceedings|@misc|doi\.org|CITATION' -- .</code>
+— four hits, all the English word "citation" in code and specs; no
+citation file in <code>git ls-files</code>. Control
+<code>git grep -c -i -E 'benchmark' -- README.md</code> — 4.</li>
+<li><code>git ls-files | grep -i -E 'security'</code> — no match.
+Control <code>git ls-files | grep -c -i -E 'licen[sc]e'</code> — 1.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/jimovonz/cairn/commit/26969d6eceed92a4ef6119413925708584ea4746"><code class="commit-id" title="26969d6eceed92a4ef6119413925708584ea4746">26969d6e…</code></a>
+— first report, at the merge of
+<code>fix/calibration-lag-pi-parity</code> dated 12 November 2026, the
+head of <code>main</code>. One mark, <code>negative_eval</code>.
+Screened before reading: two auto-run surfaces (an empty
+<code>.claude/settings.json</code> and the <code>hooks/</code> scripts
+the installer registers globally), two build-time
+<code>conftest.py</code> files, unpinned requirement ranges and a
+<code>CLAUDE.md</code> addressed to agents, read as data. Read only;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

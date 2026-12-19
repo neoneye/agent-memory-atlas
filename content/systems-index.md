@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **1079 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **1080 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -164,6 +164,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <ul class="az">
 <li><a class="az-row" href="../systems/cairn/"><span class="az-id">Cairn</span><span class="az-what">Facts are only ever appended; reopening deletes the claim it corrects</span><code class="az-repo">oritera/Cairn</code><span class="az-caps"><span class="az-cap">Scope enforced</span></span></a></li>
 <li><a class="az-row" href="../systems/dsh-memory/"><span class="az-id">Cairn (dsh-memory)</span><span class="az-what">A review gate on every memory verb, and a recall fence that ignores the project</span><code class="az-repo">chenhw7/dsh-memory</code><span class="az-caps"><span class="az-cap">Human review</span><span class="az-cap">Negative evals</span></span></a></li>
+<li><a class="az-row" href="../systems/jimovonz-cairn/"><span class="az-id">Cairn (jimovonz)</span><span class="az-what">Memory the model writes into every reply, enforced by a Stop hook, where a restated topic is rewritten in place and labelled superseded</span><code class="az-repo">jimovonz/cairn</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/cairn-remembers/"><span class="az-id">Cairn Remembers</span><span class="az-what">One append-only SQLite vault for every coding agent on a machine, where nothing is deleted and a void leaves an audit row</span><code class="az-repo">CairnRemembers/cairn</code><span class="az-caps"><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/cairntir/"><span class="az-id">Cairntir</span><span class="az-what">Verbatim drawers per project, corrected by appending, with one read path that drops what was superseded</span><code class="az-repo">pnmcguire480/cairntir</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/cambium/"><span class="az-id">Cambium</span><span class="az-what">A standard, not a store</span><code class="az-repo">KimGLee/Cambium</code><span class="az-caps"><span class="az-cap">Mutation audit</span></span></a></li>

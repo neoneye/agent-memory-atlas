@@ -42,7 +42,8 @@ Code, Codex and Antigravity write every conversation turn into one SQLite file,
 agents add typed notes through a CLI or an MCP server, and hooks push a few
 remembered decisions back into the context during work. No language model runs
 at write time. The project is distinct from [Cairn](../cairn/)
-(`oritera/Cairn`) and from [Cairn (dsh-memory)](../dsh-memory/).
+(`oritera/Cairn`), from [Cairn (dsh-memory)](../dsh-memory/) and from
+[Cairn (jimovonz)](../jimovonz-cairn/).
 
 The notable mechanism is that the store cannot forget by construction. SQLite
 triggers refuse every `DELETE` on `nodes` and any `UPDATE` that changes a

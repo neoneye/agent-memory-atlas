@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1078 of 1079 screened at the report's current pin.**
+**Progress: 1079 of 1080 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 525 |
+| Repositories with an auto-run surface (`RUNS`) | 526 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 478 |
-| Repositories with build-time execution (`EXEC`) | 765 |
+| Repositories with build-time execution (`EXEC`) | 766 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -250,6 +250,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`inspeximus`](../../content/systems/inspeximus.md) | `.claude-plugin/`, `.mcp.json`, `hooks/`, `hooks/hooks.json`, `server.json` |
 | [`instar`](../../content/systems/instar.md) | `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json` |
 | [`jevmem`](../../content/systems/jevmem.md) | `.claude-plugin/`, `hooks/`, `pane/.claude-plugin/plugin.json`, `pane/hooks/`, `pane/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |
+| [`jimovonz-cairn`](../../content/systems/jimovonz-cairn.md) | `.claude/settings.json`, `hooks/` |
 | [`joplin`](../../content/systems/joplin.md) | `.envrc`, `.vscode/settings.json` |
 | [`juggler`](../../content/systems/juggler.md) | `.gitmodules` |
 | [`kaeru`](../../content/systems/kaeru.md) | `.gitmodules` |
