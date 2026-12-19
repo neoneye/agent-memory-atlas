@@ -431,6 +431,9 @@ wired: the row changes status and the losing edge is still served
 
 [Gemdex](../../systems/gemdex/) detects twice and resolves only by a person's delete. At save time it compares the new memory's centroid with up to eight neighbours and returns at most three at cosine 0.93 or above, telling the agent to consolidate with `update_memory`; both are already stored (`packages/core/src/memory/memory-store.ts:641-695`, `packages/mcp/src/handlers.ts:209-219`). A hygiene run asks a model to label each cluster member `keep`, `duplicate`, `superseded` or `contradicted`, requiring one keeper and quoted evidence (`packages/core/src/hygiene/judge.ts:17-31`). The verdicts filter nothing: members stay recallable until a person selects them in the app, and `apply` then refuses unless a keeper exists and no member's `updatedAt` moved (`packages/core/src/hygiene/hygiene-manager.ts:268-285`).
 
+
+[Agent Memory (agent-memory-lab)](../../systems/agent-memory-lab/) makes the detected conflict the answer until it is resolved. A typed atom whose value differs from an accepted or contested one over an overlapping interval, and which states no start time of its own, is stored `CONTESTED`, and the read projection returns no value for that slot while the dispute is in force (`src/agent_memory/consolidation/admission_runtime.py:516-532`, `src/agent_memory/retrieval/atom_state.py:123-135`). Resolution is a host call with its own verification event and authority under a version check. Accepting a contested value needs evidence for its exact interval, and peers with the same coverage become `REJECT` or `L0_ONLY` with that evidence attached (`src/agent_memory/consolidation/admission_runtime.py:581-748`). No MCP tool resolves, and the resolver shipped beside the API decides from a verification tool's finding rather than from a person.
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

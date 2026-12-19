@@ -1322,6 +1322,22 @@ the owner rules for a challenger: the standing value's
 keeps its proposal-time <code>valid_from</code>, so <code>fact_at</code>
 returns it as true until the ruling (<code>:1137-1147</code>,
 <code>:734-741</code>).</p>
+<p><a href="../../systems/agent-memory-lab/">Agent Memory
+(agent-memory-lab)</a> keeps the two clocks in different places and
+reads them in two steps. An atom's <code>valid_from</code> and
+<code>valid_to</code> sit in its admission payload and each saved
+version of the record carries <code>recorded_at</code>; a read picks the
+newest version recorded by <code>known_at</code>, then evaluates
+validity at <code>valid_at</code>
+(<code>src/agent_memory/retrieval/atom_state.py:55-85</code>,
+<code>:87-150</code>). A replacement whose interval has ended yields no
+value rather than reviving its predecessor. Legacy claims get the same
+axes from <code>claim_versions</code>, with <code>system_from</code> and
+<code>system_to</code> beside the validity columns
+(<code>src/agent_memory/retrieval/temporal_history.py:145-151</code>).
+Forgetting a source deletes the versions of every record in the affected
+slot, so the knowledge-time history of values the source never touched
+goes with it (<code>src/agent_memory/sqlite.py:2728-2763</code>).</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

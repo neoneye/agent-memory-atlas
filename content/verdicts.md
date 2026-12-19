@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1085 reports.**
+**This page covers all 1086 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10174,3 +10174,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider, with four bundled skill directories under an all-rights-reserved Anthropic licence that the package configuration ships. 5,139 lines of Python under `src/rememb` and 49 test functions in 9 files, run by CI with ruff on Python 3.11 to 3.14. 222 commits by one author and dependabot from 10 April to 15 November 2026, version 0.4.20. No benchmark. No paper.
 - Study when: one developer wants a readable, hand-editable memory file the agent maintains with undo, across several IDEs on one machine, with no model and nothing to run.
 - Do not copy when: projects must not see each other's memories, a removal must be accountable, a rejected fact must stay out, or the store will grow past what a full rewrite per search can carry.
+
+### [`agent-memory-lab`](../systems/agent-memory-lab/)
+- Best idea: **a contradiction is stored as a state and answered as unknown.** A typed atom whose value overlaps an accepted one and states no start time of its own becomes `CONTESTED`, and the slot then returns no value until a host resolves it with exact-interval evidence; an expired replacement also yields nothing rather than reviving its predecessor (`src/agent_memory/consolidation/admission_runtime.py:516-532`, `src/agent_memory/retrieval/atom_state.py:113-150`).
+- Second idea: the packed bundle is re-authorised in a fresh SQLite snapshot as the last awaited step of retrieval, so an erase that commits during reranking or trace persistence is honoured (`src/agent_memory/kernel.py:991-995`, `src/agent_memory/retrieval/sqlite_delivery_guard.py:22-60`).
+- Biggest risk: **the governed path is not the default one.** Claims in event metadata become active on write under a policy that checks only confidence and non-empty text, and that is the path the quickstart uses; atom admission, resolution and retraction are Python calls only (`src/agent_memory/providers.py:427-432`, `src/agent_memory/kernel.py:486`).
+- Second risk: forgetting a source deletes the admission versions of every record in each slot it touched, in archive mode too, so the knowledge-time history of values the source never stated goes with it (`src/agent_memory/sqlite.py:2728-2763`).
+- Most reusable component: `src/agent_memory/retrieval/atom_state.py`, a self-contained projection that picks record versions by knowledge time, evaluates validity, honours corrections and temporary overrides, and reports a blocked slot as a conflict.
+- Maturity impression: Apache-2.0, no rider; 81,007 lines of Python in the core and 14,760 across six packages; 2,902 test functions run by CI on three operating systems with a live PostgreSQL job; one principal author over three months, at 0.1.2 and labelled alpha.
+- Study when: a host owns identity, can register its predicates and source authorities, and would rather answer "unknown" than serve the wrong one of two facts.
+- Do not copy when: the agent itself is meant to curate its memory over MCP, a person must review pending facts in an interface, or forgetting must leave an append-only record of what was believed before.

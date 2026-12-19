@@ -367,6 +367,9 @@ date *"never decides which of two contradicting edges the graph retires"*
 
 [MIRSAD](../../systems/mersad/) carries both clocks' columns and fills validity from the write. A fact has `valid_from`, `valid_to`, `recorded_at` and `expired_at`, and the MCP `fact_at` tool reads the valid window, but `valid_from` defaults to the write instant and neither the MCP tool nor the CLI accepts one (`mirsad/core.py:598`, `mirsad/mcp_server.py:155-189`). The clocks part only when the owner rules for a challenger: the standing value's `valid_to` is backdated to the proposal while `expired_at` is the ruling (`mirsad/core.py:1108-1114`). A challenger the owner rejects keeps its proposal-time `valid_from`, so `fact_at` returns it as true until the ruling (`:1137-1147`, `:734-741`).
 
+
+[Agent Memory (agent-memory-lab)](../../systems/agent-memory-lab/) keeps the two clocks in different places and reads them in two steps. An atom's `valid_from` and `valid_to` sit in its admission payload and each saved version of the record carries `recorded_at`; a read picks the newest version recorded by `known_at`, then evaluates validity at `valid_at` (`src/agent_memory/retrieval/atom_state.py:55-85`, `:87-150`). A replacement whose interval has ended yields no value rather than reviving its predecessor. Legacy claims get the same axes from `claim_versions`, with `system_from` and `system_to` beside the validity columns (`src/agent_memory/retrieval/temporal_history.py:145-151`). Forgetting a source deletes the versions of every record in the affected slot, so the knowledge-time history of values the source never touched goes with it (`src/agent_memory/sqlite.py:2728-2763`).
+
 ## A third clock
 
 Two clocks answer *what was true* and *what did we believe*. The temporal

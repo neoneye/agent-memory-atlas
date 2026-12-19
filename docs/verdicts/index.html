@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1085 reports.</strong></p>
+<p><strong>This page covers all 1086 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -45139,6 +45139,49 @@ with no model and nothing to run.</li>
 <li>Do not copy when: projects must not see each other's memories, a
 removal must be accountable, a rejected fact must stay out, or the store
 will grow past what a full rewrite per search can carry.</li>
+</ul>
+<h3 id="agent-memory-lab"><a
+href="../systems/agent-memory-lab/"><code>agent-memory-lab</code></a></h3>
+<ul>
+<li>Best idea: <strong>a contradiction is stored as a state and answered
+as unknown.</strong> A typed atom whose value overlaps an accepted one
+and states no start time of its own becomes <code>CONTESTED</code>, and
+the slot then returns no value until a host resolves it with
+exact-interval evidence; an expired replacement also yields nothing
+rather than reviving its predecessor
+(<code>src/agent_memory/consolidation/admission_runtime.py:516-532</code>,
+<code>src/agent_memory/retrieval/atom_state.py:113-150</code>).</li>
+<li>Second idea: the packed bundle is re-authorised in a fresh SQLite
+snapshot as the last awaited step of retrieval, so an erase that commits
+during reranking or trace persistence is honoured
+(<code>src/agent_memory/kernel.py:991-995</code>,
+<code>src/agent_memory/retrieval/sqlite_delivery_guard.py:22-60</code>).</li>
+<li>Biggest risk: <strong>the governed path is not the default
+one.</strong> Claims in event metadata become active on write under a
+policy that checks only confidence and non-empty text, and that is the
+path the quickstart uses; atom admission, resolution and retraction are
+Python calls only (<code>src/agent_memory/providers.py:427-432</code>,
+<code>src/agent_memory/kernel.py:486</code>).</li>
+<li>Second risk: forgetting a source deletes the admission versions of
+every record in each slot it touched, in archive mode too, so the
+knowledge-time history of values the source never stated goes with it
+(<code>src/agent_memory/sqlite.py:2728-2763</code>).</li>
+<li>Most reusable component:
+<code>src/agent_memory/retrieval/atom_state.py</code>, a self-contained
+projection that picks record versions by knowledge time, evaluates
+validity, honours corrections and temporary overrides, and reports a
+blocked slot as a conflict.</li>
+<li>Maturity impression: Apache-2.0, no rider; 81,007 lines of Python in
+the core and 14,760 across six packages; 2,902 test functions run by CI
+on three operating systems with a live PostgreSQL job; one principal
+author over three months, at 0.1.2 and labelled alpha.</li>
+<li>Study when: a host owns identity, can register its predicates and
+source authorities, and would rather answer "unknown" than serve the
+wrong one of two facts.</li>
+<li>Do not copy when: the agent itself is meant to curate its memory
+over MCP, a person must review pending facts in an interface, or
+forgetting must leave an append-only record of what was believed
+before.</li>
 </ul>
         </article>
       </div>

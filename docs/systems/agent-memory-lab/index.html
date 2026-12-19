@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python memory library with a
+zero-dependency SQLite core that publishes typed facts only from
+authorised quoted sources and answers unknown on conflict.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Agent Memory
+(agent-memory-lab) — Agent Memory Atlas">
+    <meta property="og:description" content="A Python memory library
+with a zero-dependency SQLite core that publishes typed facts only from
+authorised quoted sources and answers unknown on conflict.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Agent Memory
+(agent-memory-lab) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python memory library
+with a zero-dependency SQLite core that publishes typed facts only from
+authorised quoted sources and answers unknown on conflict.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Agent Memory (agent-memory-lab) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Agent Memory (agent-memory-lab)",
+      "description": "A Python memory library with a zero-dependency SQLite core that publishes typed facts only from authorised quoted sources and answers unknown on conflict.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Python library where a typed fact is
+published only when an authorised source quotes it, and a contradiction
+makes the slot unknown</p>
+          <h1>Agent Memory (agent-memory-lab)</h1>
+          <p class="document-deck">A Python memory library with a
+zero-dependency SQLite core that publishes typed facts only from
+authorised quoted sources and answers unknown on conflict.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/agent-memory-lab/agent-memory">
+              <span>Source</span>
+              <strong>agent-memory-lab/agent-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/agent-memory-lab/agent-memory/commit/87154e98511c06a38b223b85f53365e6633f0983" title="87154e98511c06a38b223b85f53365e6633f0983">
+              <span>Analyzed revision</span>
+              <code>87154e98…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/agent-memory-lab--agent-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>agent-memory-lab--agent-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE and in an identical LICENSE in each of the six packages,
+agreeing with all seven pyproject.toml files; the text is reflowed and
+ends in a filled notice, which GitHub labels NOASSERTION; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>81,007
+lines of Python in 270 files under src/agent_memory, 14,760 in 67 files
+across six packages, 11,610 in 51 experiment files and 25 PostgreSQL
+migrations; 158 Markdown documents under docs</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>291
+commits from 6 September to 11 December 2026, 289 by cccll and 2 by
+chenlianggood8520-sketch; version 0.1.2, tagged v0.1.2 at 53fc18c on 31
+October 2026, 49 commits before the pin</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>2,902
+test functions in 364 files under tests and packages/*/tests; ci.yml
+runs them on pushes to main and pull requests across Ubuntu, macOS and
+Windows, with a postgres-live job against a pgvector PostgreSQL 17
+service</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Agent Memory, from the <code>agent-memory-lab</code> organisation, is
+a Python 3.13 library that a host embeds to give an agent durable,
+scoped memory. The core has no third-party runtime dependency and stores
+everything in one SQLite file. Optional packages add PostgreSQL, an MCP
+server, an SDK, LangGraph and a procedure-evolution gate. No language
+model runs on the default write path.</p>
+<p>The notable mechanism is typed atom admission. A candidate fact names
+a registered predicate, a subject and a quote, and it is published only
+when the quote occurs in the saved event and a host-supplied
+<code>SourceAuthority</code> covers the subject and predicate
+(<code>src/agent_memory/consolidation/admission.py:97-149</code>).
+Everything else waits as <code>PENDING_VERIFICATION</code>. Two
+overlapping values for the same slot become <code>CONTESTED</code>, and
+the slot then returns no value at all rather than either one
+(<code>src/agent_memory/consolidation/admission_runtime.py:516-532</code>,
+<code>src/agent_memory/retrieval/atom_state.py:123-135</code>). Both
+clocks are kept.</p>
+<p>The weakness is that this engine sits beside a second, simpler memory
+path. A claim in an event's metadata becomes an active claim at once
+under the default policy, with no admission state, and that is the path
+the quickstart uses (<code>src/agent_memory/kernel.py:442-511</code>,
+<code>src/agent_memory/providers.py:427-432</code>). Resolving a pending
+atom is a host API call with no person in it.</p>
+<p>Four marks: <code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code> and <code>negative_eval</code>. Withheld:
+<code>tombstone</code>, <code>audit_log</code> and
+<code>human_review</code>, each with its near-miss in <a
+href="#9-reliability-safety-and-trust">section 9</a>.</p>
+<p>The repository cites no paper of its own; one design document cites
+Mem0, LongMemEval and RAPTOR as references
+(<code>docs/AGENT_MEMORY_ARCHITECTURE_PLAN.md:324</code>).</p>
+<p><strong>Licence.</strong> Apache-2.0, in <code>LICENSE</code> at the
+root and in byte-identical <code>LICENSE</code> files in each of the six
+packages under <code>packages/</code>, agreeing with
+<code>license = { text = "Apache-2.0" }</code> in all seven
+<code>pyproject.toml</code> files. The text is the Apache 2.0 terms
+reflowed to 79 columns, ending with a filled <em>"Copyright 2026 Agent
+Memory OSS contributors"</em> notice where the appendix would be, which
+is why GitHub reports it as unmatched. No rider and no clause on
+analysis or training. <code>CONTRIBUTING.md</code> adds no contributor
+agreement. The bundled LongMemEval code licence and dataset card are MIT
+(<code>experiments/public_longmemeval/licenses/LONGMEMEVAL_CODE_LICENSE</code>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>There are two kinds of memory with two different theories of belief,
+and a reader has to keep them apart.</p>
+<p><strong>Legacy claims are believed when written.</strong> An event
+carries a <code>claims</code> list in its metadata;
+<code>MetadataClaimExtractor</code> parses it,
+<code>TrustedMemoryPolicy</code> accepts any claim with confidence at
+least 0.5 and non-empty text, and <code>_apply_claim</code> writes it as
+<code>ClaimStatus.ACTIVE</code>
+(<code>src/agent_memory/providers.py:104-143</code>,
+<code>:427-432</code>, <code>src/agent_memory/kernel.py:486</code>). A
+second claim for the same key and scope supersedes the first with a
+version bump and a <code>state_deltas</code> row; an identical value
+only adds a source (<code>src/agent_memory/kernel.py:452-466</code>,
+<code>:495-511</code>). The <code>candidate</code> and
+<code>rejected</code> values of <code>ClaimStatus</code> exist in the
+enum and are not set on this path
+(<code>src/agent_memory/domain.py:35-40</code>).</p>
+<p><strong>Typed atoms are believed only when admitted.</strong> An
+<code>AtomDraft</code> is one single-state fact: subject, predicate, a
+JSON scalar value, a quote, a kind, a modality, an optional validity
+interval and a change kind of <code>replace</code>,
+<code>temporary_override</code> or <code>correct</code>
+(<code>src/agent_memory/domain.py:827-879</code>). The host calls
+<code>admit</code> with a <code>SourceAuthority</code> it authenticated
+and an <code>AdmissionPolicy</code> listing the predicates it
+registered. The policy returns one of three actions:
+<code>ACCEPT</code>, <code>PENDING_VERIFICATION</code> with reasons such
+as <code>source_quote_not_found</code> or
+<code>self_report_not_allowed</code>, or <code>L0_ONLY</code> for a
+non-asserted modality or an unsupported kind
+(<code>src/agent_memory/consolidation/admission.py:97-149</code>). The
+module docstring says a matching quote <em>"does not establish semantic
+entailment or truth"</em> (<code>:3-4</code>).</p>
+<p><strong>A conflict is unknown, not a ranking problem.</strong> An
+accepted candidate is then reconciled against its slot, keyed on scope,
+subject and predicate and independent of value
+(<code>src/agent_memory/consolidation/admission.py:61-68</code>). A
+different value whose interval overlaps an accepted or contested one
+becomes <code>CONTESTED</code>, unless the new draft states its own
+start time and that start differs
+(<code>src/agent_memory/consolidation/admission_runtime.py:516-532</code>).
+So "I moved to Shanghai" with an explicit date replaces, and the same
+sentence dated only by when it was heard contests. A correction must
+name an accepted target, and two corrections of one target in a batch
+both wait (<code>:476-494</code>).</p>
+<p>The read projection publishes only <code>ACCEPT</code> rows. Any
+<code>CONTESTED</code> row in force at the read time blocks the slot,
+and an expired replacement yields no value rather than reviving the one
+it replaced
+(<code>src/agent_memory/retrieval/atom_state.py:113-150</code>).
+<code>resolve</code> moves a pending or contested candidate to
+<code>ACCEPT</code> or <code>REJECT</code> with a new verification event
+and authority, under a version check. Accepting a contested value needs
+evidence for its exact interval, and the losing peers with identical
+coverage become <code>REJECT</code> or <code>L0_ONLY</code>
+(<code>src/agent_memory/consolidation/admission_runtime.py:581-748</code>).
+<code>retract</code> closes an accepted interval with its own evidence
+(<code>src/agent_memory/consolidation/retraction.py:14-103</code>).
+Forgetting a source withdraws every record that depended on it.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — An atom is admitted only on a found quote, a registered predicate and an authorised subject; overlap leaves the slot contested, the host resolves pending and contested atoms, and a legacy metadata claim is active at once</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: An atom is admitted only on a found quote, a registered predicate and an authorised subject; overlap leaves the slot contested, the host resolves pending and contested atoms, and a legacy metadata claim is active at once
+flowchart TD
+    E[&quot;Saved source event&lt;br/&gt;with host authority&quot;] --&gt; P{&quot;AdmissionPolicy:&lt;br/&gt;quote found, predicate&lt;br/&gt;registered, subject&lt;br/&gt;authorised?&quot;}
+    P -- &quot;no&quot; --&gt; PV[&quot;PENDING_VERIFICATION&lt;br/&gt;reasons recorded&quot;]
+    P -- &quot;not asserted&quot; --&gt; L0[&quot;L0_ONLY&lt;br/&gt;kept as source only&quot;]
+    P -- &quot;yes&quot; --&gt; R{&quot;Overlapping other&lt;br/&gt;value in the slot,&lt;br/&gt;no own start time?&quot;}
+    R -- &quot;yes&quot; --&gt; C[&quot;CONTESTED&lt;br/&gt;slot answers unknown&quot;]
+    R -- &quot;no&quot; --&gt; A[&quot;ACCEPT&lt;br/&gt;published as a claim&quot;]
+    PV --&gt; V{&quot;resolve: host sends&lt;br/&gt;verification event,&lt;br/&gt;authority, version&quot;}
+    C --&gt; V
+    V -- &quot;accept&quot; --&gt; A
+    V -- &quot;reject&quot; --&gt; RJ[&quot;REJECT&quot;]
+    A --&gt; T[&quot;retract: valid_to&lt;br/&gt;set by new evidence&quot;]
+    A --&gt; F[&quot;forget source:&lt;br/&gt;record erased,&lt;br/&gt;versions deleted,&lt;br/&gt;event id tombstoned&quot;]
+    LC[&quot;Legacy metadata claim&quot;] --&gt; LA[&quot;ACTIVE at once&lt;br/&gt;no admission state&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The core package, <code>agent_memory</code>, is a library.
+<code>AgentMemory.local</code> builds a <code>MemoryKernel</code> over
+<code>SQLiteMemoryRepository</code> with the metadata extractor, the
+trusting policy and a reciprocal-rank-fusion reranker
+(<code>src/agent_memory/runtime.py:113-158</code>,
+<code>src/agent_memory/composition.py:27-72</code>).
+<code>MemoryKernel</code> owns ingestion, admission, retrieval,
+proposals, blocks, feedback records and forgetting
+(<code>src/agent_memory/kernel.py:115-1450</code>).
+<code>src/agent_memory/sqlite.py</code> is the largest module at 3,579
+lines and creates the core tables
+(<code>src/agent_memory/sqlite.py:1372-1580</code>). Further tables come
+from the operations modules it composes, such as the retention ledger
+and the purge journal
+(<code>src/agent_memory/operations/sqlite_retention.py:8-38</code>,
+<code>src/agent_memory/operations/sqlite_purge.py:7-42</code>).</p>
+<p>Six optional packages sit under <code>packages/</code>:
+<code>agent-memory-postgres</code> with its migrations and an opt-in
+pgvector index, <code>agent-memory-mcp</code>,
+<code>agent-memory-sdk</code> with a remote client and a durable host
+outbox, <code>agent-memory-langgraph</code>,
+<code>agent-memory-evolution</code> for procedure candidates and
+promotion gates, and <code>agent-memory-local-models</code> for local
+Transformer renderers. Above the L1 facts the core also builds derived
+layers under <code>src/agent_memory/derived/</code>: Observations,
+versioned scenario pages, project questions and a persona layer. Those
+were read at their headers only.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the host process. The default store is one
+SQLite file, no API key is needed to store or recall, and no embedding
+model is required, because retrieval is lexical by default. PostgreSQL
+is a separate provider package, and pgvector is used only by a host that
+constructs <code>PgVectorIndex</code> and
+<code>PgVectorBlockMemory</code>
+(<code>packages/postgres/src/agent_memory_postgres/vector.py:16</code>,
+<code>packages/postgres/src/agent_memory_postgres/semantic.py:11</code>).
+The README's install path is an editable <code>pip install -e .</code>
+into a Python 3.13 virtual environment, and a container image packages
+the MCP server. The store is SQL with JSON payloads and readable by
+hand. The admission records, versions, barriers and indexes interlock
+closely enough that hand repair is not a realistic plan, and the tree
+ships a doctor and repair-plan generator instead
+(<code>src/agent_memory/operations/doctor.py</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Legacy write.</strong> <code>AgentMemory.remember</code>
+bounds content, claim count and metadata size and calls
+<code>ingest_event</code>
+(<code>src/agent_memory/runtime.py:204-236</code>).
+<code>ingest_event</code> refuses atom event types, returns the stored
+result for a known idempotency key, extracts, filters through the policy
+and writes the event, claims and state deltas in one unit of work
+(<code>src/agent_memory/kernel.py:345-425</code>).</p>
+<p><strong>Atom write.</strong> <code>AdmissionEngine.admit</code>
+deep-copies its inputs, fingerprints the content, drafts, authority,
+policy and actor for idempotency, locks every affected scope and appends
+the event
+(<code>src/agent_memory/consolidation/admission_runtime.py:159-293</code>).
+It evaluates each draft and keeps a model reinterpretation of a held
+source pending (<code>:310-322</code>). It reconciles the whole batch
+before any claim is published (<code>:375-378</code>), publishes
+accepted rows as <code>atom-claim:</code> claims (<code>:535-574</code>)
+and saves each record at version 1 (<code>:405-407</code>).</p>
+<p><strong>Model extraction.</strong>
+<code>AgentMemory.extract_atoms</code> hands an event to an
+<code>AtomExtractionPipeline</code> whose generator proposes and whose
+reviewer judges fidelity. The review is folded into the policy through
+<code>_ReviewedPolicy</code>, and a generated candidate may not set a
+correction or its own scope
+(<code>src/agent_memory/runtime.py:304-325</code>,
+<code>src/agent_memory/consolidation/atom_extraction.py:49-56</code>,
+<code>:130-146</code>).</p>
+<p><strong>Read.</strong> <code>MemoryKernel._retrieve</code> projects
+atoms at both clocks, reads legacy claims, runs the repository search,
+removes atom source events and atom claims from the candidates, packs
+within the token budget and ends in <code>_finalize_retrieval</code>,
+which re-authorises the bundle in a new snapshot
+(<code>src/agent_memory/kernel.py:836-995</code>,
+<code>:603-615</code>).</p>
+<p><strong>Review.</strong> <code>resolve</code> and
+<code>retract</code> are reached through
+<code>AgentMemory.resolve_atom</code> and <code>retract_atom</code>, and
+through <code>admission_publisher</code>, which the domain verification
+worker uses to resolve from a tool's finding
+(<code>src/agent_memory/runtime.py:357-392</code>,
+<code>src/agent_memory/operations/domain_verification.py:590-606</code>).</p>
+<p><strong>Forget.</strong> <code>forget</code> runs
+<code>_forget_on_connection</code>, which scrubs derived tables, writes
+the deletion journal, withdraws dependent admission records and then
+archives or erases events, claims and artifacts
+(<code>src/agent_memory/sqlite.py:2621-2623</code>,
+<code>:2980-3080</code>).</p>
+<p><strong>MCP.</strong> <code>MCPMemoryTools.list_tools</code> declares
+the tool surface and <code>_call_tool</code> dispatches it with the
+identity-derived <code>MCPRequestContext</code>
+(<code>src/agent_memory/mcp.py:101-106</code>, <code>:127-423</code>,
+<code>:564-877</code>).</p>
+<p><strong>Tests.</strong> <code>tests/test_atom_admission.py</code>
+exercises admission, conflict, resolution, deletion and lock order
+against SQLite and, with a DSN, PostgreSQL.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>MemoryScope</code> has <code>tenant_id</code>,
+<code>namespace</code> and four optional keys, <code>user_id</code>,
+<code>agent_id</code>, <code>workspace_id</code> and
+<code>session_id</code>; <code>project</code> narrows it to a level, and
+<code>partition_key</code> is the SHA-256 of its canonical JSON
+(<code>src/agent_memory/domain.py:107-147</code>). Every core table
+stores the scope columns and the partition key.</p>
+<p><code>events</code> is the source record, with content, metadata,
+<code>occurred_at</code>, <code>ingested_at</code>, idempotency key,
+actor, sensitivity, retention class, content hash and
+<code>archived_at</code>
+(<code>src/agent_memory/sqlite.py:1377-1399</code>). <code>claims</code>
+holds legacy claims with <code>valid_from</code>, <code>valid_to</code>,
+<code>version</code>, <code>supersedes</code> and
+<code>superseded_by</code> (<code>:1412-1435</code>), and
+<code>claim_versions</code> adds <code>system_from</code> and
+<code>system_to</code> per revision
+(<code>src/agent_memory/retrieval/temporal_history.py:145-151</code>).</p>
+<p><code>admission_records</code> holds one row per atom candidate with
+a JSON payload and a version, and <code>admission_versions</code> holds
+every saved version of it
+(<code>src/agent_memory/sqlite.py:1446-1468</code>). The payload carries
+the draft, the authority, the action and reasons, and a
+<code>decisions</code> list with the policy version and configuration at
+each decision. It also carries the evidence entries with their quotes,
+the source event ids and the published claim
+(<code>src/agent_memory/consolidation/admission_runtime.py:322-340</code>,
+<code>:454-463</code>).</p>
+<p>Two tombstone tables exist and both are keyed on identity.
+<code>admission_tombstones</code> stores a forgotten event id and
+idempotency key (<code>src/agent_memory/sqlite.py:1469-1479</code>).
+<code>memory_tombstones</code> stores erased event, claim and artifact
+ids (<code>:1520-1529</code>). The purge journal
+<code>retention_purges</code> stores a cursor, a source event id, an
+epoch and the mode
+(<code>src/agent_memory/operations/sqlite_purge.py:11-16</code>).
+Blocks, episodes and procedures share <code>artifacts</code> with a kind
+and status (<code>src/agent_memory/sqlite.py:1500-1518</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is application-driven: the host or the agent's tool asks,
+and the kernel returns a <code>MemoryBundle</code> of current state,
+relevant memories, episodes, procedures and citations. Defaults are
+eight items and 1,200 tokens
+(<code>src/agent_memory/runtime.py:60-66</code>).</p>
+<p>The lexical index stores terms and exact spans for
+<code>events</code>, <code>artifacts</code> and
+<code>claim_versions</code> and ranks with a scoped BM25
+(<code>src/agent_memory/retrieval/sqlite_lexical_index.py:1-27</code>,
+<code>:473</code>). Query content anchors are required first. When every
+branch misses, the search runs once more on the full query, and the test
+for that fallback also checks that cross-scope and erased events stay
+out of it (<code>src/agent_memory/sqlite.py:2292-2316</code>,
+<code>tests/test_native_query_anchors.py:155-190</code>). The default
+reranker is reciprocal rank fusion across branches. An
+<code>EmbeddingReranker</code> reranks only the supplied candidates when
+the host passes an embedding provider
+(<code>src/agent_memory/providers.py:435-473</code>,
+<code>:475-484</code>,
+<code>src/agent_memory/composition.py:46-55</code>).</p>
+<p>Admitted atoms do not come from the index. They are projected from
+the admission snapshot and matched against the query in memory
+(<code>src/agent_memory/kernel.py:866-899</code>). The source event of
+any atom candidate, accepted or pending, is removed from the search
+candidates, so a pending fact's text cannot reach the bundle through raw
+event search (<code>src/agent_memory/kernel.py:603-615</code>,
+<code>src/agent_memory/sqlite.py:2085-2105</code>).</p>
+<p>The last step is <code>guard_delivery</code>, which re-reads claims,
+atoms, protected sources and live events in a fresh SQLite snapshot and
+drops anything erased or changed since ranking
+(<code>src/agent_memory/retrieval/sqlite_delivery_guard.py:22-60</code>).
+The kernel calls it after every other await, with a comment that
+reranking and trace persistence <em>"can yield to a completed
+erase"</em> (<code>src/agent_memory/kernel.py:991-995</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit. Legacy claims arrive in event metadata from host
+code or a tool call; atoms arrive through <code>admit</code>,
+<code>extract_atoms</code> or a contribution operation; blocks are
+written with an expected version. Nothing extracts from plain text
+unless the host configures a generator.</p>
+<p>Deduplication is by idempotency key on both paths. The atom path
+raises when a key is reused with different input
+(<code>src/agent_memory/consolidation/admission_runtime.py:280-281</code>);
+the legacy path returns the first result and raises only on a changed
+lifecycle hash (<code>src/agent_memory/kernel.py:350-357</code>,
+<code>:428-440</code>). Legacy claims supersede in place with history in
+<code>claim_versions</code>; atoms append versions in
+<code>admission_versions</code>.</p>
+<p>Forget has two modes. <code>archive</code> sets
+<code>archived_at</code>, and <code>erase</code> deletes rows and writes
+<code>memory_tombstones</code>
+(<code>src/agent_memory/sqlite.py:3170</code>, <code>:3063-3074</code>,
+<code>:2889-2899</code>). Both modes write
+<code>admission_tombstones</code> for the targeted events, so a replay
+of the same event id or idempotency key raises
+(<code>src/agent_memory/sqlite.py:2639-2642</code>,
+<code>:237-249</code>, <code>:403-411</code>). Both modes withdraw every
+admission record that cited a forgotten source or published a forgotten
+claim, and every record in a slot so touched. Each payload is replaced
+by terminal identity metadata and its versions are deleted, so an older
+value cannot resurface once its successor is forgotten
+(<code>src/agent_memory/sqlite.py:2728-2763</code>).</p>
+<p>An agent-generated fact is a legacy claim if it arrives in metadata,
+and an atom candidate if a model generator proposes it. A model
+reinterpretation of a source that an omission audit held cannot shed the
+hold by changing its quote, value or dates
+(<code>src/agent_memory/consolidation/admission_runtime.py:310-322</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The default write is synchronous and model-free: one SQLite
+transaction for the event, claims and deltas, retrievable on commit.
+<code>extract_atoms</code> makes its generator and reviewer calls
+outside the transaction and commits the result with the event
+(<code>src/agent_memory/consolidation/atom_extraction.py:1-6</code>), so
+the agent blocks on model calls only when the host chose that path. The
+optional consolidation outbox drains one intent per ingest when a
+scheduler is configured
+(<code>src/agent_memory/kernel.py:273-299</code>). No pass rewrites the
+whole store. Injection is bounded by the bundle budget, and its place in
+the prompt is the host's choice.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server takes its identity from a
+<code>StaticIdentityResolver</code> built from command-line flags for
+stdio, or from a <code>GatewayHeaderIdentityResolver</code> that
+verifies an HMAC over the <code>x-agent-memory-*</code> headers within a
+60-second skew
+(<code>packages/mcp-server/src/agent_memory_mcp/identity.py:39-108</code>,
+<code>packages/mcp-server/src/agent_memory_mcp/cli.py:47-62</code>).
+Scope is never a tool argument, and the wrapper rejects unknown
+arguments
+(<code>packages/mcp-server/src/agent_memory_mcp/server.py:71-75</code>).</p>
+<p>The core surface is fifteen tools: ingest, retrieve, get state, block
+read, write, search and forget, propose, forget, four feedback
+recorders, feedback status and capabilities
+(<code>src/agent_memory/mcp.py:127-338</code>). Doctor, repair plan,
+deletion audit, ontology reads, derived reads and project questions are
+added when the host passes those services (<code>:341-404</code>).
+<code>erase</code> mode on either forget tool needs
+<code>can_erase</code> in the context (<code>:676-678</code>,
+<code>:718-720</code>).</p>
+<p>The atom path is not on the MCP surface: no tool admits, extracts,
+resolves or retracts an atom (searched in the appendix). A host that
+wants governed memory calls the Python API itself. The SDK and the
+LangGraph adapter were read at their module headers only.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><code>SECURITY.md</code> asks for private reports of
+tenant-isolation, authorisation, deletion, prompt-injection, credential
+and data-exposure issues. It states that model-generated arguments are
+untrusted and that tenant and scope must come from the host or an
+authenticated gateway. The marks are read against that model.</p>
+<p><strong><code>trust_state</code>: awarded.</strong> The admission
+action is a stored, discrete field with five values, and two of them,
+<code>PENDING_VERIFICATION</code> and <code>CONTESTED</code>, keep a
+candidate out of every read
+(<code>src/agent_memory/consolidation/admission_runtime.py:48</code>,
+<code>src/agent_memory/retrieval/atom_state.py:113-135</code>). The
+writer is the host's policy, not a confidence score.
+<code>test_same_batch_conflicts_preserve_both_candidates_and_can_be_resolved</code>
+asserts an empty state with one conflict, then the chosen value after
+resolution, then <code>REJECT</code> on the loser
+(<code>tests/test_atom_admission.py:164-191</code>). The mark covers
+atoms; legacy claims carry no such state.</p>
+<p><strong><code>bitemporal</code>: awarded.</strong> Atom validity is
+in the payload and record time is on each version.
+<code>select_record_snapshots</code> chooses by <code>known_at</code>
+and <code>project_records</code> evaluates at <code>valid_at</code>
+(<code>src/agent_memory/retrieval/atom_state.py:55-85</code>,
+<code>:87-150</code>). A test asserts no value at valid day 11 known day
+9 and the value at known day 11
+(<code>tests/test_atom_admission.py:223-225</code>).</p>
+<p><strong><code>scope_enforced</code>: awarded.</strong> Every native
+read applies tenant and namespace equality and match-or-NULL on the
+narrower keys (<code>src/agent_memory/sqlite.py:3520-3531</code>,
+<code>:1938-1948</code>). Reads include rows stored at a broader level,
+which is the intended sharing.</p>
+<p><strong><code>tombstone</code>: withheld.</strong> Both tombstone
+tables and the purge journal are keyed on an event id, idempotency key
+or row id (<code>src/agent_memory/sqlite.py:1469-1479</code>,
+<code>:1520-1529</code>). They stop a replayed source, and the journal
+is replayed into a restored backup before it serves
+(<code>src/agent_memory/operations/purge_restore.py:1</code>). A new
+event stating the erased value under a new key is admitted like any
+other. <code>REJECT</code> sits on one candidate row, and
+<code>_reconcile</code> reads only <code>ACCEPT</code> and
+<code>CONTESTED</code> peers
+(<code>src/agent_memory/consolidation/admission_runtime.py:516-532</code>).</p>
+<p><strong><code>audit_log</code>: withheld.</strong>
+<code>admission_versions</code> gains a row on every save, and each
+payload accumulates its <code>decisions</code> with the policy in force
+(<code>src/agent_memory/sqlite.py:979-984</code>). It is the nearest
+thing to an audit log, and it is not append-only. Both forget modes
+delete the versions of every withdrawn record, slot-mates of the
+forgotten source included, and a test pins that archive mode leaves none
+(<code>src/agent_memory/sqlite.py:2752-2756</code>,
+<code>tests/test_atom_admission.py:263-284</code>). The purge journal
+records deletions only. The HMAC-signed deletion receipts in
+<code>src/agent_memory/operations/deletion_audit.py</code> are not wired
+by the shipped CLI, which calls <code>create_server</code> without an
+auditor
+(<code>packages/mcp-server/src/agent_memory_mcp/cli.py:106</code>).</p>
+<p><strong><code>human_review</code>: withheld.</strong> Pending and
+contested atoms wait in a state, and the agent's MCP surface cannot
+clear them. The resolver is host code with a
+<code>SourceAuthority</code>, not a person. The one resolver shipped
+beside the API is <code>admission_publisher</code>, which accepts or
+rejects from a verification tool's <code>finding.disposition</code>
+(<code>src/agent_memory/operations/domain_verification.py:590-606</code>).
+No CLI or interface lists pending atoms for a person. The evolution
+package's approval checks an <code>approver</code> string against a
+configured set
+(<code>packages/evolution/src/agent_memory_evolution/policy.py:94-95</code>),
+which is a name in the call.</p>
+<p>Two further risks. Legacy claims are trusted by construction, and the
+default policy's only test is confidence and non-empty text
+(<code>src/agent_memory/providers.py:427-432</code>). A host that
+enables atom admission and keeps the legacy path open has two memories
+with two trust rules in one bundle. And forgetting one source can remove
+the history of values it never touched, because withdrawal spreads
+through the slot
+(<code>src/agent_memory/sqlite.py:2728-2750</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the tree statically at the pin. Nothing was installed, built
+or run, so no test result here is mine. The suite has 2,902 test
+functions in 364 files. <code>ci.yml</code> runs it on Ubuntu, macOS and
+Windows, and its <code>postgres-live</code> job sets
+<code>AGENT_MEMORY_TEST_POSTGRES_DSN</code> against a pgvector
+PostgreSQL 17 service (<code>.github/workflows/ci.yml:151-203</code>).
+Without the DSN the PostgreSQL half of each dual fixture skips
+(<code>tests/test_atom_admission.py:99-101</code>).</p>
+<p><strong><code>negative_eval</code>: awarded.</strong>
+<code>test_all_branch_miss_retries_once_without_cross_scope_or_deleted_evidence</code>
+ingests a visible event without the anchor word, the anchor word in
+another user's event, and the anchor word in an event it then erases. It
+asserts the search returns exactly <code>["visible"]</code>, so the
+result is populated and the two excluded items are the better lexical
+matches (<code>tests/test_native_query_anchors.py:155-190</code>). The
+admission tests add a slot withheld under conflict while the earlier
+knowledge time returns the old value
+(<code>tests/test_atom_admission.py:245-261</code>).</p>
+<p>One admission test is weaker than its name.
+<code>test_accept_and_pending_are_separate_on_default_recall</code>
+asserts that no relevant memory contains the pending marker, and that
+assertion holds on an empty list
+(<code>tests/test_atom_admission.py:157-159</code>).</p>
+<p>The README reports a closeout run of 3,931 passing tests, and design
+records under <code>docs/design/</code> carry JSON validation files;
+those are the project's claims. LongMemEval experiments are committed
+under <code>experiments/public_longmemeval/</code> with three workflows
+that download the dataset and score retrieval. Their <code>runs/</code>
+output is gitignored, so no result is committed, and I did not open a
+hosted run.</p>
+<p>Missing tests I would want: a re-assertion of an erased value under a
+new idempotency key, a bundle mixing a legacy claim and a contested atom
+for the same fact, and the version history of an untouched record after
+a slot-mate is forgotten.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li>Make conflict a state that answers unknown. A slot with two
+overlapping, unresolved values returns nothing, and an expired
+replacement does not revive its predecessor, so ranking cannot pick a
+winner by accident.</li>
+<li>Require a change boundary to replace. A new value with its own start
+time replaces; one dated only by when it was heard contests.</li>
+<li>Treat the quote as a locator, not a proof, and say so in the code.
+The policy checks that the quote occurs in the saved source and leaves
+truth to the authority the host vouches for.</li>
+<li>Re-authorise the packed bundle in a fresh snapshot as the last
+awaited step, so an erase that lands during reranking is honoured.</li>
+<li>Journal deletions by source with a cursor, and replay the journal
+over a restored backup before serving it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li>Shipping a governed path beside an ungoverned one and making the
+ungoverned one the quickstart. The simplest call is the one an
+integrator copies.</li>
+<li>Deleting version history to implement forgetting. Redact the payload
+and keep the row with a receipt, or the audit trail leaves with the
+data.</li>
+<li>Keying tombstones only on source identity when "forget that" is
+meant to survive a restatement.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team building a host that owns identity and can register
+its predicates and source authorities: an enterprise assistant, a
+project tool, a product where a wrong fact has a cost and "unknown" is
+an acceptable answer. It assumes a maintainer willing to read a
+3,579-line repository module and a large set of versioned design
+documents. A single-user coding agent that wants notes remembered will
+use only the legacy path and inherit none of the admission work. Anyone
+who wants the agent itself to curate memory over MCP should look
+elsewhere, because the governed verbs are deliberately off that
+surface.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does the PostgreSQL provider withdraw admission versions on forget
+exactly as SQLite does?
+<code>packages/postgres/src/agent_memory_postgres/admission.py:474</code>
+deletes them; the surrounding conditions were not compared.</li>
+<li>How do the derived Observation, page, question and persona layers
+inherit the atom states? They were read at their headers only.</li>
+<li>Is the legacy claim path meant to remain the default once atom
+admission is stable? The design documents under
+<code>docs/design/</code> would need reading in full.</li>
+<li>What do the CI LongMemEval runs score at this pin? That needs the
+workflow artifacts.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong>
+<code>src/agent_memory/sqlite.py</code>,
+<code>src/agent_memory/retrieval/temporal_history.py</code>,
+<code>src/agent_memory/operations/sqlite_retention.py</code>,
+<code>src/agent_memory/operations/sqlite_purge.py</code>,
+<code>src/agent_memory/domain.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/agent_memory/runtime.py</code>,
+<code>src/agent_memory/kernel.py</code>,
+<code>src/agent_memory/providers.py</code>,
+<code>src/agent_memory/composition.py</code>,
+<code>src/agent_memory/consolidation/admission.py</code>,
+<code>src/agent_memory/consolidation/admission_runtime.py</code>,
+<code>src/agent_memory/consolidation/retraction.py</code>,
+<code>src/agent_memory/consolidation/atom_extraction.py</code>.</li>
+<li><strong>Retrieval path:</strong>
+<code>src/agent_memory/retrieval/atom_state.py</code>,
+<code>src/agent_memory/retrieval/sqlite_lexical_index.py</code>,
+<code>src/agent_memory/retrieval/sqlite_delivery_guard.py</code>.</li>
+<li><strong>Background workers:</strong>
+<code>src/agent_memory/operations/domain_verification.py</code>,
+<code>src/agent_memory/operations/purge_restore.py</code>.</li>
+<li><strong>MCP/API/SDK:</strong> <code>src/agent_memory/mcp.py</code>,
+<code>packages/mcp-server/src/agent_memory_mcp/server.py</code>,
+<code>packages/mcp-server/src/agent_memory_mcp/identity.py</code>,
+<code>packages/mcp-server/src/agent_memory_mcp/cli.py</code>,
+<code>packages/evolution/src/agent_memory_evolution/policy.py</code>.</li>
+<li><strong>Tests/evals:</strong>
+<code>tests/test_atom_admission.py</code>,
+<code>tests/test_native_query_anchors.py</code>,
+<code>tests/test_phase_one.py</code>,
+<code>.github/workflows/ci.yml</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -E 'resolve_atom|retract_atom|admit_event|extract_atoms' -- src/agent_memory/mcp.py packages/mcp-server/src packages/python-sdk/src packages/langgraph/src</code>
+— no match; control
+<code>git grep -c -E 'memory_propose' -- src/agent_memory/mcp.py</code>
+— 2.</li>
+<li><code>git grep -n -E 'resolve_atom|admission_publisher' -- tools packages/*/src examples</code>
+— two lines, <code>examples/memory_host.py:25</code> and
+<code>:75</code>, which wire <code>admission_publisher</code> into the
+domain verification worker; control
+<code>git grep -c 'def admission_publisher' -- src/agent_memory/operations/domain_verification.py</code>
+— 1.</li>
+<li><code>git grep -n -i -E 'rejected_value|denylist|blocklist|value_hash|value_digest' -- src packages</code>
+— three hits, all in <code>src/agent_memory/derived/question_*.py</code>
+on derived page content; control
+<code>git grep -c -E 'admission_tombstones' -- src/agent_memory/sqlite.py</code>
+— 10.</li>
+<li><code>git grep -n -E '(DELETE FROM|UPDATE) (retention_purges|state_deltas|admission_versions|events)( |$)' -- src packages/*/src</code>
+— four lines: <code>src/agent_memory/sqlite.py:2678</code> and
+<code>src/agent_memory/sqlite.py:2755</code> on
+<code>admission_versions</code>,
+<code>src/agent_memory/sqlite.py:3170</code> and
+<code>src/agent_memory/sqlite.py:3184</code> on
+<code>events</code>.</li>
+<li><code>git grep -n -E 'ForgetMode|request\.mode|\.mode ==' -- src/agent_memory/sqlite.py</code>
+— ten lines, none inside
+<code>src/agent_memory/sqlite.py:2625-2766</code>, the body of
+<code>_forget_admission_records</code>.</li>
+<li><code>git grep -n -E 'deletion_auditor|DeletionAuditService' -- packages/mcp-server/src</code>
+— four lines, all in <code>server.py</code>;
+<code>packages/mcp-server/src/agent_memory_mcp/cli.py:106</code> passes
+no auditor.</li>
+<li><code>git grep -n -E 'PgVectorBlockMemory\(|PgVectorIndex\(' -- src packages examples</code>
+— outside tests, only <code>packages/postgres/README.md:39</code> and
+<code>:41</code>; control
+<code>git grep -c 'class PgVectorIndex' -- packages/postgres/src/agent_memory_postgres/vector.py</code>
+— 1.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|doi\.org' -- ':!docs'</code>
+— no match, and <code>git ls-files | grep -i -c citation</code> — 0;
+control
+<code>git grep -c -i 'arxiv' -- docs/AGENT_MEMORY_ARCHITECTURE_PLAN.md</code>
+— 1.</li>
+<li><code>cat experiments/public_longmemeval/.gitignore</code> —
+<code>runs/</code>, <code>state/</code> and <code>data/</code> are
+ignored.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/agent-memory-lab/agent-memory/commit/87154e98511c06a38b223b85f53365e6633f0983"><code class="commit-id" title="87154e98511c06a38b223b85f53365e6633f0983">87154e98…</code></a>
+— first report, at the head of <code>main</code>, an experiment commit
+dated 11 December 2026, 49 commits after the <code>v0.1.2</code> tag.
+Four marks: <code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>negative_eval</code>;
+<code>tombstone</code>, <code>audit_log</code> and
+<code>human_review</code> are withheld with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: no auto-run surface, no build-time execution, seven
+<code>pyproject.toml</code> files with no lockfile. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
