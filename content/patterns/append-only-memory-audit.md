@@ -679,6 +679,9 @@ outlives a person erasure in a table the erasure cannot change.
 
 [afair](../../systems/afair/) puts the rule in triggers and keeps its corrections in the same log. `events` and each entity-layer decision table carry a `BEFORE UPDATE` and a `BEFORE DELETE` trigger that abort, and tests issue the raw statements (`afair/substrate/schema.py:46-56`, `tests/test_substrate.py:314-343`). A correction is an `invalidate` event naming the target hash with a reason, and merges, retractions, edge reviews and edge invalidations are rows with an actor and a reason (`afair/agents/invalidation.py:58-86`, `afair/substrate/entities.py:734-790`). The proposal queues sit outside the rule: they are mutable and pruned past a retention window, and a decision the agent makes through `recall(decide=...)` is recorded as `operator`, the same name the MCP path gives a user's own decision (`afair/agents/pruner.py:151`, `afair/substrate/corrections.py:51-54`).
 
+
+[AgentNavi](../../systems/agentnavi/) makes its two logs the source of truth and the database the copy. Every task write and every human correction appends a JSON line with an event id and a project snapshot, fsynced by default, before the SQLite transaction opens, and replay by event id rebuilds a deleted database (`src/agentnavi/eventlog.py:113-143`, `src/agentnavi/semantic_overlays.py:96-120`, `tests/test_replay_benchmark_semantics.py:152-186`). Neither file is opened except in append mode. A correction line records what and when and no actor, and `project remove` leaves both logs in place, so the record cannot be pruned short of editing the file (`src/agentnavi/registry.py:104-113`).
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

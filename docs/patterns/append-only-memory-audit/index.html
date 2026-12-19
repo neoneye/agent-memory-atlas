@@ -1721,6 +1721,18 @@ window, and a decision the agent makes through
 the same name the MCP path gives a user's own decision
 (<code>afair/agents/pruner.py:151</code>,
 <code>afair/substrate/corrections.py:51-54</code>).</p>
+<p><a href="../../systems/agentnavi/">AgentNavi</a> makes its two logs
+the source of truth and the database the copy. Every task write and
+every human correction appends a JSON line with an event id and a
+project snapshot, fsynced by default, before the SQLite transaction
+opens, and replay by event id rebuilds a deleted database
+(<code>src/agentnavi/eventlog.py:113-143</code>,
+<code>src/agentnavi/semantic_overlays.py:96-120</code>,
+<code>tests/test_replay_benchmark_semantics.py:152-186</code>). Neither
+file is opened except in append mode. A correction line records what and
+when and no actor, and <code>project remove</code> leaves both logs in
+place, so the record cannot be pruned short of editing the file
+(<code>src/agentnavi/registry.py:104-113</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1082 reports.**
+**This page covers all 1083 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10144,3 +10144,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider; 28,133 lines of Python under `mimir_v8` and 28,423 lines of tests in 173 files; 388 commits from 18 August to 2 December 2026, almost all by one author, version 1.10.0 marked unreleased. CI runs pytest on two Python versions with ruff, bandit and pip-audit. LoCoMo session-retrieval figures in `docs/RESULTS.md` rest on an uncommitted dataset. No paper.
 - Study when: several named agents on one host share a memory and you need owned facts, deny grants, an isolated tenant and a history the database will not let code rewrite.
 - Do not copy when: a person must approve what agents write, "forget" must remove text, or scope must follow projects rather than principals.
+
+### [`agentnavi`](../systems/agentnavi/)
+- Best idea: **corrections live outside the derived store.** The file and concept layers are rebuilt from the repository on every scan, and a person's reject, rename, merge or map is a value-keyed overlay appended to `semantic-overlays.jsonl` and re-applied after each rebuild, so a rejected relation survives rescans and a deleted database (`src/agentnavi/engine.py:13-32`, `src/agentnavi/semantic_overlays.py:954-1114`, `tests/test_replay_benchmark_semantics.py:324-383`).
+- Second idea: the context re-checks what it recommends. A candidate file whose size, mtime or BLAKE2s hash differs from the scan is listed and left out of the reading order, and an inferred concept-to-concept hop needs a fresh import between the two concepts' files (`src/agentnavi/query.py:447-563`, `:566-640`).
+- Biggest risk: **a rejected concept is demoted, not withheld.** The term search has no active predicate and subtracts six points, and the overlay rewrites the rejected concept at confidence 1.0 with source `human-overlay`, so a query naming it injects it labelled that way with its past tasks (`src/agentnavi/query.py:62-65`, `:89-102`, `src/agentnavi/semantic_overlays.py:816-826`).
+- Second risk: nothing forgets. Hooks store prompts, shell commands and the agent's last message verbatim in an append-only `events.jsonl` that no command prunes, and `project remove` leaves it (`src/agentnavi/hooks.py:282-358`, `src/agentnavi/registry.py:104-113`).
+- Most reusable component: `apply_semantic_overlays` with `_delete_conflicting_corrections`, an ordered replay of slot-keyed human corrections over a graph that is recomputed underneath them (`src/agentnavi/semantic_overlays.py:333-374`, `:954-1114`).
+- Maturity impression: Apache-2.0, no rider; the DeepSeek Harness plugin's manifest says MIT with no MIT text. 21,117 lines of Python under `src/agentnavi` and 238 test methods in 43 files, run by CI on Python 3.11 to 3.13 with MCP contract and UI jobs. 94 commits by two authors from 14 August to 15 September 2026, version 0.3.0. The README's 75% token saving is arithmetic over two typed constants, as its own note says. No paper.
+- Study when: one developer wants a model-free, rebuildable project map fed by agent hooks, with a person able to correct its concept grouping durably.
+- Do not copy when: captured prompts and commands must be erasable, a rejected item must stop reaching the prompt, or the agent is meant to write memories itself.

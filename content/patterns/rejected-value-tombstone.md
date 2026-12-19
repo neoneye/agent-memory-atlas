@@ -1249,6 +1249,9 @@ a change event keyed on its id, and the same sentence can be written again.
 
 [THOR](../../systems/thor-memory-bible-for-ai/) calls its retraction a tombstone and keys it on the id. `retract` appends a `fact_retracted` head whose body is `{"retracted": id, "reason": ...}`, and a revise citing it is refused (`thor2/model/src/store/retract.rs:340-352`, `thor2/core/src/event_store/append.rs:181-200`). The near-duplicate check reads live items only (`thor2/model/src/store/duplicates.rs:104-112`), and two committed tests assert that the same text comes back under a new id and that a remember on the retracted id makes it live again (`thor2/mcp/tests/a_dispute_needs_a_reason.rs:182-240`).
 
+
+[AgentNavi](../../systems/agentnavi/) puts the tombstone on a layer it deletes and rebuilds on every scan. A person's `reject_edge` is a row keyed on subject, relation and object, and `reject_concept` on the concept's slug, both appended first to `semantic-overlays.jsonl` (`src/agentnavi/semantic_overlays.py:310-330`, `:96-120`). Each scan re-derives the graph from scratch and then re-applies every overlay, deleting the edge again or setting the concept inactive (`src/agentnavi/engine.py:13-32`, `src/agentnavi/semantic_overlays.py:1019-1070`). A test rejects a derived edge, rescans, deletes the database and rescans, and finds it absent each time (`tests/test_replay_benchmark_semantics.py:324-383`). The refusal comes after the write: the rebuild commits before the overlays apply, and the rejected concept is only demoted on the search path, so a query naming it returns it at confidence 1.0 (`src/agentnavi/semantics.py:308`, `src/agentnavi/query.py:62-65`).
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Python engine giving
+coding agents a three-layer SQLite project map, files to concepts to
+past tasks, rebuilt each scan under replayed human overlays.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="AgentNavi — Agent Memory Atlas">
+    <meta property="og:description" content="A local Python engine
+giving coding agents a three-layer SQLite project map, files to concepts
+to past tasks, rebuilt each scan under replayed human overlays.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AgentNavi — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Python engine
+giving coding agents a three-layer SQLite project map, files to concepts
+to past tasks, rebuilt each scan under replayed human overlays.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>AgentNavi — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "AgentNavi",
+      "description": "A local Python engine giving coding agents a three-layer SQLite project map, files to concepts to past tasks, rebuilt each scan under replayed human overlays.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A project map with task history for coding
+agents, where a person's rejection of a derived concept or relation is
+re-applied after every rebuild</p>
+          <h1>AgentNavi</h1>
+          <p class="document-deck">A local Python engine giving coding
+agents a three-layer SQLite project map, files to concepts to past
+tasks, rebuilt each scan under replayed human overlays.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/CoaseEdge/AgentNavi">
+              <span>Source</span>
+              <strong>CoaseEdge/AgentNavi</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/CoaseEdge/AgentNavi/commit/8f46e5f09581f772104687f6a5aee9eb34512d40" title="8f46e5f09581f772104687f6a5aee9eb34512d40">
+              <span>Analyzed revision</span>
+              <code>8f46e5f0…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/CoaseEdge--AgentNavi" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>CoaseEdge--AgentNavi</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml; the DeepSeek Harness plugin's
+package.json declares MIT with no MIT text in the tree; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>21,117
+lines of Python in 64 files under src/agentnavi, a 312 KB bundled MCP
+App page, 3,537 lines of TypeScript under ui/src and 869 lines of
+JavaScript in the DeepSeek Harness plugin; 9,062 lines of Python tests
+in 48 files</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>94
+commits from 14 August to 15 September 2026, 70 by Andrewlislin and 24
+by CoaseEdge; version 0.3.0, tagged v0.3.0 at the pin</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>238
+Python test methods in 43 files and 23 JavaScript cases in three files;
+ci.yml runs unittest discover on Python 3.11 to 3.13, four MCP contract
+modules against two MCP SDK ranges, and the UI and plugin
+suites</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>AgentNavi is a local Python index that gives a coding agent a map of
+the project before it starts reading. Layer 1 holds files, imports and
+internal resources, layer 2 groups files into concepts, and layer 3
+records each task an agent ran with the files it read, modified and
+tested. Hooks for Claude Code and Codex capture tasks and inject a
+bounded context block at session start and on every prompt.</p>
+<p>The notable mechanism is the split between derived and corrected
+state. Layers 1 and 2 are rebuilt from the repository on each scan. A
+person's correction is a row in <code>semantic_overlays</code>, appended
+first to <code>semantic-overlays.jsonl</code>, and re-applied after
+every rebuild, so a rejected relation stays rejected through rescans and
+through deleting the database
+(<code>src/agentnavi/engine.py:13-32</code>,
+<code>tests/test_replay_benchmark_semantics.py:324-383</code>). Task
+history is held the same way, in <code>events.jsonl</code>
+(<code>src/agentnavi/eventlog.py:113-143</code>).</p>
+<p>The weakness is that a rejected concept is only demoted. The search
+path subtracts six points and does not filter, and the overlay rewrites
+the rejected concept at confidence 1.0 with source
+<code>human-overlay</code>. A query that names it injects it labelled
+that way, with its past tasks
+(<code>src/agentnavi/query.py:62-65</code>,
+<code>src/agentnavi/semantic_overlays.py:816-826</code>). Nothing
+deletes captured prompts, commands or replies.</p>
+<p>Four marks: <code>tombstone</code>, <code>scope_enforced</code>,
+<code>audit_log</code> and <code>negative_eval</code>. Withheld:
+<code>trust_state</code>, <code>bitemporal</code> and
+<code>human_review</code>, with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. No paper is cited
+in the tree. The README's 75% token figure is arithmetic over two
+numbers typed into a test (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>).</p>
+<p><strong>Licence.</strong> The DeepSeek Harness plugin declares
+<code>"license": "MIT"</code> in
+<code>integrations/deepseek-harness/package.json:40</code>, and the tree
+contains no MIT text and no licence file beside the plugin. The root
+<code>LICENSE</code> is the Apache-2.0 text with the appendix
+placeholder <code>Copyright [yyyy] [name of copyright owner]</code> left
+as shipped, and <code>pyproject.toml:11</code> agrees with it. No file
+names a copyright holder beyond
+<code>authors = [{name = "AgentNavi contributors"}]</code>
+(<code>pyproject.toml:12-14</code>). The bundled MCP App page carries
+its third-party notices in
+<code>src/agentnavi/mcp/resources/THIRD_PARTY_NOTICES.txt</code>. There
+is no rider about analysis or training.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory here is one of three things, and only the third is about the
+past. A layer-1 row is a fact read from a file: a file node, an import
+edge, a sheet or symbol inside a file. A layer-2 row is an inference: a
+concept named from a path segment or document title, and edges such as
+<code>implemented_by</code>, <code>tested_by</code> and
+<code>depends_on</code> aggregated from layer-1 imports
+(<code>src/agentnavi/semantics.py:89-113</code>, <code>:246-281</code>).
+A layer-3 row is a task: the user's prompt, its status, the agent's last
+message as a summary, and <code>read</code>, <code>modified</code>,
+<code>tested</code> and <code>searched</code> edges to files
+(<code>src/agentnavi/tasks.py:486-492</code>).</p>
+<p>Layers 1 and 2 are recomputed, not remembered. Every scan deletes
+every layer-2 edge for the project and re-derives them, sets each
+concept that has files back to <code>"active": true</code>, and marks
+concepts with no files inactive
+(<code>src/agentnavi/semantics.py:185</code>, <code>:204-221</code>,
+<code>:283-303</code>). An optional external command can add concepts
+and relations from stdin JSON, which is where a model would enter
+(<code>src/agentnavi/semantics.py:318-372</code>).</p>
+<p>A person changes layer 2 only through an overlay.
+<code>ACTIONS</code> lists eleven: create, rename, alias, merge, accept
+and reject a concept; add, accept and reject an edge; map and unmap a
+file (<code>src/agentnavi/semantic_overlays.py:227-239</code>). Each
+overlay is keyed on the value it is about. The id is a hash of project,
+action, subject key, relation and object key, and an opposing decision
+on the same slot deletes the earlier row
+(<code>src/agentnavi/semantic_overlays.py:310-374</code>).</p>
+<p>After each rebuild, <code>apply_semantic_overlays</code> replays the
+enabled overlays in rowid order. Creations run first, then renames,
+aliases, accepts, concept rejections and merges, then edge rejections
+and unmaps, then edge accepts and maps
+(<code>src/agentnavi/semantic_overlays.py:954-1114</code>). A rejected
+edge is deleted again. A rejected concept loses every layer-2 edge and
+is rewritten with <code>active</code> false,
+<code>review_decision</code> rejected, confidence 1.0 and source
+<code>human-overlay</code>
+(<code>src/agentnavi/semantic_overlays.py:1019-1030</code>,
+<code>:816-826</code>).</p>
+<p>So a concept has no epistemic state of its own. It is active or not,
+and "not" means one of three things: no files at the last scan, merged
+into another concept, or rejected by a person. Retrieval reads that flag
+as a filter on two queries and as a six-point penalty on the main one
+(<a href="#6-retrieval-mechanics">section 6</a>).</p>
+<p>Layer 3 never changes after the fact. A task is created on a prompt,
+collects edges from tool events, and is closed with a status taken from
+the host's end-of-turn reason
+(<code>src/agentnavi/hooks.py:93-114</code>). No command edits or
+deletes a task (<a href="#recorded-searches">Recorded searches</a>).</p>
+<p>The diagram follows a rejected relation and a rejected concept
+through the next scan, because that is where the design holds and where
+it leaks.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A rejected edge is deleted again after every rebuild; a rejected concept is re-derived, marked inactive, and reaches context on a matching query</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A rejected edge is deleted again after every rebuild; a rejected concept is re-derived, marked inactive, and reaches context on a matching query
+flowchart TD
+  derive[&quot;scan: rebuild L2&lt;br/&gt;from paths, imports&lt;br/&gt;and the provider&quot;]
+  derive --&gt; review[&quot;person rejects in&lt;br/&gt;CLI or MCP App:&lt;br/&gt;reject_edge or&lt;br/&gt;reject_concept&quot;]
+  review --&gt; log[&quot;append correction_upsert&lt;br/&gt;to the overlay JSONL&quot;]
+  log --&gt; row[&quot;semantic_overlays row&lt;br/&gt;keyed on subject,&lt;br/&gt;relation, object&quot;]
+  row --&gt; rescan{&quot;next scan_project&quot;}
+  rescan --&gt; replay[&quot;replay JSONL into&lt;br/&gt;SQLite if missing&quot;]
+  replay --&gt; rebuild[&quot;rebuild sets the&lt;br/&gt;concept active again&lt;br/&gt;and re-derives the edge&quot;]
+  rebuild --&gt; apply[&quot;apply overlays after&lt;br/&gt;the rebuild commits&quot;]
+  apply --&gt; edge[&quot;edge deleted again:&lt;br/&gt;gone from neighbours&lt;br/&gt;and reading order&quot;]
+  apply --&gt; concept[&quot;concept: active false,&lt;br/&gt;edges deleted,&lt;br/&gt;confidence 1.0,&lt;br/&gt;source human-overlay&quot;]
+  concept --&gt; query{&quot;query names&lt;br/&gt;the concept?&quot;}
+  query --&gt;|&quot;term search&quot;| shown[&quot;matched, minus 6;&lt;br/&gt;shown with past tasks&lt;br/&gt;via L3 affects edges&quot;]
+  query --&gt;|&quot;empty query&quot;| hidden[&quot;filtered out&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>AgentNavi is a Python package with a CLI, a hook adapter, an MCP
+server and an Obsidian exporter, all over one SQLite file.
+<code>Settings.load</code> puts everything under
+<code>AGENTNAVI_HOME</code> or <code>~/.agentnavi</code>:
+<code>agentnavi.db</code>, <code>events.jsonl</code>,
+<code>semantic-overlays.jsonl</code>, <code>config.json</code> and an
+Obsidian vault (<code>src/agentnavi/config.py:58-120</code>). The
+indexed repository is never written to
+(<code>src/agentnavi/config.py:41-44</code>).</p>
+<p>The schema is version 4, in WAL mode with foreign keys on
+(<code>src/agentnavi/database.py:13-21</code>). <code>nodes</code> and
+<code>edges</code> carry a <code>layer</code> from 1 to 3, a
+<code>source</code> and a <code>confidence</code>
+(<code>src/agentnavi/database.py:38-70</code>). A trigger-maintained
+projection, <code>l2_concept_edges</code>, keeps concept-to-concept
+edges in insertion order for indexed reads
+(<code>src/agentnavi/database.py:85-155</code>). <code>tasks</code>,
+<code>sessions</code> and <code>events</code> hold the layer-3 record,
+<code>semantic_overlays</code> the corrections,
+<code>applied_log_events</code> and <code>applied_overlay_events</code>
+the ids already materialised from each log, and
+<code>benchmark_runs</code> the benchmark results
+(<code>src/agentnavi/database.py:167-273</code>).</p>
+<p>The two JSONL files are the authoritative copy of the two kinds of
+state a scan cannot recompute. Every task write calls
+<code>append_event</code>, which writes and flushes one line, fsyncs it
+unless <code>event_log_fsync</code> is off, and only then opens the
+SQLite transaction (<code>src/agentnavi/eventlog.py:113-143</code>,
+<code>src/agentnavi/tasks.py:275-317</code>). Overlays follow the same
+order through <code>_append_overlay_event</code>
+(<code>src/agentnavi/semantic_overlays.py:96-120</code>,
+<code>:630-690</code>). Each log line carries a project snapshot so a
+lost database can be rebuilt from the logs alone
+(<code>src/agentnavi/eventlog.py:90-110</code>).</p>
+<p>Replay is idempotent on event id. The overlay log is replayed
+automatically at the start of every scan
+(<code>src/agentnavi/engine.py:14-16</code>); the task log only by
+<code>agentnavi replay l3</code>, optionally after
+<code>reset_layer3</code>
+(<code>src/agentnavi/eventlog.py:356-414</code>).
+<code>event-log backfill</code> writes pre-log SQLite history into the
+JSONL with deterministic ids
+(<code>src/agentnavi/eventlog.py:500-660</code>).</p>
+<p>Retrieval is SQL substring matching plus graph traversal in Python.
+There is no embedding and no full-text index (<a
+href="#6-retrieval-mechanics">section 6</a>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run. The base install is the standard library on
+Python 3.11 or later; the MCP server is an optional extra loaded only
+when a server is created, and the bundled App page is prebuilt
+(<code>src/agentnavi/mcp/server.py:1-4</code>, <code>:105-110</code>).
+The HTTP transport binds <code>127.0.0.1</code> by default
+(<code>src/agentnavi/mcp/server.py:517-520</code>). No API key is needed
+to store anything. <code>agentnavi integration install</code> merges the
+hook fragment into the user's Codex or Claude Code configuration after
+copying the existing file to a <code>.agentnavi.bak</code> backup
+(<code>src/agentnavi/integrations.py:185-201</code>). Both logs are
+line-per-event JSON that a person can read, check with
+<code>event-log verify</code> and <code>semantic log verify</code>, and
+replay; the database is disposable by design.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>ingest_hook</code> dispatches on the
+host's event name (<code>src/agentnavi/hooks.py:261-375</code>).
+<code>SessionStart</code> upserts a session, scans and returns context
+for an empty query (<code>src/agentnavi/hooks.py:270-280</code>).
+<code>UserPromptSubmit</code> closes any running task as
+<code>interrupted</code>, creates a task titled from the prompt's first
+line, records a <code>prompt</code> event with up to 8,000 characters,
+scans and returns context for the prompt (<code>:282-314</code>).
+<code>PostToolUse</code> records paths found in the tool input and
+output and in the shell command, with the command up to 4,000 characters
+(<code>:316-334</code>, <code>:218-244</code>). <code>Stop</code> stores
+the last assistant message, up to 8,000 characters, as the summary and
+closes the task (<code>:336-358</code>, <code>:79-90</code>).</li>
+<li><strong>Task state.</strong> <code>create_task</code>,
+<code>record_event</code> and <code>close_task</code> each append a
+JSONL envelope and then call an <code>_in_connection</code> twin that
+the replayer also calls (<code>src/agentnavi/tasks.py:275-317</code>,
+<code>:505-552</code>, <code>:674-721</code>;
+<code>src/agentnavi/eventlog.py:263-353</code>). Closing a task links it
+with <code>affects</code> edges to every concept whose files it read,
+modified or tested (<code>src/agentnavi/tasks.py:89-123</code>,
+<code>:655-663</code>).</li>
+<li><strong>Derivation.</strong> <code>scan_project</code> replays
+overlays, scans layer 1, rebuilds layer 2, applies extractor role hints
+and then overlays (<code>src/agentnavi/engine.py:13-32</code>). The
+physical scan is incremental on size, mtime and extractor signature
+(<code>src/agentnavi/scanning.py:116-140</code>).</li>
+<li><strong>Correction.</strong> <code>add_correction</code> and
+<code>remove_correction</code> write the log and the row
+(<code>src/agentnavi/semantic_overlays.py:630-747</code>).
+<code>list_review_candidates</code> lists active concepts and
+concept-to-concept edges with no decision, lowest confidence first
+(<code>src/agentnavi/semantic_overlays.py:1156-1346</code>), and
+<code>decide_review_candidate</code> turns accept or reject into the
+matching overlay (<code>:1349-1386</code>). The CLI wraps each in a
+command that rescans afterwards
+(<code>src/agentnavi/cli.py:536-551</code>, <code>:569-589</code>,
+<code>:616-626</code>).</li>
+<li><strong>Retrieval and injection.</strong> <code>context_data</code>
+builds the result that both the hook text and the
+<code>agentnavi_context</code> tool use
+(<code>src/agentnavi/query.py:841-1178</code>);
+<code>format_context</code> renders the hook text
+(<code>src/agentnavi/query.py:1180-1263</code>).</li>
+<li><strong>MCP.</strong> <code>create_server</code> registers
+<code>agentnavi_context</code>, <code>agentnavi_impact</code>,
+<code>agentnavi_history</code> and
+<code>agentnavi_semantic_review</code> as tools, and
+<code>agentnavi_visualize</code> and
+<code>agentnavi_review_decide</code> through the MCP Apps extension
+(<code>src/agentnavi/mcp/server.py:439-489</code>).</li>
+<li><strong>Tests.</strong> The overlay round trip is in
+<code>tests/test_replay_benchmark_semantics.py:297-410</code>; the
+layer-3 rebuild after losing the database is at
+<code>tests/test_replay_benchmark_semantics.py:152-186</code>; read-path
+exclusions are in <code>tests/vla/test_context_navigation.py</code> and
+<code>tests/vla/test_history_view.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The scope key is <code>project_id</code>, on every table, and a
+project is a registered root path
+(<code>src/agentnavi/registry.py:69-96</code>). A hook in an
+unregistered directory registers it on the spot
+(<code>src/agentnavi/registry.py:175-179</code>). There is no user,
+agent or tenant key; <code>agent</code> and <code>session_key</code> on
+tasks and events say which host and session produced a row
+(<code>src/agentnavi/database.py:167-212</code>).</p>
+<p>Node and edge identity is deterministic: a SHA-1 of project, layer,
+kind and key, or of project, layer, endpoints and relation
+(<code>src/agentnavi/database.py:436-442</code>). Upserts overwrite
+<code>label</code>, <code>data_json</code>, <code>confidence</code> and
+<code>source</code> in place
+(<code>src/agentnavi/database.py:445-529</code>), so derived rows carry
+no history. <code>data_json</code> holds the concept's
+<code>active</code> flag, aliases, keywords and, after review,
+<code>review_decision</code> and <code>human_reviewed</code>.</p>
+<p>Provenance is the <code>source</code> column:
+<code>semantic-heuristic</code>,
+<code>external-semantic-provider</code>, <code>human-overlay</code>,
+<code>task-events</code>, <code>task-event-placeholder</code> and
+<code>task-event-replay</code>. A task that touches a file the index has
+not seen creates a placeholder file node at confidence 0.5
+(<code>src/agentnavi/tasks.py:374-402</code>).</p>
+<p>The only temporal fields are record times: <code>created_at</code>,
+<code>updated_at</code> and a task's <code>closed_at</code>. Task
+history is attached to file nodes by foreign key with
+<code>ON DELETE CASCADE</code>
+(<code>src/agentnavi/database.py:61-63</code>). A file deleted from the
+repository is deleted from <code>nodes</code> on the next scan
+(<code>src/agentnavi/scanning.py:163-170</code>), which by my reading
+removes every task's <code>read</code> and <code>modified</code> edge to
+it. The <code>events</code> rows keep the path, and a full
+<code>replay l3 --reset</code> would recreate the edges against a
+placeholder node.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is automatic through the hooks and tool-mediated through
+MCP. Both go through <code>context_data</code> with limits of five
+concepts, twelve files and five tasks
+(<code>src/agentnavi/query.py:841-849</code>).</p>
+<p><code>search_nodes</code> splits the query into lowercased words and,
+for Chinese text, n-grams of two to six characters, keeping eighteen
+terms longest first (<code>src/agentnavi/query.py:19-39</code>). Each
+term runs a <code>LIKE</code> over node label, key and
+<code>data_json</code>, 200 rows per term, with no active predicate
+(<code>src/agentnavi/query.py:89-102</code>). A second pass adds active
+concepts whose label, key, alias or keyword occurs inside the whole
+query (<code>:108-129</code>). Scores weight layer 2 highest, then exact
+and substring hits on label and key, and subtract six for an inactive
+concept (<code>:42-66</code>). With an empty query the read filters
+inactive concepts outright (<code>:78-87</code>,
+<code>:864-874</code>).</p>
+<p><code>context_data</code> keeps every concept among the top 40
+matches and every concept mapped to a directly matched file, and takes
+the first five by match rank
+(<code>src/agentnavi/query.py:853-883</code>). For each it collects
+files and up to four one-hop neighbours, four files each
+(<code>:897-944</code>). Tasks come from a <code>LIKE</code> over title,
+prompt and summary and from <code>affects</code> edges to the selected
+concepts (<code>:946-965</code>, <code>:141-176</code>).</p>
+<p>Two checks then trim the reading order without touching the candidate
+list. <code>_fresh_context_paths</code> compares size and mtime with
+<code>file_state</code> and hashes up to 1 MiB of candidates with
+BLAKE2s, so a file edited since the scan is listed but not recommended
+(<code>src/agentnavi/query.py:566-640</code>).
+<code>_validated_context_chains</code> drops an automatic
+concept-to-concept hop unless an import or reference between two fresh
+files, one in each concept, supports it. A <code>human-overlay</code>
+edge passes as a human decision (<code>:447-563</code>).</p>
+<p>The failure mode that matters is the rejected concept. Its edges are
+gone, so it brings no files. Its <code>affects</code> edges from past
+tasks are layer 3, which the rejection does not delete
+(<code>src/agentnavi/semantic_overlays.py:1020-1023</code>), so a query
+matching its label returns it and its tasks. <code>format_context</code>
+prints it as <code>label（置信度 1.00，来源 human-overlay）</code>
+(<code>src/agentnavi/query.py:1197-1208</code>). I traced this by
+reading; no test exercises it.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and model-free. The hook process for a prompt
+appends two log lines with fsync, runs an incremental scan, rebuilds
+every layer-2 edge of the project, applies overlays and builds the
+context before returning (<code>src/agentnavi/hooks.py:282-314</code>).
+The shipped Claude Code fragment gives that 120 seconds
+(<code>integrations/claude/settings.fragment.json</code>). Indexing
+errors are swallowed so the agent is never blocked
+(<code>src/agentnavi/hooks.py:247-252</code>).</p>
+<p>There is no extraction prompt and no deduplication beyond
+deterministic ids. A task's text is whatever the user typed and whatever
+the agent said last. Paths are normalised to project-relative POSIX form
+and anything outside the root is dropped
+(<code>src/agentnavi/tasks.py:348-371</code>). Command text and replies
+are stored as received: <code>privacy.py</code> checks output for
+absolute paths and does not redact secrets
+(<code>src/agentnavi/privacy.py:59-67</code>). <code>SECURITY.md</code>
+says so and asks users to keep keys out of prompts and commands
+(<code>SECURITY.md:3</code>, <code>:9</code>).</p>
+<p>Deletion has three scopes and none forgets.
+<code>project remove</code> deletes the project's SQLite rows and the
+applied-event markers, and its comment says the JSONL facts are not
+deleted (<code>src/agentnavi/registry.py:104-113</code>).
+<code>replay l3 --reset</code> empties layer 3 and rebuilds it from the
+same log (<code>src/agentnavi/database.py:537-570</code>). Removing a
+correction appends a <code>correction_remove</code>
+(<code>src/agentnavi/semantic_overlays.py:718-747</code>).</p>
+<p>Conflicts between corrections resolve by slot: a later rename
+replaces an earlier one, and accept and reject on the same concept or
+edge replace each other
+(<code>src/agentnavi/semantic_overlays.py:333-374</code>), which the
+test pins
+(<code>tests/test_replay_benchmark_semantics.py:297-361</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The agent blocks on every prompt for a scan. The physical scan
+touches only changed files, but the layer-2 rebuild reads every file
+node and every layer-1 edge of the project each time
+(<code>src/agentnavi/semantics.py:166-185</code>,
+<code>:249-264</code>). There is no background pass and no model call
+unless a semantic command is configured, which then runs on every scan
+with a 120-second timeout
+(<code>src/agentnavi/semantics.py:363-372</code>). A new task is
+retrievable as soon as the hook returns.</p>
+<p>Injection is bounded: five concepts with five neighbours each, the
+reading order, five tasks with summaries cut to 120 characters, warnings
+and three fixed usage lines
+(<code>src/agentnavi/query.py:1180-1263</code>,
+<code>:1244-1245</code>). It is regenerated on every prompt and carries
+the query text, so it changes every turn. Where it lands in the prompt
+is the host's choice.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The default integration is hooks, so the model does not have to
+remember to call anything.
+<code>integrations/claude/settings.fragment.json</code> registers
+<code>agentnavi hook ingest --agent claude</code> on
+<code>SessionStart</code>, <code>UserPromptSubmit</code>,
+<code>PostToolUse</code>, <code>PostToolUseFailure</code>,
+<code>Stop</code> and <code>SessionEnd</code>, and
+<code>integrations/codex/hooks.json</code> does the same for Codex. The
+DeepSeek Harness plugin calls the CLI as a subprocess and exposes
+<code>agentnavi_context</code>, <code>agentnavi_impact</code>,
+<code>agentnavi_history</code> and <code>agentnavi_scan</code> to the
+model
+(<code>integrations/deepseek-harness/src/tools.js:31-94</code>).</p>
+<p>The MCP server registers read tools with a read-only annotation
+(<code>src/agentnavi/mcp/server.py:462-489</code>,
+<code>src/agentnavi/mcp/runtime.py:1641-1642</code>). The one write,
+<code>agentnavi_review_decide</code>, is registered through the MCP Apps
+extension with <code>visibility=["app"]</code>, which asks the host to
+offer it to the embedded review page and not to the model
+(<code>src/agentnavi/mcp/server.py:446-452</code>). The page calls it on
+a button press and then re-lists candidates
+(<code>ui/src/app.ts:19-28</code>). That path does not rescan, so the
+decision reaches the graph at the next scan, which the next prompt's
+hook runs.</p>
+<p>The model's agency over memory is indirect. It writes task history by
+working, through the paths in its tool calls and its last message. None
+of the model-facing tools writes a concept or a correction. Adapting
+this to another host means emitting the same hook JSON keys
+(<code>src/agentnavi/hooks.py:53-122</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Tombstone: awarded.</strong> A rejection is keyed on the
+value, not on a record. The row for <code>reject_edge</code> is
+identified by subject key, relation and object key, and
+<code>reject_concept</code> by the concept key. The derived rows they
+act on are recreated by each scan, and the overlay deletes or
+deactivates them again
+(<code>src/agentnavi/semantic_overlays.py:310-330</code>,
+<code>:1019-1070</code>). The committed test finds a derived
+<code>membership depends_on payment</code> edge, rejects it, rescans,
+deletes the database, re-registers the project and rescans, and asserts
+the edge is absent each time
+(<code>tests/test_replay_benchmark_semantics.py:324-383</code>).</p>
+<p>Three limits on the tombstone. The rebuild commits before the
+overlays apply, in a separate transaction, so a concurrent reader can
+see the re-derived edge (<code>src/agentnavi/semantics.py:308</code>,
+<code>src/agentnavi/engine.py:20-23</code>). The key is the slug of the
+concept name, so a provider that names the concept differently walks
+past it. And the rejected concept is served on a matching query (<a
+href="#6-retrieval-mechanics">section 6</a>).</p>
+<p><strong>Trust state: withheld.</strong> The concept flag
+<code>active</code> with <code>review_decision</code> is a discrete
+field, and accept, reject, merge and "no files" all set it. The main
+read path turns it into a ranking penalty rather than a filter
+(<code>src/agentnavi/query.py:62-65</code>, <code>:89-102</code>), and
+that is the rubric's line: a state used for ranking is a score. Edges
+have no state; a rejected edge is deleted.</p>
+<p><strong>Bitemporal: withheld.</strong> Rows carry record times
+only.</p>
+<p><strong>Scope enforced: awarded, with the caller choosing.</strong>
+Every read binds <code>project_id</code> (<a
+href="#recorded-searches">Recorded searches</a>), and a history test
+asserts that an edge pointing at another project's file is filtered out
+of a task's relations
+(<code>tests/vla/test_history_view.py:235-253</code>). The MCP resolver
+takes an explicit <code>project_id</code> before the workspace path, so
+any client can read any registered project
+(<code>src/agentnavi/mcp/project_resolver.py:33-60</code>). On one
+person's machine that is a convenience boundary, not an access
+control.</p>
+<p><strong>Audit log: awarded.</strong>
+<code>semantic-overlays.jsonl</code> and <code>events.jsonl</code> are
+named, append-only records of every human correction and every task
+write. Each line is written before the database, and neither file is
+opened except in append mode
+(<code>src/agentnavi/semantic_overlays.py:112-120</code>,
+<code>src/agentnavi/eventlog.py:135-143</code>). They record no actor: a
+correction line says what and when, not who decided. Neither file is
+locked, signed or hashed, and derived layer-2 changes are not logged
+because they are recomputed.</p>
+<p><strong>Human review: withheld.</strong> Nothing waits. A derived
+concept or edge is active and served from the moment a scan creates it;
+review lists it afterwards and a decision overrides it
+(<code>src/agentnavi/semantic_overlays.py:1200-1263</code>). The rubric
+asks for a memory that waits in a state until someone other than its
+producer resolves it. The review surface is real: candidates carry
+evidence and the server computes the allowed actions. It is an
+after-the-fact correction, which the rubric lists as not a gate.</p>
+<p><strong>Negative eval: awarded</strong>, on the context and history
+read paths (<a href="#10-tests-evals-and-benchmarks">section
+10</a>).</p>
+<p><strong>Prompt-injection persistence.</strong> A task's summary is
+the agent's last message and its title is the user's first line. Both
+return in later sessions' context, the summary cut to 120 characters
+(<code>src/agentnavi/hooks.py:292-301</code>, <code>:339-357</code>,
+<code>src/agentnavi/query.py:1239-1247</code>). Nothing marks them as
+unverified. The fixed footer tells the model the block is an index and
+no substitute for the files
+(<code>src/agentnavi/query.py:1255-1261</code>).</p>
+<p><strong>Data loss and recovery.</strong> The log-first write is the
+strength. A crash after the append and before the commit leaves a line
+the next replay applies, and a lost database rebuilds from the two logs,
+which the tests exercise
+(<code>tests/test_replay_benchmark_semantics.py:152-186</code>). The
+reverse is the privacy cost: what a hook captured stays in
+<code>events.jsonl</code> until the user edits the file by hand.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the tree statically at the pin. Nothing was installed, built
+or run, so nothing here says a test passes.</p>
+<p>The suite is large for the size of the code: 238 Python test methods
+in 43 files and 23 JavaScript cases. Six test directories carry no
+<code>__init__.py</code> (<code>tests/benchmark</code>,
+<code>tests/build-verification</code>,
+<code>tests/command-contract</code>, <code>tests/integration</code>,
+<code>tests/integrations</code>, <code>tests/mcp</code>), holding 19
+methods. The CI step is
+<code>python -m unittest discover -s tests</code>
+(<code>.github/workflows/ci.yml</code>), and of those only
+<code>tests.mcp.test_app_resource</code> is also named explicitly. I did
+not run discovery to see whether Python 3.11 collects the rest.</p>
+<p>Memory-specific coverage is strongest on durability. The overlay test
+pins replacement of a rename by a later rename, an edge rejection that
+survives a full rescan and a deleted database, and an accept that
+restores the edge as <code>human-overlay</code>
+(<code>tests/test_replay_benchmark_semantics.py:297-410</code>). The
+layer-3 tests rebuild tasks after deleting the database and backfill
+legacy rows
+(<code>tests/test_replay_benchmark_semantics.py:152-205</code>).</p>
+<p>The negative assertions that earn the mark are on read paths and are
+not vacuous.
+<code>test_stale_and_absolute_candidates_never_enter_navigation_wire</code>
+maps an absolute-path file onto a concept and edits a real file. It then
+asserts the absolute path is absent from the candidates and the
+serialised view, while the edited file is present in the candidates and
+absent from the reading order
+(<code>tests/vla/test_context_navigation.py:604-648</code>). The history
+test asserts by exact list equality that only the valid edge survives
+among four, one of them pointing into another project
+(<code>tests/vla/test_history_view.py:235-253</code>). The symlink and
+missing-evidence cases have the same present-here, absent-there shape
+(<code>tests/vla/test_context_navigation.py:238-287</code>,
+<code>:554-573</code>).</p>
+<p>What is not tested: no case rejects a concept and checks the context.
+The overlay test asserts on the <code>edges</code> table, not on a
+retrieval result, and no test names <code>reject_concept</code> (<a
+href="#recorded-searches">Recorded searches</a>).</p>
+<p>The benchmark claim states its limits, and the evidence under it is
+thin. The README's 75% figure comes from a test that records 10,000
+tokens for a baseline and 2,500 for AgentNavi as constants and asserts
+the computed reduction is 0.75
+(<code>tests/test_replay_benchmark_semantics.py:256-296</code>), which
+the README's data-boundary note says (<code>README.md:231-233</code>).
+The retrieval half is measured: recall of three expected files must be
+1.0 beside 24 large unrelated documents, with an estimated-token
+reduction above 50% against a full scan
+(<code>tests/test_replay_benchmark_semantics.py:207-254</code>). There
+is no paper.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep corrections outside the derived store.</strong> A
+rebuildable index plus a separate, value-keyed overlay table re-applied
+after every rebuild gives a tombstone on anything you recompute, and
+makes deleting the database a repair step.</li>
+<li><strong>Write the log line before the transaction, and replay by
+event id.</strong> One <code>_in_connection</code> function called by
+both the live path and the replayer keeps the two from drifting.</li>
+<li><strong>Re-verify a recommended file on read.</strong> Size, mtime
+and a bounded hash against the scan record cost little and stop the
+agent being sent to a file that changed since indexing.</li>
+<li><strong>Require physical evidence for an inferred hop.</strong>
+Letting an inferred concept-to-concept relation into the reading order
+only when a fresh import backs it is a cheap brake on graph
+hallucination.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Giving a rejected item the accepted item's rewrite.</strong>
+If a rejection reuses the "human reviewed, confidence 1.0" rewrite an
+acceptance uses, the rejected item looks most trusted to every reader
+that does not check the flag.</li>
+<li><strong>A demotion where a filter was meant.</strong> A penalty on
+one read path and a filter on another leaves the state's meaning to
+whichever path the agent takes.</li>
+<li><strong>Capture with no forget.</strong> An append-only fact log
+that holds raw prompts and shell commands needs a redaction path before
+it becomes the source of truth.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who wants a deterministic, inspectable
+project map fed by hooks, with no service and no model, and who will
+occasionally correct its concept grouping. It is a navigation aid with a
+task diary, not a store of facts about the user or the work. Walk away
+if captured prompts and commands must be erasable, if several people
+share one index, or if you want memory the agent writes on purpose;
+nothing here lets it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does <code>unittest discover -s tests</code> on Python 3.11 to 3.13
+collect the 19 test methods in the six directories without
+<code>__init__.py</code>? Running it would settle it.</li>
+<li>Do concurrent hook processes interleave lines in
+<code>events.jsonl</code>? The appends take no lock, and a prompt line
+can exceed 8 KB.</li>
+<li>How often does a rejected concept surface in practice? It needs a
+query that matches its label; usage data would tell.</li>
+<li>Is the MIT declaration in the DeepSeek Harness plugin intended, and
+under what text?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/agentnavi/database.py</code>,
+<code>src/agentnavi/config.py</code>,
+<code>src/agentnavi/semantic_relations.py</code>.</li>
+<li><strong>Fact logs and replay:</strong>
+<code>src/agentnavi/eventlog.py</code>,
+<code>src/agentnavi/semantic_overlays.py</code> (log, overlays,
+review).</li>
+<li><strong>Write path:</strong> <code>src/agentnavi/hooks.py</code>,
+<code>src/agentnavi/tasks.py</code>,
+<code>src/agentnavi/registry.py</code>,
+<code>src/agentnavi/scanning.py</code>.</li>
+<li><strong>Derivation:</strong> <code>src/agentnavi/engine.py</code>,
+<code>src/agentnavi/semantics.py</code>,
+<code>src/agentnavi/semantic_formats.py</code>,
+<code>src/agentnavi/extractors/</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>src/agentnavi/query.py</code>,
+<code>src/agentnavi/history_view.py</code>,
+<code>src/agentnavi/impact_view.py</code>,
+<code>src/agentnavi/privacy.py</code>.</li>
+<li><strong>MCP and UI:</strong>
+<code>src/agentnavi/mcp/server.py</code>,
+<code>src/agentnavi/mcp/project_resolver.py</code>,
+<code>src/agentnavi/mcp/runtime.py</code>,
+<code>ui/src/app.ts</code>.</li>
+<li><strong>Integrations:</strong>
+<code>integrations/claude/settings.fragment.json</code>,
+<code>integrations/codex/hooks.json</code>,
+<code>integrations/deepseek-harness/src/</code>.</li>
+<li><strong>Tests and benchmarks:</strong>
+<code>tests/test_replay_benchmark_semantics.py</code>,
+<code>tests/vla/test_context_navigation.py</code>,
+<code>tests/vla/test_history_view.py</code>,
+<code>tests/contract/test_mcp_semantic_review.py</code>,
+<code>src/agentnavi/benchmark.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -E 'DELETE FROM tasks|DELETE FROM events' -- src</code>
+— only <code>src/agentnavi/database.py:543-560</code>, inside
+<code>reset_layer3</code>, whose one caller is
+<code>replay_event_log</code> with <code>reset</code>
+(<code>src/agentnavi/eventlog.py:371</code>);
+<code>git grep -n -E 'task_sub\.add_parser' -- src</code> — start,
+event, close and list.</li>
+<li><code>git grep -n -E 'open\("w"|write_text\(|unlink\(|truncate\(' -- src/agentnavi/eventlog.py src/agentnavi/semantic_overlays.py src/agentnavi/registry.py</code>
+— no match; control
+<code>git grep -c -E 'open\("a"' -- src/agentnavi/eventlog.py src/agentnavi/semantic_overlays.py</code>
+— 1 in each.</li>
+<li><code>git grep -n -E 'valid_from|valid_to|valid_at|as_of|bitemporal' -- src</code>
+— no match; control
+<code>git grep -c -E 'closed_at' -- src/agentnavi/database.py</code> —
+2.</li>
+<li><code>git grep -n -i -E 'actor|reviewer|approved_by|decided_by' -- src/agentnavi/semantic_overlays.py src/agentnavi/mcp/server.py</code>
+— no match; control
+<code>git grep -c -E 'note' -- src/agentnavi/semantic_overlays.py</code>
+— 12.</li>
+<li><code>git grep -n -E 'reject_concept|review_decision' -- tests</code>
+— no match; control
+<code>git grep -c -E 'reject' -- tests/test_replay_benchmark_semantics.py</code>
+— 4.</li>
+<li><code>git grep -n -A3 -E 'FROM (tasks|events|nodes|edges)' -- src/agentnavi/history_view.py src/agentnavi/impact_view.py src/agentnavi/repository_views.py | grep -c project_id</code>
+— 38; the <code>search_nodes</code> and <code>context_data</code> reads
+in <code>src/agentnavi/query.py</code> were read line by line.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|citation|doi\.org' -- ':!*.html' ':!ui/package-lock.json'</code>
+— no match, and <code>git ls-files | grep -i citation</code> lists
+nothing; control
+<code>git grep -c -i -E 'licen[sc]e' -- pyproject.toml</code> — 2.</li>
+<li><code>git ls-files | grep -i -E '(^|/)(licen[sc]e|copying|notice)'</code>
+— <code>LICENSE</code> and two third-party notice files; no licence file
+under <code>integrations/deepseek-harness/</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/CoaseEdge/AgentNavi/commit/8f46e5f09581f772104687f6a5aee9eb34512d40"><code class="commit-id" title="8f46e5f09581f772104687f6a5aee9eb34512d40">8f46e5f0…</code></a>
+— first report, at the 0.3.0 release-metadata commit tagged
+<code>v0.3.0</code>, dated 15 September 2026. Four marks:
+<code>tombstone</code>, <code>scope_enforced</code>,
+<code>audit_log</code> and <code>negative_eval</code>;
+<code>trust_state</code> and <code>human_review</code> are withheld with
+reasons in <a href="#9-reliability-safety-and-trust">section 9</a>.
+Screened before reading: no auto-run surface, build-time execution in
+<code>Makefile</code> and <code>src/agentnavi/mcp/setup.py</code>,
+unpinned <code>pyproject.toml</code> and
+<code>requirements-science.txt</code>, and an <code>AGENTS.md</code>
+addressed to agents, read as data. Read only; nothing installed, built
+or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
