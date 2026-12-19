@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted Cloudflare Worker
+storing security findings as evidence-cited facts that only a signed-in
+browser reviewer can trust, one Durable Object per client.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="KeenDreams Security
+Memory — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted Cloudflare
+Worker storing security findings as evidence-cited facts that only a
+signed-in browser reviewer can trust, one Durable Object per client.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="KeenDreams Security
+Memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted Cloudflare
+Worker storing security findings as evidence-cited facts that only a
+signed-in browser reviewer can trust, one Durable Object per client.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>KeenDreams Security Memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "KeenDreams Security Memory",
+      "description": "A self-hosted Cloudflare Worker storing security findings as evidence-cited facts that only a signed-in browser reviewer can trust, one Durable Object per client.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Security triage decisions as evidence-cited
+facts, proposed over MCP and trusted only in a browser, where a
+rejection is a row the next assertion walks past</p>
+          <h1>KeenDreams Security Memory</h1>
+          <p class="document-deck">A self-hosted Cloudflare Worker
+storing security findings as evidence-cited facts that only a signed-in
+browser reviewer can trust, one Durable Object per client.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Agent9AI/keendreams-security">
+              <span>Source</span>
+              <strong>Agent9AI/keendreams-security</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Agent9AI/keendreams-security/commit/213ff156027851b60cc01769309221dfcdfec130" title="213ff156027851b60cc01769309221dfcdfec130">
+              <span>Analyzed revision</span>
+              <code>213ff156…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Agent9AI--keendreams-security" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Agent9AI--keendreams-security</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and worker/LICENSE, agreeing with worker/package.json; the
+two web fonts under docs/brand/fonts carry their OFL texts; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>5,533
+lines of TypeScript in 46 files under worker/src, beside a 15,556-line
+generated worker-configuration.d.ts; 4,002 lines of tests under
+worker/tests, 3,481 of them in 26 test files</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>89
+commits from 15 September to 24 October 2026, 66 by Terry Richards, 16
+as Agent9.dev and 7 by dependabot; version 0.1.0, tagged v0.1.0 on 10
+October 2026, 12 commits before the pin</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>244
+vitest cases and one it.each over nine rows in 26 files, run in the
+Cloudflare Workers pool with local bindings and fake search backends by
+ci.yml on every push and pull request; one opt-in live file needs a real
+account; the README says 238 tests and verification.md says
+249</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>6</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>KeenDreams Security Memory is a memory server for security agents and
+analysts that a team deploys as one Cloudflare Worker in its own
+account. Agents record raw evidence as redacted episodes and assert
+triage decisions, such as
+<code>asset:web-prod-03 ACCEPTED_RISK cve:CVE-2026-1234</code>, as facts
+that must cite an episode. The notable part is that the agent cannot
+raise trust. MCP writes and model suggestions start
+<code>proposed</code>, and only a reviewer in a signed-in browser
+session confirms one. The only other way to <code>trusted</code> is an
+origin the Worker derives from an admin-set allowlist
+(<code>worker/src/policy/trust.ts:11-18</code>,
+<code>worker/src/mcp/context.ts:59-78</code>). The weak part is that a
+rejection is a row and not a value. The same triple asserted again
+becomes a new proposal, and an allowlisted sync writes it straight to
+<code>trusted</code> over the reviewer's decision
+(<code>worker/src/memory/facts.ts:126-138</code>). Nothing in the tree
+deletes an episode, a fact or a vector.</p>
+<p>Six marks: <code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>human_review</code> and <code>negative_eval</code>.
+<code>tombstone</code> is withheld, for the reason above (<a
+href="#9-reliability-safety-and-trust">section 9</a>). The scope mark
+rests on the Vectorize namespace. The SQL store is a physical partition,
+one Durable Object per client, which is the stronger boundary and earns
+no mark on its own.</p>
+<p>Retrieval fuses FTS5 BM25 with Vectorize cosine over Workers AI
+embeddings by reciprocal rank, then applies trust and validity in SQL,
+so the vector leg never decides what is believed. No paper is cited. The
+repository carries dated, sanitised records of live checks against
+Tenable Hexa and Cloudflare, which were not re-run for this report.</p>
+<p><strong>Licence.</strong> MIT, in <code>LICENSE</code> and again in
+<code>worker/LICENSE</code>, both <em>"Copyright (c) 2026
+Agent9.dev"</em>, agreeing with <code>"license": "MIT"</code> at
+<code>worker/package.json:6</code>. No rider and no clause about
+analysis or training. The two web fonts under
+<code>docs/brand/fonts</code> ship with their SIL Open Font Licence
+texts. Nothing in the tree narrows the grant.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>There are three kinds of record. An <strong>episode</strong> is raw
+evidence as it arrived, redacted and stored once per distinct text
+(<code>worker/src/memory/episodes.ts:53-75</code>). An
+<strong>entity</strong> is a canonical key such as
+<code>asset:web-prod-03</code> or <code>cve:CVE-2026-1234</code>, from
+ten fixed kinds with a normaliser each
+(<code>worker/src/memory/keys.ts:3-14</code>, <code>:67-86</code>). A
+<strong>fact</strong> joins two entities with one of seven predicates
+and cites one episode as its evidence
+(<code>worker/src/policy/predicates.ts:4-12</code>,
+<code>worker/src/memory/schema.ts:30-53</code>). Only facts carry
+belief. An episode is a quotation and never becomes true or false.</p>
+<p>A fact holds one of four states
+(<code>worker/src/memory/schema.ts:37</code>):</p>
+<ul>
+<li><strong><code>proposed</code></strong>: asserted over MCP, suggested
+by a model, or asserted by a non-allowlisted identity. Withheld from
+every default read.</li>
+<li><strong><code>trusted</code></strong>: confirmed by a reviewer, or
+asserted by an allowlisted identity citing its own episode from the
+allowlisted source (<code>worker/src/memory/facts.ts:56-71</code>,
+<code>:123</code>).</li>
+<li><strong><code>rejected</code></strong>: refused by a reviewer, with
+an optional reason in the audit row
+(<code>worker/src/memory/review.ts:44-67</code>).</li>
+<li><strong><code>superseded</code></strong>: a trusted fact closed by a
+later trusted fact on the same subject and object whose predicate lists
+it as closed, for example <code>REMEDIATED</code> closing
+<code>HAS_VULN</code>
+(<code>worker/src/policy/predicates.ts:44-52</code>,
+<code>worker/src/memory/facts.ts:25-54</code>).</li>
+</ul>
+<p>Validity is separate from state. <code>valid_from</code> and
+<code>valid_to</code> are when the fact holds in the world, and
+<code>ACCEPTED_RISK</code> must carry a <code>valid_to</code> and a
+reason (<code>worker/src/policy/predicates.ts:48</code>). A trusted
+accepted risk whose expiry passes drops out of current reads with its
+status unchanged (<code>worker/tests/queries.test.ts:82-97</code>).
+Supersession sets <code>status</code> and <code>superseded_at</code> and
+never edits <code>valid_to</code>, so the old window stays readable
+(<code>worker/src/memory/facts.ts:24</code>, <code>:44-52</code>).</p>
+<p>Nothing dies. There is no delete. An admin rollback to an audit
+sequence number returns every later decision to <code>proposed</code>
+and reopens the facts those decisions superseded
+(<code>worker/src/memory/review.ts:73-116</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A fact's trust is set by the Worker, raised only in a browser, and rejected on its row, so the same triple asserted again starts over</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A fact&#39;s trust is set by the Worker, raised only in a browser, and rejected on its row, so the same triple asserted again starts over
+flowchart TD
+  ep[&quot;record_episode:&lt;br/&gt;redacted evidence,&lt;br/&gt;one row per text&quot;]
+  ep --&gt; af[&quot;assert_fact or&lt;br/&gt;suggest_facts cites&lt;br/&gt;the episode id&quot;]
+  af --&gt; org{&quot;origin chosen&lt;br/&gt;by the Worker&quot;}
+  org --&gt;|&quot;mcp or&lt;br/&gt;ai_suggestion&quot;| prop[&quot;proposed&quot;]
+  org --&gt;|&quot;identity and source&lt;br/&gt;on admin allowlist&quot;| trust[&quot;trusted&quot;]
+  prop --&gt;|&quot;reviewer in browser:&lt;br/&gt;Confirm&quot;| trust
+  prop --&gt;|&quot;reviewer in browser:&lt;br/&gt;Reject&quot;| rej[&quot;rejected row&quot;]
+  trust --&gt;|&quot;later trusted fact&lt;br/&gt;on a closing predicate&quot;| sup[&quot;superseded,&lt;br/&gt;valid_to untouched&quot;]
+  trust --&gt; read[&quot;recall, find_facts,&lt;br/&gt;get_entity: CURRENT_AT&quot;]
+  sup --&gt;|&quot;only as_of before&lt;br/&gt;superseded_at&quot;| read
+  rej -.-&gt;|&quot;same triple asserted&lt;br/&gt;again: lookup skips it&quot;| again[&quot;new proposed row,&lt;br/&gt;or trusted if allowlisted&quot;]
+  rb[&quot;admin rollback&lt;br/&gt;to an audit seq&quot;] -.-&gt;|&quot;later decisions&lt;br/&gt;back to proposed&quot;| prop</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><strong>Processes.</strong> One Worker. <code>worker.ts</code> builds
+an <code>OAuthProvider</code> per origin, routes <code>/mcp</code> to
+the MCP handler and everything else to an auth handler that serves
+consent, the Cloudflare Access hop, the callback, <code>/review</code>
+and <code>/admin</code> (<code>worker/src/worker.ts:21-36</code>,
+<code>worker/src/auth/handler.ts:92-266</code>). Access tokens live an
+hour and refresh tokens 30 days
+(<code>worker/src/worker.ts:33-34</code>).</p>
+<p><strong>Stores.</strong> <code>ClientMemory</code> is a SQLite
+Durable Object addressed as <code>client:&lt;slug&gt;</code>, one per
+client (<code>worker/src/memory/ClientMemory.ts:55-67</code>,
+<code>worker/src/mcp/context.ts:49</code>). <code>Registry</code> is a
+single Durable Object named <code>registry</code> holding mode, clients,
+members, the source allowlist and write limits
+(<code>worker/src/registry/registry.ts:29-43</code>,
+<code>worker/src/registry/schema.ts:4-32</code>). Workers KV holds OAuth
+grants and one-time sign-in state with a ten-minute expiry
+(<code>worker/src/auth/onceStore.ts:3-14</code>). One Vectorize index,
+<code>keendreams-memory</code>, serves every client
+(<code>worker/wrangler.jsonc:8-16</code>).</p>
+<p><strong>Models.</strong> Workers AI runs
+<code>@cf/baai/bge-base-en-v1.5</code> for 768-dimension embeddings and,
+for <code>suggest_facts</code>,
+<code>@cf/meta/llama-3.3-70b-instruct-fp8-fast</code> unless
+<code>SUGGEST_MODEL</code> names another or <code>off</code>
+(<code>worker/src/search/backend.ts:3-7</code>,
+<code>:74-80</code>).</p>
+<p><strong>Background.</strong> A write schedules a Durable Object alarm
+one second out. The alarm embeds up to 20 queued items, upserts them
+under the client's namespace and reschedules while work remains
+(<code>worker/src/memory/ClientMemory.ts:51-53</code>,
+<code>:243-291</code>). Failures back off from ten seconds to ten
+minutes and stop after five attempts
+(<code>worker/src/search/queue.ts:1</code>, <code>:43-46</code>,
+<code>:89-100</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>A deployer needs a Cloudflare account with Workers, Durable Objects,
+KV, Vectorize and Workers AI, and a Cloudflare One Access for SaaS
+application for sign-in; <code>worker/package.json</code> declares the
+bindings and secrets. No third-party API key is needed to store
+anything, and the Worker runs only on Cloudflare's runtime.
+<code>npm run demo</code> starts <code>wrangler dev</code> with
+<code>DEMO_MODE</code> on (<code>worker/package.json:13</code>), which
+signs a stand-in reviewer in only when the request host is
+<code>localhost</code> or <code>127.0.0.1</code>
+(<code>worker/src/web/demo.ts:38-41</code>). Without the AI and
+Vectorize bindings the backend is null, recall answers keyword-only, and
+the vector queue is never drained
+(<code>worker/src/memory/ClientMemory.ts:255-260</code>,
+<code>worker/tests/vector-queue.test.ts:142-149</code>). The store is a
+Durable Object database, not a file a person opens by hand. Nothing was
+deployed for this report.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>record_episode</code> resolves the
+client, then calls <code>ClientMemory.recordEpisode</code> inside one
+storage transaction (<code>worker/src/mcp/tools.ts:32-63</code>,
+<code>worker/src/memory/ClientMemory.ts:69-81</code>).
+<code>recordEpisode</code> checks size against 4 MiB, counts one write
+against the principal's per-minute limit, redacts, flags, hashes the
+redacted text and returns an existing parent episode with the same hash
+without writing. A new one is split into 87,000-character parts, each
+indexed in FTS5 and queued for embedding, with one
+<code>episode.record</code> audit row
+(<code>worker/src/memory/episodes.ts:14-16</code>,
+<code>:33-126</code>).</p>
+<p><strong>Assertion.</strong> <code>assert_fact</code> asks
+<code>originForEvidence</code> for the origin. The episode's recorder
+must be the caller, by email and OAuth client id, and the Registry must
+hold an allowlist row for that client, identity, OAuth client and the
+episode's declared source (<code>worker/src/mcp/context.ts:59-78</code>,
+<code>worker/src/registry/store.ts:280-294</code>).
+<code>assertFact</code> parses both keys and the predicate, checks the
+shape rules and requires the evidence to be a parent episode. It then
+either corroborates an open fact with the same triple and
+<code>valid_to</code>, or inserts a new <code>proposed</code> row and
+promotes it when the origin is <code>allowlisted_source</code>
+(<code>worker/src/memory/facts.ts:87-219</code>).</p>
+<p><strong>Extraction.</strong> <code>suggest_facts</code> reads one
+episode's text, sends it inside an <code>&lt;episode&gt;</code> block to
+the suggestion model with a JSON schema, keeps at most ten well-shaped
+results and asserts each as <code>ai_suggestion</code>, which is always
+<code>proposed</code>
+(<code>worker/src/memory/ClientMemory.ts:147-186</code>,
+<code>worker/src/search/suggest.ts:48-88</code>). A malformed result is
+counted and dropped; a rate limit aborts the call.</p>
+<p><strong>Retrieval.</strong> <code>recall</code> runs FTS5 and, when a
+backend exists, embeds the query and queries Vectorize in the client's
+namespace. It fuses both by RRF, maps item ids to facts and filters by
+status and validity in one SQL statement
+(<code>worker/src/search/recall.ts:157-220</code>).
+<code>find_facts</code>, <code>get_entity</code>,
+<code>explore_graph</code>, <code>fact_history</code> and
+<code>list_proposals</code> are exact SQL reads
+(<code>worker/src/memory/queries.ts:25-277</code>).</p>
+<p><strong>Review and correction.</strong> <code>/review</code> lists up
+to 50 proposals with a 320-character evidence quote and posts Confirm or
+Reject (<code>worker/src/web/review.ts:14-15</code>,
+<code>:145-234</code>). <code>confirmFact</code> appends
+<code>fact.confirm</code>, then <code>markTrusted</code> sets the status
+and supersedes what the predicate closes
+(<code>worker/src/memory/review.ts:31-42</code>). <code>/admin</code>
+holds rollback, reindex, client, member, allowlist and limit actions
+(<code>worker/src/web/admin.ts:250-316</code>).</p>
+<p><strong>Schema.</strong> Two migration versions in
+<code>worker/src/memory/schema.ts:4-79</code>, the audit schema in
+<code>worker/src/memory/audit.ts:4-17</code> and the queue in
+<code>worker/src/search/queue.ts:8-19</code>.</p>
+<p><strong>MCP.</strong> <code>registerMemoryTools</code> registers nine
+tools on a per-request server that closes over the OAuth identity
+(<code>worker/src/mcp/tools.ts:31</code>,
+<code>worker/src/mcp/server.ts:16-28</code>). <code>mcpApiHandler</code>
+refuses a cross-origin browser request and a request without identity
+props (<code>worker/src/mcp/server.ts:35-47</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>episodes</code> keeps content, declared <code>source</code>,
+the recorder's email, OAuth client id and name,
+<code>content_hash</code>, a redaction count, <code>flags</code>,
+<code>part_of</code> and <code>part_index</code>,
+<code>observed_at</code> and <code>recorded_at</code>. A unique partial
+index on <code>content_hash</code> for parents makes the text the
+identity (<code>worker/src/memory/schema.ts:5-21</code>).</p>
+<p><code>facts</code> keeps the triple, <code>attributes</code> (the
+reason), <code>evidence_episode_id</code>, <code>status</code>,
+<code>origin</code> (<code>mcp</code>, <code>allowlisted_source</code>
+or <code>ai_suggestion</code>), <code>proposed_by</code>,
+<code>suggested_by_model</code>, <code>valid_from</code>,
+<code>valid_to</code>, <code>recorded_at</code> and
+<code>last_seen_at</code>. It also keeps who and when for confirmation,
+rejection and supersession, and two audit sequence numbers,
+<code>decision_audit_seq</code> and <code>superseded_audit_seq</code>
+(<code>worker/src/memory/schema.ts:30-53</code>).
+<code>fact_evidence</code> holds every episode that supported a fact,
+the first and each corroboration (<code>:57-62</code>).</p>
+<p><code>resolveModel</code> ties origin to model name: an
+<code>ai_suggestion</code> must name its model and no other origin may
+(<code>worker/src/memory/facts.ts:73-85</code>). The origin argument on
+<code>ClientMemory.assertFact</code> defaults to <code>mcp</code>. The
+only callers that pass another value are <code>assert_fact</code>,
+through <code>originForEvidence</code>, and <code>suggestFacts</code>
+(<code>worker/src/memory/ClientMemory.ts:83-97</code>,
+<code>:166-178</code>).</p>
+<p><strong>Scope.</strong> No memory row carries a client key. The
+client is the Durable Object, chosen by <code>resolveAccess</code>.
+Single mode always returns <code>default</code>, with role
+<code>admin</code> for <code>ADMIN_EMAILS</code>, the Registry role if
+one is set and <code>member</code> otherwise. Multi mode needs a slug
+the person is a member of, and admins reach every existing client
+(<code>worker/src/registry/store.ts:348-379</code>). The Vectorize
+namespace is the slug stored in <code>memory_meta</code> at each write
+(<code>worker/src/memory/ClientMemory.ts:216-226</code>,
+<code>:248-253</code>).</p>
+<p><strong>Time.</strong> Episodes carry <code>observed_at</code> and
+<code>recorded_at</code>; facts carry world validity and three system
+times. <code>valid_from</code> defaults to the write time and can be set
+through <code>assert_fact</code>, and <code>valid_to</code> is required
+for <code>ACCEPTED_RISK</code>
+(<code>worker/src/memory/facts.ts:98-103</code>,
+<code>worker/src/mcp/tools.ts:81-82</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The keyword leg keeps up to 20 terms matching
+<code>[a-z0-9][a-z0-9._:@-]*</code> of two or more characters, quotes
+each and joins them with <code>OR</code>, so punctuation in a question
+cannot become FTS5 syntax (<code>worker/src/search/fts.ts:5-21</code>).
+It returns 50 item ids by BM25 from one table that indexes episode
+parts, entity keys and each fact's predicate, keys and reason
+(<code>worker/src/search/fts.ts:24-42</code>,
+<code>worker/src/memory/facts.ts:196-200</code>,
+<code>worker/src/memory/entities.ts:23-27</code>).</p>
+<p>The vector leg embeds the question and asks Vectorize for 50 hits in
+the client's namespace. Any failure is logged and recall continues as
+<code>keyword_only</code>
+(<code>worker/src/search/recall.ts:171-185</code>). Only the first 1,500
+characters of an item are embedded, so a long episode part is
+represented by its opening (<code>worker/src/search/backend.ts:7</code>,
+<code>worker/src/memory/ClientMemory.ts:271</code>).</p>
+<p><code>fuse</code> scores <code>1/(60 + rank + 1)</code> per list, and
+recall keeps 60 ids (<code>worker/src/search/rrf.ts:11-27</code>,
+<code>worker/src/search/recall.ts:187</code>).
+<code>rankedFactIds</code> keeps direct fact hits in fused order and
+adds facts that cite a hit episode through <code>fact_evidence</code>,
+or name a hit entity, up to 60
+(<code>worker/src/search/recall.ts:71-113</code>). The status and
+validity filter runs after that cap, in the final <code>SELECT</code>
+(<code>worker/src/search/recall.ts:195-205</code>). A query whose hits
+are dominated by proposed, rejected or superseded facts can push trusted
+ones past the cap and return fewer results than exist.</p>
+<p>Results carry the fact, its original evidence episode's source and
+first 500 characters, its flags and a score, sorted and cut to 10 by
+default and 25 at most. <code>related</code> adds up to 25 trusted facts
+one hop from the answer's entities
+(<code>worker/src/search/recall.ts:29-30</code>, <code>:128-149</code>,
+<code>:207-219</code>). Every fact is labelled <code>UNCONFIRMED</code>,
+<code>TRUSTED</code>, <code>REJECTED</code> or <code>SUPERSEDED</code>
+on the way out (<code>worker/src/mcp/results.ts:27-37</code>). Nothing
+is injected automatically; every read is a tool call.</p>
+<p><code>explore_graph</code> walks up to three hops over trusted facts
+valid at the time of the call through a recursive CTE and returns at
+most 200 edges with a truncation flag
+(<code>worker/src/memory/queries.ts:128-177</code>). It takes no
+<code>as_of</code>.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes happen only through tools. <code>record_episode</code> and
+<code>assert_fact</code> are deterministic SQL in one Durable Object
+transaction each; <code>suggest_facts</code> is the one path that calls
+a model, synchronously, inside the tool call.</p>
+<p><strong>Redaction and flags.</strong> Ten patterns replace private
+keys, AWS key ids, GitHub, Slack, Anthropic and OpenAI tokens, JWTs,
+bearer headers and <code>key=value</code> secrets with
+<code>[REDACTED:&lt;rule&gt;]</code> before the text is hashed or stored
+(<code>worker/src/memory/redact.ts:7-54</code>). Six patterns mark
+instruction-like text with <code>instruction_like</code>, which the
+review card shows and which changes nothing else
+(<code>worker/src/memory/redact.ts:56-71</code>,
+<code>worker/src/web/review.ts:27-29</code>).</p>
+<p><strong>Deduplication.</strong> An episode with the same redacted
+text returns the existing one, whoever recorded it and whatever source
+it declared (<code>worker/src/memory/episodes.ts:57-75</code>). Trust
+follows the recorder, so an allowlisted sync that records text an
+analyst stored first cites the analyst's episode and gets
+<code>proposed</code>
+(<code>worker/src/mcp/context.ts:68-70</code>).</p>
+<p><strong>Corroboration.</strong> A second assertion of an open triple
+with the same <code>valid_to</code> links the new episode, updates
+<code>last_seen_at</code> and appends <code>fact.corroborate</code>,
+promoting a proposal when the new origin is allowlisted
+(<code>worker/src/memory/facts.ts:140-169</code>). The search for that
+open fact admits only <code>proposed</code> and <code>trusted</code>
+(<code>worker/src/memory/facts.ts:126-138</code>).</p>
+<p><strong>Rate limit.</strong> 120 writes per principal per minute by
+default, set per client up to 10,000, counted inside the write
+transaction (<code>worker/src/memory/limits.ts:3-34</code>,
+<code>worker/src/registry/store.ts:296-334</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Episode and fact writes block on one SQLite transaction and nothing
+else. A new item is keyword-searchable when the call returns. It enters
+the vector queue for an alarm one second later;
+<code>docs/verification.md</code> records 69 and 121 seconds before a
+new vector answered queries on a live run, a figure I did not reproduce.
+Nothing re-reads or rewrites the store. A recall returns at most 25
+facts with 500-character quotes plus 25 neighbours, as JSON in the tool
+result. <code>suggest_facts</code> costs one model call of up to 1,024
+output tokens per episode
+(<code>worker/src/search/backend.ts:142-158</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Nine MCP tools: six reads (<code>recall</code>,
+<code>find_facts</code>, <code>get_entity</code>,
+<code>explore_graph</code>, <code>fact_history</code>,
+<code>list_proposals</code>) and three writes
+(<code>record_episode</code>, <code>assert_fact</code>,
+<code>suggest_facts</code>), each with explicit behaviour hints
+(<code>worker/src/mcp/tools.ts:11-24</code>, <code>:31-313</code>).
+Every tool takes an optional <code>client</code>. Results that include
+proposals carry a <code>review_url</code> to the browser queue
+(<code>worker/src/mcp/tools.ts:26-28</code>, <code>:113</code>,
+<code>:279-281</code>).</p>
+<p>Sign-in is OAuth with dynamic client registration.
+<code>/authorize</code> shows a consent page unless the browser's signed
+cookie already lists the client id, then hands off to Cloudflare Access
+with PKCE. The callback verifies the RS256 ID token's issuer, audience
+and expiry and issues this server's token with the email and OAuth
+client as props (<code>worker/src/auth/handler.ts:132-262</code>,
+<code>worker/src/auth/access.ts:122-180</code>). The same callback sets
+the browser session cookie, so the person who connects an agent is
+signed in to <code>/review</code> too
+(<code>worker/src/auth/handler.ts:234</code>, <code>:254</code>).</p>
+<p><code>SKILL.md</code> is a Claude Code skill for Tenable Hexa triage.
+It reads findings through Tenable's own MCP server, looks each up with
+<code>find_facts</code>, and records differences as episodes and
+proposals. It is the only agent-side integration in the tree. There are
+no hooks and no session-start injection, so the agent decides when
+memory is read.</p>
+<p>The server is generic MCP over streamable HTTP, so any client that
+speaks OAuth can use it. Adapting it to another domain means replacing
+the entity kinds and the predicate table, both small closed lists
+(<code>worker/src/memory/keys.ts:3-14</code>,
+<code>worker/src/policy/predicates.ts:44-52</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The gate holds against the agent.</strong> The nine
+registered tools include no confirm, reject or rollback, and a test pins
+the exact list (<code>worker/tests/mcp-tools.test.ts:21-33</code>).
+<code>rejectFact</code> is called from the review route only,
+<code>confirmFact</code> from the review route and the demo seeder, and
+<code>rollbackTo</code> from the admin page only
+(<code>worker/src/web/review.ts:198-199</code>,
+<code>worker/src/web/demo.ts:125</code>,
+<code>worker/src/web/admin.ts:262-266</code>). The review route needs an
+HMAC-signed session cookie from the Access callback, a reviewer or admin
+role for that client and a double-submit CSRF token
+(<code>worker/src/auth/session.ts:28-42</code>,
+<code>worker/src/web/review.ts:177-190</code>). The reviewer recorded is
+the session email, not a value from the form
+(<code>worker/src/web/review.ts:198</code>). <code>human_review</code>
+is awarded on that path. Nothing stops a reviewer confirming a fact
+their own agent proposed; the gate separates the person from the agent,
+not two people.</p>
+<p><strong>The allowlist is the trust boundary, and it trusts the
+label.</strong> An allowlisted identity's facts are trusted when they
+cite its own episode with the allowlisted <code>source</code>, and
+<code>source</code> is a string that identity chooses in
+<code>record_episode</code> (<code>worker/src/mcp/tools.ts:41-45</code>,
+<code>worker/src/mcp/context.ts:71-77</code>).
+<code>.github/SECURITY.md:20-21</code> says so. The allowlist row binds
+email and OAuth client id, and only the admin page writes it
+(<code>worker/src/web/admin.ts:292-300</code>,
+<code>:330-336</code>).</p>
+<p><strong>Tombstone: withheld.</strong> A rejected fact keeps its row,
+reviewer and reason, and nothing reads it on the write path.
+<code>assertFact</code> looks for an open fact in <code>proposed</code>
+or <code>trusted</code> only
+(<code>worker/src/memory/facts.ts:126-138</code>). The same triple
+asserted again inserts a new <code>proposed</code> row, which the review
+queue shows with no mention of the earlier rejection
+(<code>worker/src/memory/queries.ts:256-277</code>). From an allowlisted
+identity it lands <code>trusted</code>. The rejection is keyed on the
+record, which is the case the definition excludes.</p>
+<p><strong>Corroboration can attach unreviewed evidence to trusted
+belief.</strong> Any member's assertion of a trusted triple links its
+episode to the fact without review
+(<code>worker/src/memory/facts.ts:140-148</code>). Recall quotes the
+original evidence, while <code>evidenceEpisodeIds</code> lists every
+linked episode (<code>worker/src/search/recall.ts:58-60</code>,
+<code>worker/src/memory/factView.ts:85</code>).</p>
+<p><strong>Rollback rewrites the decision axis.</strong> It nulls
+<code>confirmed_at</code> on reverted facts and
+<code>superseded_at</code> on reopened ones
+(<code>worker/src/memory/review.ts:95-107</code>).
+<code>CURRENT_AT</code> counts trust undone by a rollback as never
+granted (<code>worker/src/memory/factView.ts:11-17</code>). After a
+rollback, <code>as_of</code> answers what the store holds about the
+past, and what was believed before the rollback survives only in
+<code>audit_log</code>. <code>docs/design.md:46-47</code> states that
+nothing is edited and past states stay queryable. The status, decision
+and supersession columns are updated in place.</p>
+<p><strong>Audit.</strong> Every memory mutation appends in its own
+transaction, the chain is verified on each admin page load, and triggers
+refuse UPDATE and DELETE (<code>worker/src/memory/audit.ts:4-17</code>,
+<code>:60-99</code>, <code>worker/src/web/admin.ts:368-369</code>).
+<code>fact.confirm</code> stores an empty detail, so which facts a
+confirmation superseded is on the fact rows and not in the log
+(<code>worker/src/memory/review.ts:34-39</code>). The log has no
+retention, as <code>docs/verification.md:210</code> says.</p>
+<p><strong>Deletion.</strong> No statement deletes an episode, fact,
+entity, FTS row or audit row, and <code>deleteByIds</code> and the
+queue's <code>delete</code> op have no caller
+(<code>worker/src/search/backend.ts:133-140</code>,
+<code>worker/src/search/queue.ts:13</code>). A credential the redaction
+rules miss stays in the episode, its FTS row and its vector.</p>
+<p><strong>Isolation.</strong> A cross-client vector hit cannot resolve,
+because recall maps ids against the client's own tables
+(<code>worker/src/search/recall.ts:71-113</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the test files cited here, the vitest configuration and
+<code>ci.yml</code>; the reading was static, and I installed, built and
+ran nothing. The suite uses <code>@cloudflare/vitest-plugin</code> with
+remote bindings off, so Durable Objects and SQLite are real while
+Vectorize and Workers AI are <code>fakeBackend</code>, which maps a
+namespace to canned hit ids
+(<code>worker/tests/vitest.config.ts:5-10</code>,
+<code>worker/tests/searchFixtures.ts:17-69</code>).</p>
+<p><strong>Negative assertions, each with a control.</strong> A proposed
+fact matching the query is absent from default recall, and the same
+query returns it after confirmation
+(<code>worker/tests/recall.test.ts:28-43</code>). A superseded
+<code>HAS_VULN</code> is the only answer at February and absent at
+April, where <code>REMEDIATED</code> is
+(<code>worker/tests/queries.test.ts:67-80</code>). An accepted risk is
+returned before its expiry and not after
+(<code>worker/tests/queries.test.ts:82-97</code>). Another client's
+proposal is absent while the owner's client returns it
+(<code>worker/tests/mcp-tools.test.ts:157-183</code>). The namespace
+case returns nothing where the sibling case with the right namespace
+returns the fact. The fake does the filtering, so it tests that recall
+passes the stored slug
+(<code>worker/tests/recall.test.ts:79-107</code>).</p>
+<p><strong>Trust.</strong> Tests cover a suggestion never arriving
+trusted, an allowlisted source trusted only for its own identity and
+source, and the roles and channels of <code>canReview</code>
+(<code>worker/tests/mcp-search.test.ts:89-106</code>,
+<code>worker/tests/mcp-tools.test.ts:104-145</code>,
+<code>worker/tests/trust.test.ts:18-31</code>). Rollback is tested to
+restore and revert, including a rejected fact going back to
+<code>proposed</code>
+(<code>worker/tests/review.test.ts:101-144</code>). The audit triggers,
+and a tamper detected after one is dropped, are tested
+(<code>worker/tests/audit.test.ts:68-86</code>).</p>
+<p><strong>Missing.</strong> No test asserts what happens when a
+rejected triple is asserted again, and no test reads <code>as_of</code>
+after a rollback. The documented counts disagree:
+<code>README.md:248</code> and <code>docs/verification.md:29</code> say
+238 tests, and <code>docs/verification.md:13</code> says 249 passed on
+2026-10-23. The files hold 244 cases and a nine-row
+<code>it.each</code>. <code>worker/tests/live/bindings.live.ts</code>
+runs only by <code>npm run verify:live</code> against a real account
+(<code>worker/package.json:20</code>). The live records under
+<code>docs/evidence/</code> are sanitised JSON from single runs, and I
+did not recompute them.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Let the server choose the origin.</strong> The trust-bearing
+argument is derived from who recorded the cited evidence and an admin
+table, so no tool argument can name a higher origin
+(<code>worker/src/mcp/context.ts:59-78</code>).</li>
+<li><strong>Put the confirm verb behind a different credential.</strong>
+A bearer token reaches <code>/mcp</code> and nothing else; review needs
+a browser session from the identity provider, and a test pins the tool
+list.</li>
+<li><strong>Make the closing rule part of the predicate.</strong> A
+<code>closes</code> list beside each predicate turns supersession into a
+table a reviewer can read
+(<code>worker/src/policy/predicates.ts:44-52</code>,
+<code>:97-99</code>).</li>
+<li><strong>Filter trust after fusion, in one SQL predicate.</strong>
+The vector leg can be down or wrong without changing what is believed
+(<code>worker/src/search/recall.ts:195-205</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A rejection stored only on the row.</strong> Key it on the
+triple or the value, and make every writer, the allowlisted one
+included, consult it.</li>
+<li><strong>Undo by rewriting decision times.</strong> Append the undo
+as its own decision so <code>as_of</code> keeps answering what was
+believed then.</li>
+<li><strong>A candidate cap applied before the trust filter.</strong>
+Cap after the status predicate, or the withheld rows decide how many
+trusted ones are returned.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a security team, or an MSSP serving several clients, that
+already runs Cloudflare Access and wants analysts to approve each triage
+decision an agent proposes. It assumes a person drains the queue. A team
+that wants agents to learn unattended will find every write waiting,
+unless it allowlists the agent and so removes the gate. Walk away if
+evidence must be erasable on request, or if the deployment cannot run on
+Cloudflare.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does Vectorize ever return a hit outside the requested namespace,
+and how far does crowding inside one namespace reduce recall at 50
+candidates?</li>
+<li>What happens to an open MCP session when its OAuth client is deleted
+while a token is live, beyond the 401 the end-to-end test shows?</li>
+<li>How often, in use, do reviewers meet a triple they already
+rejected?</li>
+<li>The <code>docs/evidence/</code> records come from sessions with
+private Tenable data and only their sanitised form is committed, so the
+runs cannot be reproduced from the tree.</li>
+<li>The 238 and 249 counts differ from each other and from the files,
+and which runs produced them is not recorded beside them.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>worker/src/memory/schema.ts</code>, <code>audit.ts</code>,
+<code>types.ts</code>, <code>keys.ts</code>, <code>entities.ts</code>,
+<code>worker/src/registry/schema.ts</code>,
+<code>worker/src/search/queue.ts</code>,
+<code>worker/wrangler.jsonc</code>.</li>
+<li><strong>Write path:</strong>
+<code>worker/src/memory/episodes.ts</code>, <code>facts.ts</code>,
+<code>redact.ts</code>, <code>limits.ts</code>,
+<code>validate.ts</code>, <code>worker/src/policy/predicates.ts</code>,
+<code>worker/src/policy/trust.ts</code>,
+<code>worker/src/search/suggest.ts</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>worker/src/search/recall.ts</code>, <code>fts.ts</code>,
+<code>rrf.ts</code>, <code>backend.ts</code>,
+<code>worker/src/memory/queries.ts</code>,
+<code>factView.ts</code>.</li>
+<li><strong>Review and admin:</strong>
+<code>worker/src/memory/review.ts</code>,
+<code>worker/src/web/review.ts</code>,
+<code>worker/src/web/admin.ts</code>,
+<code>worker/src/web/demo.ts</code>.</li>
+<li><strong>Durable Objects:</strong>
+<code>worker/src/memory/ClientMemory.ts</code>,
+<code>worker/src/registry/registry.ts</code>,
+<code>worker/src/registry/store.ts</code>.</li>
+<li><strong>MCP and auth:</strong> <code>worker/src/mcp/tools.ts</code>,
+<code>context.ts</code>, <code>server.ts</code>,
+<code>results.ts</code>, <code>worker/src/worker.ts</code>,
+<code>worker/src/auth/handler.ts</code>, <code>access.ts</code>,
+<code>session.ts</code>, <code>cookies.ts</code>.</li>
+<li><strong>Tests:</strong> <code>worker/tests/recall.test.ts</code>,
+<code>queries.test.ts</code>, <code>mcp-tools.test.ts</code>,
+<code>mcp-search.test.ts</code>, <code>review.test.ts</code>,
+<code>facts.test.ts</code>, <code>audit.test.ts</code>,
+<code>trust.test.ts</code>, <code>vector-queue.test.ts</code>,
+<code>searchFixtures.ts</code>, <code>helpers.ts</code>,
+<code>vitest.config.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the root of the checkout at the
+pinned revision.</p>
+<ul>
+<li><code>git grep -n -i -E 'DELETE FROM (facts|episodes|fact_evidence|entities|fts|audit_log)' -- worker/src</code>
+— no match; control
+<code>git grep -c -E 'DELETE FROM' -- worker/src/search/queue.ts</code>
+— 1.</li>
+<li><code>git grep -n -F "status IN ('proposed', 'trusted')" -- worker/src</code>
+— one match, <code>worker/src/memory/facts.ts:130</code>;
+<code>git grep -n -F "'rejected'" -- worker/src</code> —
+<code>worker/src/memory/review.ts:60</code> and
+<code>worker/src/memory/schema.ts:37</code> only, so no write path reads
+a rejection.</li>
+<li><code>git grep -n -E 'confirmFact|rejectFact|rollbackTo' -- worker/src/mcp</code>
+— no match; control
+<code>git grep -c 'registerTool(' -- worker/src/mcp/tools.ts</code> —
+9.</li>
+<li><code>git grep -n -E 'enqueue\(.*"delete"' -- worker/src</code> — no
+match; <code>git grep -n 'deleteByIds(' -- worker/src</code> — the
+interface, the backend and the generated types only; control
+<code>git grep -c 'enqueue(' -- worker/src/memory</code> — one in each
+of <code>ClientMemory.ts</code>, <code>episodes.ts</code> and
+<code>facts.ts</code>.</li>
+<li><code>git grep -n 'rejectFact' -- worker/tests</code> —
+<code>worker/tests/review.test.ts:83</code>, <code>:87</code> and
+<code>:137</code> only, none followed by a re-assertion of the rejected
+triple.</li>
+<li><code>git grep -n -E 'proposed_by|proposedBy' -- worker/src/memory/review.ts worker/src/web/review.ts</code>
+— only the display at <code>worker/src/web/review.ts:42</code>, so the
+review path does not compare reviewer with proposer; control
+<code>git grep -c 'proposed_by' -- worker/src/memory/facts.ts</code> —
+1.</li>
+<li><code>git ls-files | grep -i -E '(^|/)(hooks?\.json|settings\.json|\.mcp\.json)$'</code>
+— no match; control
+<code>git ls-files | grep -c -E '(^|/)SKILL\.md$'</code> — 1.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org' -- ':!worker/src/worker-configuration.d.ts' ':!worker/package-lock.json'</code>
+— no match; control
+<code>git grep -c -i 'owasp' -- .github/SECURITY.md</code> — 1.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/Agent9AI/keendreams-security/commit/213ff156027851b60cc01769309221dfcdfec130"><code class="commit-id" title="213ff156027851b60cc01769309221dfcdfec130">213ff156…</code></a>
+— first report, at <code>213ff15</code>, the head of <code>main</code>:
+the merge of pull request 36 upgrading
+<code>workers-oauth-provider</code> to 1.2.3, dated 24 October 2026. Six
+marks; <code>tombstone</code> is withheld because a rejection is keyed
+on the fact row (<a href="#9-reliability-safety-and-trust">section
+9</a>). Screened before reading: no auto-run surface, no build-time
+execution and no unpinned surface, with
+<code>worker/package-lock.json</code> unchanged for 55 days. Read only;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

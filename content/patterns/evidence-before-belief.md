@@ -397,6 +397,9 @@ contributor from finishing the job.
 
 [passbaton](../../systems/passbaton/) makes the evidence outrank the memory in the prompt itself. A project declares hand-off files, a plan block or a stop file, and SessionStart re-reads them every time and quotes them first with a line range and a sha1 of the excerpt, shows a source it could not read as `NOT READ`, and relabels the database's own State *"may be stale — the resume card above wins"* (`src/utils/resume-card.ts:1-19`, `src/hooks/session-start.ts:292-297`). `passbaton-card` snapshots the card with whole-file and range hashes and says in its metadata that it proves only what the card held, not that anyone read it. The ordering is presentation, not a field: the summaries and memories beneath carry no link to the excerpt that would confirm or contradict them.
 
+
+[KeenDreams Security Memory](../../systems/keendreams-security/) makes the citation a precondition of the fact and keeps the first one as the quote. `assertFact` refuses a fact whose evidence id is not a stored parent episode, the episode is redacted and hashed before it is stored, and recall shows the first 500 characters of that episode beside each fact (`worker/src/memory/facts.ts:108-119`, `worker/src/search/recall.ts:58-60`). Trust follows the evidence's recorder: a fact starts trusted only when it cites an episode the same allowlisted identity recorded under the allowlisted source (`worker/src/mcp/context.ts:59-78`). Corroboration links further episodes in `fact_evidence` without review, so a trusted fact can list evidence no reviewer saw while its quote stays the original (`worker/src/memory/facts.ts:140-148`).
+
 ## Implementation checklist
 
 - Store the event before starting asynchronous extraction.

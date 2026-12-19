@@ -1733,6 +1733,20 @@ file is opened except in append mode. A correction line records what and
 when and no actor, and <code>project remove</code> leaves both logs in
 place, so the record cannot be pruned short of editing the file
 (<code>src/agentnavi/registry.py:104-113</code>).</p>
+<p><a href="../../systems/keendreams-security/">KeenDreams Security
+Memory</a> hash-chains one audit table per client database and lets an
+admin undo by sequence number. Triggers abort UPDATE and DELETE on
+<code>audit_log</code>, each row hashes the previous, and the admin page
+verifies both chains on every load
+(<code>worker/src/memory/audit.ts:4-17</code>, <code>:54-99</code>,
+<code>worker/src/web/admin.ts:368-369</code>). Each fact records the
+sequence of the decision that trusted, rejected or superseded it, and
+<code>rollbackTo</code> reverts every decision after a chosen sequence,
+then appends an entry naming what it reopened and reverted
+(<code>worker/src/memory/review.ts:73-116</code>). The log is the only
+record of the undone decisions: rollback clears the decision times on
+the fact rows, and <code>fact.confirm</code> stores an empty detail
+(<code>worker/src/memory/review.ts:34-39</code>).</p>
 <p><a href="../../systems/legends-empire/">legends-empire</a> records
 one directory per operation and keeps the bytes each one replaced.
 <code>apply_bundle</code> writes <code>bundle.json</code>, a journal of

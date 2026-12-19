@@ -518,6 +518,9 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [nautilus-compass](../../systems/nautilus-compass/) keeps its withholding state on disk and puts the check in each reader separately. A `distill-` card is published `unreviewed_j1_only` without a review receipt and `source_reviewed_scoped` only with one bound by SHA-256 to the source, the summary, the anchors and the card it replaces (`tools/distill_pilot/publish_to_memory.py:56-96`, `:125`, `:150-170`). The local daemon and the prompt hook both drop unreviewed distill cards from the recall index while the files stay (`daemon.py:1037-1050`, `recall.py:1566-1584`). The cloud daemon that serves the one-way-synced copy has no such predicate (`daemon_v33.py:992-1016`), and the receipt comes from two models rather than a person.
 
+
+[KeenDreams Security Memory](../../systems/keendreams-security/) moves a fact from `proposed` to `trusted` only on a browser page the agent's token cannot reach. Every MCP write and model suggestion starts `proposed`, `CURRENT_AT` admits only trusted rows or rows superseded after the as-of time, and recall, `find_facts` and `get_entity` apply it by default (`worker/src/policy/trust.ts:11-18`, `worker/src/memory/factView.ts:16-17`). Confirm and reject need an Access-signed session with a reviewer role, and the nine MCP tools carry neither verb (`worker/src/web/review.ts:177-199`, `worker/tests/mcp-tools.test.ts:21-33`). `rejected` is a state on the row that nothing on the write path reads, so the same triple asserted again is a new `proposed` row (`worker/src/memory/facts.ts:126-138`). An admin rollback returns later decisions to `proposed` by clearing their decision times (`worker/src/memory/review.ts:95-107`).
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.

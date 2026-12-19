@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1087 reports.**
+**This page covers all 1088 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10194,3 +10194,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider, upstream and fork copyright split across `LICENSE` and `NOTICE`. 27,606 lines of Python in the core, 886 test functions in 63 Python files run by CI on Linux and macOS for Python 3.11 to 3.14 and a subset on Windows; 101 commits by three author names over three months, version 0.4.4. No benchmark result committed. No paper.
 - Study when: one person wants a coding agent to keep a Markdown vault they also edit by hand, and losing a hand edit is the failure that matters most.
 - Do not copy when: the agent must be unable to approve or certify its own writes, several users share the vault, or a removed fact must be gone from disk.
+
+### [`keendreams-security`](../systems/keendreams-security/)
+- Best idea: **the agent's credential cannot reach the confirm verb.** MCP writes and model suggestions start `proposed`, confirm and reject run only on a CSRF-checked browser page that needs a Cloudflare Access session and a reviewer role, and a test pins the nine MCP tools, none of which reviews (`worker/src/web/review.ts:177-199`, `worker/tests/mcp-tools.test.ts:21-33`).
+- Second idea: trust follows the evidence's recorder. The origin is derived by the Worker from who recorded the cited episode and an admin allowlist of identity, OAuth client and source, and no tool argument names it (`worker/src/mcp/context.ts:59-78`).
+- Biggest risk: **a rejection is a row the next assertion walks past.** The open-fact lookup admits only `proposed` and `trusted`, so the same triple asserted again is a fresh proposal with no sign of the earlier rejection, and from an allowlisted sync it lands `trusted` (`worker/src/memory/facts.ts:126-138`).
+- Second risk: nothing is deleted and rollback rewrites decision times. No statement removes an episode, fact or vector, and a rollback nulls `confirmed_at` and `superseded_at`, so `as_of` no longer reports what was believed before it (`worker/src/memory/review.ts:95-107`, `worker/src/memory/factView.ts:11-17`).
+- Most reusable component: `CURRENT_AT` with `recall`, one SQL predicate over status, decision time and validity applied after keyword and vector fusion, so an outage or a bad vector cannot change what is believed (`worker/src/memory/factView.ts:16-17`, `worker/src/search/recall.ts:195-205`).
+- Maturity impression: MIT, no rider. 5,533 lines of TypeScript under `worker/src` and 244 vitest cases plus a nine-row `it.each` in 26 files, run by CI on every push with Durable Objects real and Vectorize and Workers AI faked. 89 commits from 15 September to 24 October 2026, mostly by one author, version 0.1.0. The documented test counts, 238 and 249, match neither each other nor the files. No paper.
+- Study when: a security team on Cloudflare wants an agent to propose triage decisions with evidence and a named analyst to approve each one before any agent reads it as settled.
+- Do not copy when: agents must learn without a person draining a queue, evidence must be erasable on request, or a rejected decision must stay rejected against later automated assertions.

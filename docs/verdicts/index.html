@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1087 reports.</strong></p>
+<p><strong>This page covers all 1088 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -45231,6 +45231,52 @@ matters most.</li>
 <li>Do not copy when: the agent must be unable to approve or certify its
 own writes, several users share the vault, or a removed fact must be
 gone from disk.</li>
+</ul>
+<h3 id="keendreams-security"><a
+href="../systems/keendreams-security/"><code>keendreams-security</code></a></h3>
+<ul>
+<li>Best idea: <strong>the agent's credential cannot reach the confirm
+verb.</strong> MCP writes and model suggestions start
+<code>proposed</code>, confirm and reject run only on a CSRF-checked
+browser page that needs a Cloudflare Access session and a reviewer role,
+and a test pins the nine MCP tools, none of which reviews
+(<code>worker/src/web/review.ts:177-199</code>,
+<code>worker/tests/mcp-tools.test.ts:21-33</code>).</li>
+<li>Second idea: trust follows the evidence's recorder. The origin is
+derived by the Worker from who recorded the cited episode and an admin
+allowlist of identity, OAuth client and source, and no tool argument
+names it (<code>worker/src/mcp/context.ts:59-78</code>).</li>
+<li>Biggest risk: <strong>a rejection is a row the next assertion walks
+past.</strong> The open-fact lookup admits only <code>proposed</code>
+and <code>trusted</code>, so the same triple asserted again is a fresh
+proposal with no sign of the earlier rejection, and from an allowlisted
+sync it lands <code>trusted</code>
+(<code>worker/src/memory/facts.ts:126-138</code>).</li>
+<li>Second risk: nothing is deleted and rollback rewrites decision
+times. No statement removes an episode, fact or vector, and a rollback
+nulls <code>confirmed_at</code> and <code>superseded_at</code>, so
+<code>as_of</code> no longer reports what was believed before it
+(<code>worker/src/memory/review.ts:95-107</code>,
+<code>worker/src/memory/factView.ts:11-17</code>).</li>
+<li>Most reusable component: <code>CURRENT_AT</code> with
+<code>recall</code>, one SQL predicate over status, decision time and
+validity applied after keyword and vector fusion, so an outage or a bad
+vector cannot change what is believed
+(<code>worker/src/memory/factView.ts:16-17</code>,
+<code>worker/src/search/recall.ts:195-205</code>).</li>
+<li>Maturity impression: MIT, no rider. 5,533 lines of TypeScript under
+<code>worker/src</code> and 244 vitest cases plus a nine-row
+<code>it.each</code> in 26 files, run by CI on every push with Durable
+Objects real and Vectorize and Workers AI faked. 89 commits from 15
+September to 24 October 2026, mostly by one author, version 0.1.0. The
+documented test counts, 238 and 249, match neither each other nor the
+files. No paper.</li>
+<li>Study when: a security team on Cloudflare wants an agent to propose
+triage decisions with evidence and a named analyst to approve each one
+before any agent reads it as settled.</li>
+<li>Do not copy when: agents must learn without a person draining a
+queue, evidence must be erasable on request, or a rejected decision must
+stay rejected against later automated assertions.</li>
 </ul>
         </article>
       </div>
