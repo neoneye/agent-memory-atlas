@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted Go and SQLite
+control plane for coding agents whose Tomte agents carry soul
+instructions and a scoped skills library, changed through operator-held
+steps.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Hirdforge
+Workbench — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted Go and SQLite
+control plane for coding agents whose Tomte agents carry soul
+instructions and a scoped skills library, changed through operator-held
+steps.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hirdforge
+Workbench — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted Go and
+SQLite control plane for coding agents whose Tomte agents carry soul
+instructions and a scoped skills library, changed through operator-held
+steps.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Hirdforge Workbench — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Hirdforge Workbench",
+      "description": "A self-hosted Go and SQLite control plane for coding agents whose Tomte agents carry soul instructions and a scoped skills library, changed through operator-held steps.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coding-agent control plane whose standing
+agents keep a soul and a skills library, and whose memory-service client
+is never switched on</p>
+          <h1>Hirdforge Workbench</h1>
+          <p class="document-deck">A self-hosted Go and SQLite control
+plane for coding agents whose Tomte agents carry soul instructions and a
+scoped skills library, changed through operator-held steps.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/sovereignty-labs/hirdforge-workbench">
+              <span>Source</span>
+              <strong>sovereignty-labs/hirdforge-workbench</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/sovereignty-labs/hirdforge-workbench/commit/c628697ce853b41c9e7ce0785a6b379f75815f61" title="c628697ce853b41c9e7ce0785a6b379f75815f61">
+              <span>Analyzed revision</span>
+              <code>c628697c…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/sovereignty-labs--hirdforge-workbench" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>sovereignty-labs--hirdforge-workbench</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with CONTRIBUTING.md, the README and the Windows
+installer's license.rtf; no rider; a built web/dist bundle is committed
+beside its sources</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>105,531
+lines of Go in 254 non-test files and 96,327 in 270 test files; 70,615
+lines of TypeScript in web/src outside tests, plus a committed built
+bundle under web/dist</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>4
+commits from 18 to 19 December 2026: the v0.1.0-alpha initial public
+export by Sovereignty Labs, then a test skip and two documentation
+commits by Kit Porath</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,923
+Go test functions in 270 files, 80 Vitest files and 26 Playwright specs;
+ci.yml runs go test on pkg and cmd, Vitest and the Playwright suite on
+pushes to main and pull requests</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Hirdforge Workbench is a self-hosted control plane for coding agents:
+one Go binary, one SQLite file, a thread with its own git worktree per
+conversation, and a native agent loop beside ACP harnesses such as
+Claude Code, Codex, opencode and Antigravity. What persists for an agent
+across sessions is the <strong>Tomte</strong>: a named standing agent
+whose row carries a soul, a Markdown document of standing instructions,
+and a shared <strong>skills library</strong> of named Markdown entries
+scoped to all Tomtes or to listed ones. Both are prepended to every
+Tomte turn (<code>cmd/workbench-server/tomtes.go:707-757</code>).</p>
+<p>Agents change souls and skills through registered tools, and the
+tiered policy decides whether the call waits for the operator. A Tomte's
+own session, and any thread it launched, is held on every Tomte and
+skill write in every mode
+(<code>cmd/workbench-server/policy.go:1532-1551</code>). A held call is
+a durable pending row with the full arguments, resolved only on an HTTP
+route an operator calls, and the operator may rewrite the arguments
+before approving
+(<code>cmd/workbench-server/decisions.go:321-433</code>).</p>
+<p>Three things are weak. The hold is keyed on the writing thread's
+mode, so an unmanaged thread that is not a Tomte's rewrites any soul or
+skill with no hold, and every plugin-harness thread starts unmanaged
+(<code>cmd/workbench-server/threads.go:883-898</code>). The skills query
+compares the stored scope list as an exact JSON string, so a skill
+scoped to two Tomtes is injected into neither
+(<code>pkg/store/tomte_skills.go:167-170</code>). Skill writes emit no
+event, and a soul edit emits only the Tomte's id.</p>
+<p><code>pkg/agent</code> also carries a client for an external memory
+service: episodic session state, <code>recall</code> and
+<code>remember</code> tools, tool-failure lessons, reflection and skill
+amendments. The one non-test construction of the loop's
+<code>Deps</code> sets none of <code>MemoryURL</code>,
+<code>Episodic</code>, <code>Bootstrap</code> or <code>Intuition</code>,
+so every call returns before a request is built, and the service is not
+in the tree
+(<code>cmd/workbench-server/harness_native.go:185-217</code>,
+<code>pkg/agent/memory.go:19-21</code>).</p>
+<p>Three marks: <code>scope_enforced</code>, <code>human_review</code>
+and <code>negative_eval</code>. Withheld: <code>tombstone</code>,
+<code>trust_state</code>, <code>bitemporal</code> and
+<code>audit_log</code>. No paper is cited.</p>
+<p><strong>Licence.</strong> Apache-2.0, in <code>LICENSE</code> with
+<em>"Copyright 2026 Sovereignty Labs"</em> in the appendix notice,
+restated by <code>CONTRIBUTING.md:87-92</code>, the README and the
+Windows installer's <code>desktop/packaging/windows/license.rtf</code>.
+No rider and no clause about analysis. The tree commits a built
+<code>web/dist</code> bundle beside the <code>web/src</code> sources it
+was built from. The four harness manifests under
+<code>cmd/workbench-server/harnesses/</code> describe external CLIs the
+operator installs and bundle none of them;
+<code>cmd/workbench-server/harnesses/antigravity.json:8</code> records
+that CLI as <code>"Proprietary"</code>. The repository is a public
+export of a private tree: comments cite <code>CLAUDE.md</code>,
+<code>DESIGN.md</code> and <code>docs/specs/</code> files that are not
+in it.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>The memory here is <strong>standing instruction</strong>, not
+recollection. A soul says who a Tomte is and how it works. A skill is a
+procedure every applicable Tomte is handed every turn. Neither is
+extracted from conversation, summarised or searched. Each is a document
+someone wrote, and the design's question is who may write it and when
+that write takes effect.</p>
+<p>There are three kinds of writer:</p>
+<ul>
+<li><strong>The operator</strong>, through
+<code>PATCH /api/v1/tomtes/{id}</code> and the
+<code>/api/v1/tomte-skills</code> routes, writes directly
+(<code>cmd/workbench-server/tomtes.go:848</code>,
+<code>:856-859</code>).</li>
+<li><strong>A Tomte or a thread in its lineage</strong>, through
+<code>tomte_update</code> and the <code>tomte_skill_*</code> tools, is
+always held for the operator
+(<code>cmd/workbench-server/policy.go:1546-1551</code>).</li>
+<li><strong>Any other agent thread</strong> is held in
+<code>managed</code> and <code>standard</code> mode and free in
+<code>unmanaged</code> mode
+(<code>cmd/workbench-server/policy.go:215-234</code>).</li>
+</ul>
+<p>A held write has three outcomes: approve, modify (the operator's
+replacement arguments run instead) and reject. It also expires when the
+turn's context ends or the server restarts
+(<code>cmd/workbench-server/policy.go:1739-1777</code>,
+<code>cmd/workbench-server/recovery.go:166-178</code>). Nothing reaches
+the <code>tomtes</code> or <code>tomte_skills</code> row until the tool
+runs. Once written, a soul or skill is in force at the next turn and
+stays in force until it is overwritten or deleted. There is no candidate
+state on the row, no version, and no record of a rejected proposal
+beyond its approval row.</p>
+<p>The <strong>journal</strong> is not stored. <code>tomteJournal</code>
+derives it at read time from loop runs, turns, scheduled-run records and
+escalation threads, newest first and capped at 50, and it reaches a
+prompt only inside an escalation brief
+(<code>cmd/workbench-server/tomtes.go:575-683</code>,
+<code>:1821-1858</code>).</p>
+<p>The <strong>memory-service client</strong> in <code>pkg/agent</code>
+is a second model, of episodic state, extracted lessons and validated
+memories, that this binary never turns on. <a
+href="#4-essential-implementation-paths">Section 4</a> describes it as
+declared and unwired.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A soul or skill write is free, held or direct depending on who calls; only the stored row reaches the next Tomte turn, and the pkg/agent memory client never fires</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A soul or skill write is free, held or direct depending on who calls; only the stored row reaches the next Tomte turn, and the pkg/agent memory client never fires
+flowchart TD
+  op[&quot;Operator:&lt;br/&gt;PATCH routes, UI&lt;br/&gt;Soul tab, skills panel&quot;]
+  agent[&quot;Agent calls&lt;br/&gt;tomte_update or&lt;br/&gt;a tomte_skill tool&quot;]
+  agent --&gt; cls{&quot;classify by&lt;br/&gt;thread mode and&lt;br/&gt;Tomte lineage&quot;}
+  cls --&gt;|&quot;unmanaged and&lt;br/&gt;not a Tomte&#39;s&quot;| run[&quot;tool runs&quot;]
+  cls --&gt;|&quot;managed, standard&lt;br/&gt;or Tomte scope&quot;| held[&quot;approval_records&lt;br/&gt;row: pending,&lt;br/&gt;full arguments&quot;]
+  held --&gt; card[&quot;held card shows&lt;br/&gt;the arguments&quot;]
+  card --&gt;|&quot;approve or&lt;br/&gt;modify&quot;| run
+  card --&gt;|&quot;reject, or a&lt;br/&gt;restart expires&quot;| gone[&quot;nothing written&quot;]
+  op --&gt; rows
+  run --&gt; rows[&quot;tomtes.soul_md and&lt;br/&gt;tomte_skills rows&quot;]
+  rows --&gt; prefix[&quot;tomtePromptPrefix:&lt;br/&gt;soul up to 16 KiB&quot;]
+  prefix --&gt; sk{&quot;scope JSON equals&lt;br/&gt;empty or this&lt;br/&gt;single id?&quot;}
+  sk --&gt;|&quot;yes and enabled&quot;| turn[&quot;prepended to the&lt;br/&gt;Tomte&#39;s prompt&lt;br/&gt;every turn&quot;]
+  sk --&gt;|&quot;two or more ids&quot;| never[&quot;never injected&quot;]
+  client[&quot;pkg/agent memory&lt;br/&gt;client: MemoryURL&lt;br/&gt;empty in this binary&quot;]
+  turn ~~~ client
+  client --&gt; noop[&quot;every call returns&lt;br/&gt;before a request&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>cmd/workbench-server</code> is the product: HTTP API, WebSocket
+stream, session hosting, the tiered policy, Tomtes, schedules, loops and
+the loopback MCP bridge. <code>pkg/store</code> owns the SQLite schema
+and every query. <code>pkg/agent</code> is the native conversation loop,
+compaction, inference and the memory-service client.
+<code>pkg/harness</code> and <code>pkg/harness/acpharness</code> drive
+external ACP CLIs. <code>cmd/workbench-opsd</code> is a separate
+operations daemon for elevated host commands with its own WebAuthn
+identity, and <code>cmd/workbench-launcher</code> and
+<code>desktop/</code> package the binary. None of the last three touch
+the Tomte tables.</p>
+<p><strong>Tomte runtime.</strong> A Tomte is a row plus a backing
+thread of kind <code>tomte</code>. Scheduled rounds, operator runs and
+chat all run on that thread through the same <code>startTurn</code> and
+policy path as any thread
+(<code>cmd/workbench-server/tomtes.go:13-31</code>). Autonomy is a label
+over the access modes: <code>ask_first</code> is <code>managed</code>,
+<code>chores</code> is <code>standard</code>, <code>trusted</code> is
+<code>unmanaged</code>
+(<code>cmd/workbench-server/tomtes.go:96-106</code>).</p>
+<p><strong>Prompt assembly.</strong> <code>applyTomteSoul</code>
+prepends <code>tomtePromptPrefix</code> to the turn's prompt on every
+native turn, and on an ACP turn only when no harness session is being
+resumed, so a plugin's own conversation memory holds it once
+(<code>cmd/workbench-server/sessions.go:722-741</code>,
+<code>:861</code>). A changed soul, role or autonomy clears the thread's
+<code>HarnessSessionRef</code> so the next ACP turn starts fresh
+(<code>cmd/workbench-server/tomtes.go:1608-1625</code>).</p>
+<p><strong>Policy and holds.</strong> Both the native loop and the MCP
+bridge consult the thread's <code>tieredPolicy</code> before a tool runs
+(<code>cmd/workbench-server/harness_native.go:203</code>,
+<code>pkg/agent/policy.go:30</code>,
+<code>cmd/workbench-server/mcp_bridge.go:390-403</code>). A held effect
+is inserted into <code>approval_records</code>, and the calling
+goroutine blocks on a channel until <code>handleDecide</code> resolves
+it (<code>cmd/workbench-server/policy.go:1696-1777</code>,
+<code>cmd/workbench-server/decisions.go:70-138</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>One binary and one SQLite file in WAL mode
+(<code>pkg/store/store.go:982-986</code>). No language model is needed
+to store or read a soul or skill; an inference endpoint or a harness CLI
+is needed only to run a Tomte. The README offers install scripts, a
+Docker compose deployment and desktop packages, none of which was
+exercised here. Souls and skills are plain text columns, readable and
+repairable with <code>sqlite3</code>, and both have a REST surface.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Operator write.</strong> <code>handleUpdateTomte</code>
+decodes a pointer-field request and calls <code>updateTomte</code>. That
+caps the soul at 64 KiB, applies thread-level changes through
+<code>patchThread</code>, writes the row with <code>UpdateTomte</code>
+and emits <code>tomte.session_reset</code> and
+<code>tomte.updated</code>
+(<code>cmd/workbench-server/tomtes.go:1432-1626</code>,
+<code>:70-74</code>). The skill routes validate name, description and a
+32 KiB body, then call the store directly
+(<code>cmd/workbench-server/tomte_skills.go:84-160</code>,
+<code>:190-217</code>).</p>
+<p><strong>Agent write.</strong> <code>tomteUpdateTool.Execute</code>
+maps arguments to the same request type, applies
+<code>checkTomteAutonomyEscalation</code> so a caller cannot set an
+autonomy above its own thread's mode, and calls the shared
+<code>updateTomte</code>
+(<code>cmd/workbench-server/tomte_tools.go:270-349</code>,
+<code>:592-611</code>). The skill tools call
+<code>buildTomteSkill</code> and the store, as the HTTP handlers do
+(<code>cmd/workbench-server/tomte_tools.go:816-833</code>). All are
+registered for depth-0 sessions on the native and the bridged tool
+surface alike
+(<code>cmd/workbench-server/workbench_tools.go:43-59</code>).</p>
+<p><strong>The gate.</strong> <code>classifyFull</code> returns
+<code>held</code> with rule <code>tomte.update</code> or
+<code>tomte_skill.create</code>, <code>.update</code> or
+<code>.delete</code> unless the mode is <code>unmanaged</code>
+(<code>cmd/workbench-server/policy.go:215-234</code>).
+<code>applyTomteScope</code> raises any free Tomte or skill write to
+<code>held</code> with rule <code>tomte.manage.self_scope</code> when
+the session belongs to a Tomte's lineage
+(<code>cmd/workbench-server/policy.go:1532-1551</code>,
+<code>cmd/workbench-server/tomtes.go:1114-1145</code>). A trust lease
+cannot cover a <code>tomte_</code> tool
+(<code>cmd/workbench-server/trust_leases.go:776-783</code>).</p>
+<p><strong>Resolution.</strong>
+<code>POST /api/v1/threads/{thread_id}/held/{decision_id}/decision</code>
+is the only caller of <code>decideWithHook</code> and
+<code>decide</code> (<code>cmd/workbench-server/server.go:758</code>,
+<code>cmd/workbench-server/decisions.go:405-412</code>).
+<code>DecideDecision</code> moves a row out of <code>pending</code>
+exactly once by compare-and-set
+(<code>pkg/store/decisions.go:283-300</code>).</p>
+<p><strong>Read.</strong> <code>tomtePromptPrefix</code> looks up the
+Tomte by thread id and writes identity, autonomy, projects, a gate
+reminder and a communication style, then the soul, then
+<code>writeTomteSkillsSection</code>, which calls
+<code>ListEnabledTomteSkillsForTomte</code>
+(<code>cmd/workbench-server/tomtes.go:707-789</code>,
+<code>pkg/store/tomte_skills.go:167-186</code>).</p>
+<p><strong>Delete.</strong> <code>deleteTomte</code> archives the
+backing thread, removes its schedule and deletes the row; skills scoped
+to the deleted id remain
+(<code>cmd/workbench-server/tomtes.go:1672-1699</code>).
+<code>DeleteTomteSkill</code> deletes one row
+(<code>pkg/store/tomte_skills.go:211-221</code>).</p>
+<p><strong>Declared and unwired: the memory-service client.</strong>
+<code>pkg/agent/memory.go</code> posts and reads
+<code>/session-state</code> and records remembered actions, tool
+failures and recoveries. <code>pkg/agent/skills.go</code> validates
+context memories, fetches reflection and intuition context and checks
+skill amendments. <code>pkg/agent/tools.go</code> defines
+<code>recall</code>, <code>remember</code> and <code>memory-edit</code>
+(<code>pkg/agent/memory.go:19-82</code>, <code>:220-439</code>,
+<code>pkg/agent/skills.go:147</code>, <code>:194</code>,
+<code>:315-340</code>, <code>:358</code>,
+<code>pkg/agent/tools.go:26</code>, <code>:103</code>,
+<code>:162</code>). Every entry point returns when
+<code>memoryURL</code> is empty. The loop's calls are also guarded by
+<code>deps.Episodic</code>, <code>deps.Bootstrap</code> or
+<code>deps.Intuition</code>
+(<code>pkg/agent/processor.go:1101-1133</code>, <code>:1188-1190</code>,
+<code>:1953-1956</code>). The workbench builds <code>Deps</code> once
+and sets none of them
+(<code>cmd/workbench-server/harness_native.go:185-217</code>).
+<code>ConfigureToolRegistry</code>, which would register the memory
+tools behind <code>MemoryToolsEnabled</code>, is called only from
+<code>pkg/agent/tools_test.go</code>
+(<code>pkg/agent/tools.go:367</code>, <code>:530-534</code>). The policy
+logs the residue: a <code>memory_write</code> effect is allowed with the
+note <em>"no memory surface; effect inert"</em>
+(<code>cmd/workbench-server/policy.go:1632-1645</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>tomtes</code> holds <code>id</code>, <code>name</code>,
+<code>role</code>, <code>soul_md</code>, <code>project_ids_json</code>,
+harness, endpoint, model, voice, <code>autonomy_level</code>, schedule,
+loop preset, <code>thread_id</code>, <code>paused</code>,
+<code>created_at</code> and <code>updated_at</code>
+(<code>pkg/store/tomtes.go:11-31</code>). <code>tomte_skills</code>
+holds <code>id</code>, <code>name</code>, <code>description</code>,
+<code>body_md</code>, <code>tomte_ids_json</code>, <code>enabled</code>
+and the two timestamps (<code>pkg/store/tomte_skills.go:12-23</code>).
+Neither table has a status, author, source or version column.</p>
+<p><strong>Scope.</strong> A skill with an empty
+<code>tomte_ids_json</code> is shared; a non-empty list names Tomte ids.
+The store trims and de-duplicates the list and keeps the caller's order
+(<code>pkg/store/tomte_skills.go:60-80</code>). Neither route checks
+that a listed id exists
+(<code>cmd/workbench-server/tomte_skills.go:190-217</code>). Tomte ids
+carry a sequence that continues across a reopen, so an orphaned scope
+does not attach to a new Tomte
+(<code>pkg/store/tomtes_test.go:288</code>).</p>
+<p><strong>The approval row.</strong> <code>approval_records</code>
+keeps the tool and arguments in <code>step_json</code>, with tier, rule,
+reason, <code>status</code>, <code>decided_at</code>,
+<code>decision</code>, <code>decided_reason</code>,
+<code>modified_args</code> and outcome evidence
+(<code>pkg/store/store.go:130-147</code>). It is inserted once and
+updated on decision and on outcome
+(<code>pkg/store/decisions.go:194-216</code>,
+<code>:283-356</code>).</p>
+<p><strong>Events.</strong> <code>events</code> is an autoincrement
+table of <code>kind</code> and <code>payload_json</code>
+(<code>pkg/store/store.go:149-157</code>). Nothing in the tree updates
+it, and <code>PruneEventsBefore</code> deletes by age with no caller
+(<code>pkg/store/events.go:62-67</code>).</p>
+<p><strong>Temporal fields.</strong> <code>created_at</code> and
+<code>updated_at</code> only.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no retrieval in the search sense. A Tomte turn reads its own
+row by <code>thread_id</code> and the skills that match its id, in
+<code>name ASC, id ASC</code> order
+(<code>pkg/store/tomtes.go:144-157</code>,
+<code>pkg/store/tomte_skills.go:165-170</code>). Injection is automatic
+and bounded: the soul is cut at 16 KiB on a rune boundary with a marker,
+and the skills section at 12 KiB with a marker
+(<code>cmd/workbench-server/tomtes.go:742-754</code>,
+<code>:780-787</code>).</p>
+<p><strong>The scope comparison is an exact string match.</strong> The
+query is <code>tomte_ids_json IN ('[]', ?)</code> with the argument
+built as a one-element JSON array of the Tomte's id, so it matches a
+shared skill or a skill scoped to this Tomte alone
+(<code>pkg/store/tomte_skills.go:167-170</code>). A skill scoped to two
+Tomtes matches neither and is never injected.
+<code>SkillMatchesTomte</code>, which the listing route and
+<code>tomte_skill_list</code> use, treats it as applying to both
+(<code>pkg/store/tomte_skills.go:226-236</code>,
+<code>cmd/workbench-server/tomte_skills.go:71-82</code>). The panel and
+the agent's listing therefore show a skill as in force that no prompt
+receives. The failure is closed rather than open. The store test
+exercises <code>SkillMatchesTomte</code> with two ids and the production
+query with one id only
+(<code>pkg/store/tomte_skills_test.go:145-235</code>).</p>
+<p><strong>Reads across Tomtes are free.</strong> <code>tomte_get</code>
+returns any Tomte's record with its soul, pending holds, questions and
+journal, and <code>tomte_skill_list</code> returns every skill, from any
+thread in any mode (<code>cmd/workbench-server/policy.go:203-204</code>,
+<code>cmd/workbench-server/tomte_tools.go:510-525</code>,
+<code>:784-800</code>).</p>
+<p><strong>Prompt cache.</strong> The prefix sits in the user turn after
+the history, and the system prompt is the constant
+<code>workbenchSoul</code>
+(<code>cmd/workbench-server/sessions.go:55</code>,
+<code>:722-741</code>). On a native thread the prefix is rebuilt and
+sent each turn, and the stored transcript keeps the operator's words
+without it.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit and synchronous. No model extracts, merges or
+summarises a soul or skill. An update overwrites the row and stamps
+<code>updated_at</code> (<code>pkg/store/tomtes.go:182-201</code>,
+<code>pkg/store/tomte_skills.go:188-209</code>). A held agent write
+blocks that agent's turn until the operator decides or the turn's
+context ends; on approval the change is in force at the next Tomte
+turn.</p>
+<p>The operator sees the proposal in full.
+<code>tomteUpdateReason</code> names the high-impact fields on the card,
+such as <code>autonomy_level</code>, <code>harness</code> and
+<code>soul_md updated</code>, and the card renders the arguments
+themselves (<code>cmd/workbench-server/tomte_tools.go:87-116</code>,
+<code>web/src/HeldCards.tsx:14-19</code>, <code>:155</code>). A modify
+verdict replaces the arguments
+(<code>cmd/workbench-server/policy.go:1762-1764</code>).</p>
+<p>Conflict handling is a process lock: <code>tomteWriteMu</code>
+serialises create, update, delete, pause and run for HTTP and tools
+alike (<code>cmd/workbench-server/tomtes.go:79-84</code>). Skill writes
+take no lock and are single-row statements.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No model call sits on any memory write. The per-turn read is two
+indexed queries and at most 28 KiB of text. Nothing rewrites the store
+in the background.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model holds eight Tomte tools and four skill tools at depth 0,
+and three read tools at every depth
+(<code>cmd/workbench-server/workbench_tools.go:43-59</code>). Tool
+descriptions say changes require operator approval unless the thread is
+unmanaged; the gate itself is in <code>classifyFull</code> and
+<code>applyTomteScope</code>. The prefix tells a Tomte that holds are
+the server's to enforce and not its own to declare passed
+(<code>cmd/workbench-server/tomtes.go:732-734</code>).</p>
+<p>Ordinary threads rebuild history from their whole transcript each
+turn (<code>cmd/workbench-server/messages.go:1026-1037</code>,
+<code>cmd/workbench-server/harness_native.go:163-171</code>). That is
+the <a
+href="../../families/#not-in-scope-conversation-window-management">context-engineering
+side of the line</a>. Operator-provided skill files under the data
+directory and a project's <code>.workbench/skills</code> are loaded into
+every native session's system prompt
+(<code>cmd/workbench-server/skills.go:117-134</code>). This report did
+not trace who can write those two directories.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The hold depends on who is writing, not on what is
+written.</strong> The Tomte-scope rule is keyed on the calling session's
+lineage (<code>cmd/workbench-server/tomtes.go:1114-1145</code>). A
+thread outside every Tomte's lineage in <code>unmanaged</code> mode
+classifies <code>tomte_update</code> and the skill tools as free, and
+committed tests pin that behaviour
+(<code>cmd/workbench-server/tomte_tools_test.go:565-569</code>,
+<code>cmd/workbench-server/tomte_skills_test.go:429-436</code>).
+<code>applyHarnessChoice</code> sets <code>unmanaged</code> for every
+plugin harness (<code>cmd/workbench-server/threads.go:883-898</code>). A
+Claude Code thread can therefore rewrite a <code>trusted</code> Tomte's
+soul, or a skill every Tomte loads, with no card.</p>
+<p><strong>Who resolves a hold.</strong> <code>handleDecide</code> is
+the only resolver. The bridge's per-turn token is distinct from the
+server's bearer token, and <code>ChildEnv</code> strips
+<code>HIRDFORGE_WORKBENCH_</code> variables ending in
+<code>_TOKEN</code>, <code>_KEY</code>, <code>_SECRET</code> or
+<code>_PASSWORD</code> from tool commands
+(<code>cmd/workbench-server/mcp_bridge.go:146-183</code>,
+<code>pkg/tools/childenv.go:12-17</code>, <code>:56-80</code>).
+<code>pending_question_respond</code> refuses a <code>d_</code> decision
+id (<code>cmd/workbench-server/interop.go:258-267</code>). The agents
+also hold a shell, and this mark does not count a general shell as
+reaching an operator route.</p>
+<p><strong><code>human_review</code>, awarded with that limit.</strong>
+A held agent write waits as a durable pending row with its full
+arguments. The read path sees only <code>tomtes</code> and
+<code>tomte_skills</code>, and nothing on any agent's tool surface
+resolves the row. That is the no-reach shape. The limit is the mode
+dependence above, and the evidence record states it.</p>
+<p><strong><code>audit_log</code>, withheld.</strong>
+<code>tomte.updated</code> carries the Tomte id and nothing else.
+<code>tomte.created</code> adds name, role and autonomy,
+<code>tomte.deleted</code> adds the name, and skill create, update and
+delete emit no event at all
+(<code>cmd/workbench-server/tomtes.go:1427-1428</code>,
+<code>:1626</code>, <code>:1697</code>). The approval rows keep the
+proposed text and the verdict, but only for held agent writes, and each
+row is updated on decision. A soul's prior text is kept nowhere.</p>
+<p><strong><code>trust_state</code>, <code>bitemporal</code>,
+<code>tombstone</code>, withheld.</strong> Neither table has a status,
+there are two timestamps only, and a rejected proposal leaves only its
+approval row, which no write consults.</p>
+<p><strong>Deletion.</strong> Deleting a Tomte leaves the skills scoped
+to it and every approval row naming it.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the tests statically and installed, built and ran nothing. The
+screen put <code>go.mod</code>, <code>go.sum</code> and the three
+<code>package.json</code> and lockfile pairs inside the seven-day
+cooldown and found a <code>postinstall</code> in
+<code>desktop/package.json</code>. No test is claimed to pass here.</p>
+<p>There are 1,923 Go test functions in 270 files, 80 Vitest files and
+26 Playwright specs. <code>ci.yml</code> runs
+<code>go test -race ./pkg/...</code>, <code>go test ./cmd/...</code>,
+Vitest and the Playwright suite on pushes to <code>main</code> and on
+pull requests.</p>
+<p><strong>Negative assertions on the skills read.</strong>
+<code>TestTomtePromptPrefixInjectsSkills</code> creates a skill scoped
+to the Tomte, a shared one, a disabled one and one scoped to
+<code>tomte_other</code>. It asserts the first two are in the prefix and
+fails on <em>"disabled skill injected"</em> and <em>"foreign-scoped
+skill injected"</em>
+(<code>cmd/workbench-server/tomte_skills_test.go:236-283</code>). Each
+<code>createSkill</code> fails the test on a status other than 201
+(<code>:65-71</code>), so the excluded skills exist.
+<code>TestTomteSkillScopeFiltering</code> asserts exact ids and counts
+per Tomte on both store queries
+(<code>pkg/store/tomte_skills_test.go:145-195</code>).</p>
+<p><strong>The gate.</strong>
+<code>TestTomteToolsHeldForTomteScope</code> asserts every mutating
+Tomte tool is held in all three modes under a Tomte scope and free for a
+plain unmanaged thread
+(<code>cmd/workbench-server/tomte_tools_test.go:542-570</code>).
+<code>TestTomteSkillPolicyTiers</code> does the same for skills
+(<code>cmd/workbench-server/tomte_skills_test.go:407-447</code>).
+<code>TestTomteLaunchedThreadStaysHeld</code> covers the lineage
+(<code>cmd/workbench-server/tomte_tools_test.go:718</code>).</p>
+<p><strong>Missing.</strong> No test injects a skill scoped to two
+Tomtes, and none asserts what an event records for a soul edit. The
+memory client's tests in <code>pkg/agent</code> run against fake HTTP
+servers and exercise code the workbench never configures. No paper,
+benchmark or result is committed.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Hold the proposal, show all of it, and let the reviewer edit
+it.</strong> A modify verdict that replaces the arguments turns review
+into a chance to fix the instruction, not only to refuse it.</li>
+<li><strong>Key the self-edit rule on lineage.</strong> A Tomte's
+launched threads carry its scope, so it cannot shed the rule by spawning
+a deputy (<code>cmd/workbench-server/tomtes.go:1114-1145</code>).</li>
+<li><strong>Expire pending holds on restart, loudly,</strong> so a
+proposal never lands by default
+(<code>cmd/workbench-server/recovery.go:166-178</code>).</li>
+<li><strong>Reset a resumed harness session when its instructions
+change</strong>, so a plugin cannot keep running on the old soul.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A scope list stored as JSON and compared as a
+string.</strong> Use a join table or <code>json_each</code>; equality
+breaks as soon as a list has two members.</li>
+<li><strong>Two predicates for one scope.</strong> Here the listing and
+the read disagree, and only one of them was tested with a list.</li>
+<li><strong>A review gate keyed on the writer's mode</strong> for memory
+that other agents load. Gate on the target as well.</li>
+<li><strong>An event that names the record and not the
+change.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one operator running several coding agents on one machine who
+wants standing agents with instructions they can read, edit and approve.
+It is not a recall system: nothing is learned from the work. Walk away
+if agents in unmanaged threads must not be able to change what other
+agents are told every turn.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether a build outside this export wires <code>MemoryURL</code>;
+the <code>Deps</code> comment names a <code>cmd/agent</code> shell that
+is not in the tree (<code>pkg/agent/processor.go:742-744</code>).</li>
+<li>Whether the UI ever sends a multi-id <code>tomte_ids</code>;
+<code>web/src/TomteSkillsPanel.tsx</code> was not read.</li>
+<li>Who can write the data-directory and project skill folders that
+every native session loads.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Lines</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pkg/store/tomtes.go</code></td>
+<td>213</td>
+<td><code>tomtes</code> schema and CRUD</td>
+</tr>
+<tr>
+<td><code>pkg/store/tomte_skills.go</code></td>
+<td>250</td>
+<td><code>tomte_skills</code> schema, scope queries,
+<code>SkillMatchesTomte</code></td>
+</tr>
+<tr>
+<td><code>pkg/store/decisions.go</code></td>
+<td>357</td>
+<td><code>approval_records</code> insert, compare-and-set decide,
+expire</td>
+</tr>
+<tr>
+<td><code>pkg/store/events.go</code></td>
+<td>196</td>
+<td><code>AppendEvent</code>, uncalled
+<code>PruneEventsBefore</code></td>
+</tr>
+<tr>
+<td><code>pkg/store/store.go</code></td>
+<td>2,025</td>
+<td>base schema, migrations, threads</td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/tomtes.go</code></td>
+<td>1,941</td>
+<td>Tomte runtime, journal, prompt prefix, update, delete</td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/tomte_tools.go</code></td>
+<td>984</td>
+<td>agent-facing Tomte and skill tools</td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/tomte_skills.go</code></td>
+<td>217</td>
+<td>skill REST routes and validation</td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/policy.go</code></td>
+<td>1,822</td>
+<td>classification, Tomte scope, <code>Decide</code></td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/decisions.go</code></td>
+<td>449</td>
+<td>hold registration and <code>handleDecide</code></td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/sessions.go</code></td>
+<td>1,402</td>
+<td><code>applyTomteSoul</code>, scope binding</td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/harness_native.go</code></td>
+<td>256</td>
+<td>the only non-test <code>agent.Deps</code></td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/workbench_tools.go</code></td>
+<td>124</td>
+<td>tool registration</td>
+</tr>
+<tr>
+<td><code>pkg/agent/memory.go</code>, <code>skills.go</code>,
+<code>tools.go</code>, <code>processor.go</code></td>
+<td>439, 1,380, 564, 2,328</td>
+<td>unwired memory-service client and its guards</td>
+</tr>
+<tr>
+<td><code>cmd/workbench-server/tomte_skills_test.go</code>,
+<code>tomte_tools_test.go</code>, <code>tomtes_test.go</code></td>
+<td>467, 767, 1,868</td>
+<td>skill, gate and Tomte tests</td>
+</tr>
+<tr>
+<td><code>pkg/store/tomte_skills_test.go</code></td>
+<td>236</td>
+<td>scope queries</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read in part: <code>cmd/workbench-server/trust_leases.go</code>,
+<code>interop.go</code>, <code>mcp_bridge.go</code>,
+<code>auth.go</code>, <code>threads.go</code>, <code>messages.go</code>,
+<code>skills.go</code>, <code>recovery.go</code>,
+<code>web/src/HeldCards.tsx</code> and
+<code>pkg/tools/childenv.go</code>. Not read: the sandbox, opsd, forge,
+voice, loops and scheduler bodies, the web UI beyond
+<code>HeldCards.tsx</code>, <code>web/dist</code>, and the Playwright
+specs.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> at the tree root of the pinned
+checkout.</p>
+<ul>
+<li><code>git grep -n -E 'MemoryURL:|Episodic:|Bootstrap:|Intuition:|MemoryToolsEnabled:' -- '*.go' ':!*_test.go'</code>
+— two hits, <code>pkg/tools/git.go:67</code> and <code>:79</code>,
+inside the git-clone tool's own constructor, whose only caller is
+<code>ConfigureToolRegistry</code>; control
+<code>git grep -c -E 'MemoryURL:' -- pkg/agent/policy_test.go</code> —
+2.</li>
+<li><code>git grep -n 'ConfigureToolRegistry(' -- '*.go'</code> — the
+definition at <code>pkg/agent/tools.go:367</code> and five calls in
+<code>pkg/agent/tools_test.go</code>.</li>
+<li><code>git grep -n 'session-state' -- '*.go'</code> — two lines, both
+requests, at <code>pkg/agent/memory.go:35</code> and <code>:63</code>;
+no handler.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected_value|denylist|blocklist' -- pkg/store cmd/workbench-server/tomtes.go cmd/workbench-server/tomte_tools.go cmd/workbench-server/tomte_skills.go</code>
+— no match; control
+<code>git grep -c -i 'archived_at' -- pkg/store/store.go</code> —
+30.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until|invalid_at|effective_(from|at)' -- '*.go'</code>
+— no match; control
+<code>git grep -c -E 'updated_at' -- pkg/store/tomtes.go</code> —
+5.</li>
+<li><code>git grep -n -i -E 'status|verified|candidate|confidence' -- pkg/store/tomtes.go pkg/store/tomte_skills.go</code>
+— no match; control
+<code>git grep -c -E 'enabled' -- pkg/store/tomte_skills.go</code> —
+12.</li>
+<li><code>git grep -n -E 'event\("tomte_skill' -- '*.go'</code> — no
+match; control
+<code>git grep -c -E 's\.event\("tomte\.' -- cmd/workbench-server/tomtes.go</code>
+— 16.</li>
+<li><code>git grep -n 'PruneEventsBefore(' -- '*.go' ':!*_test.go'</code>
+— the definition only, <code>pkg/store/events.go:66</code>.</li>
+<li><code>git grep -n -E 'decideWithHook\(|decisions\.decide\(' -- '*.go' ':!*_test.go'</code>
+— <code>cmd/workbench-server/decisions.go:174</code>, <code>:182</code>,
+<code>:405</code> and <code>:412</code>, all inside <code>decide</code>,
+<code>decideWithHook</code> or <code>handleDecide</code>.</li>
+<li><code>git grep -n 'ListEnabledTomteSkillsForTomte' -- '*_test.go'</code>
+— three calls in <code>pkg/store/tomte_skills_test.go</code>, each over
+skills scoped to at most one id.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@inproceedings|doi\.org|CITATION' -- . ':!web/dist' ':!**/package-lock.json'</code>
+— three hits, two prompts in
+<code>.workbench/packs/workbench-dev.workbench-pack.json</code> asking
+for <code>file:line</code> citations and a roadmap line about citations;
+control <code>git grep -c -i 'tomte' -- README.md</code> — 4.</li>
+<li><code>git ls-files | grep -i -E '(^|/)(agents|claude|gemini)\.md$|cursorrules|copilot-instructions'</code>
+— no file; control
+<code>git ls-files | grep -c -i -E '(^|/)readme\.md$'</code> — 2.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/sovereignty-labs/hirdforge-workbench/commit/c628697ce853b41c9e7ce0785a6b379f75815f61"><code class="commit-id" title="c628697ce853b41c9e7ce0785a6b379f75815f61">c628697c…</code></a>
+— first report, at the head of <code>main</code>, a changelog commit
+dated 19 December 2026, three commits after the
+<code>v0.1.0-alpha</code> initial public export. Three marks:
+<code>scope_enforced</code>, <code>human_review</code> with the
+unmanaged-writer limit, and <code>negative_eval</code>. Screened before
+reading: no auto-run surface, eight dependency files inside the
+seven-day cooldown, one <code>postinstall</code> in
+<code>desktop/package.json</code>, and floating ranges under committed
+lockfiles. Read only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

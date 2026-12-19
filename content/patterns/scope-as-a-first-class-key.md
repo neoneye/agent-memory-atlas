@@ -1135,6 +1135,9 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [Textrawl](../../systems/textrawl/) keys its family boundary on an argument rather than a row. `ask` and `search` take an `audience` that defaults to the owner and an `allowCrossProfile` that lifts it, and use them to choose which source types are searched; no memory row carries an owner or audience, and no handler reads the authenticated principal (`src/services/access-policy.ts:65-104`, `src/tools/ask.ts:37-46`). `capture` stores an `audience` tag in document metadata that no reader filters on, and `daily_briefing` and the A2A route read private sources without the policy (`src/tools/capture.ts:51-54`, `src/tools/briefing.ts:79-94`, `src/api/a2a.ts:87-92`). **A boundary the reader declares is a filter the reader can drop.**
 
+
+[Hirdforge Workbench](../../systems/hirdforge-workbench/) stores a skill's scope as a JSON array in one text column and matches it by string equality. The read is `tomte_ids_json IN ('[]', ?)` with a one-element array built from the Tomte's id, so a skill scoped to two Tomtes reaches neither prompt, while `SkillMatchesTomte`, which the listing route and the agent's list tool use, says it applies to both (`pkg/store/tomte_skills.go:167-170`, `:226-236`). The failure is closed and invisible from the panel. The committed test checks the list predicate with two ids and the production query with one (`pkg/store/tomte_skills_test.go:145-235`). A join table or `json_each` would make the two agree.
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

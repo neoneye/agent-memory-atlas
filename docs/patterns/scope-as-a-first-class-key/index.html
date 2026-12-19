@@ -2864,6 +2864,18 @@ sources without the policy (<code>src/tools/capture.ts:51-54</code>,
 <code>src/tools/briefing.ts:79-94</code>,
 <code>src/api/a2a.ts:87-92</code>). <strong>A boundary the reader
 declares is a filter the reader can drop.</strong></p>
+<p><a href="../../systems/hirdforge-workbench/">Hirdforge Workbench</a>
+stores a skill's scope as a JSON array in one text column and matches it
+by string equality. The read is <code>tomte_ids_json IN ('[]', ?)</code>
+with a one-element array built from the Tomte's id, so a skill scoped to
+two Tomtes reaches neither prompt, while <code>SkillMatchesTomte</code>,
+which the listing route and the agent's list tool use, says it applies
+to both (<code>pkg/store/tomte_skills.go:167-170</code>,
+<code>:226-236</code>). The failure is closed and invisible from the
+panel. The committed test checks the list predicate with two ids and the
+production query with one
+(<code>pkg/store/tomte_skills_test.go:145-235</code>). A join table or
+<code>json_each</code> would make the two agree.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

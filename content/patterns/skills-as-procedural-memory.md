@@ -224,6 +224,9 @@ It also ships the test this page asks for. `test_an_unrelated_query_gets_nothing
 
 [OpenEmpiric](../../systems/openempiric/) gates skill creation on evidence and outcomes and leaves approval on the agent's surface. `oem skills suggest` proposes a candidate for a concept with two independent events, a matching successful session outcome and an extractable trigger and behaviour, with a relaxed path for candidate and emerging concepts, and the generator never approves. The CLI labels the review verbs `[User]`, while the same status update is registered as `knowledge_skill_candidate_approve`, `_reject` and `_defer` on the MCP server, with a `force` flag that approves a rejected candidate. Proposed and rejected candidates are indexed for search beside approved skills. What it does well is remember a rejection by slug and by content before proposing again.
 
+
+[Hirdforge Workbench](../../systems/hirdforge-workbench/) gates skill writes on who is asking rather than on which skill is touched. Its Tomte skills library is named Markdown injected into every applicable standing agent's turn, and `tomte_skill_create`, `tomte_skill_update` and `tomte_skill_delete` are held for the operator in managed and standard threads and always for a Tomte's own lineage (`cmd/workbench-server/policy.go:210-234`, `:1546-1551`). The held card shows the full arguments, and a modify verdict replaces them before the write lands. An unmanaged thread outside every Tomte's lineage, which is where every plugin-harness thread starts, writes a skill every Tomte loads with no card (`cmd/workbench-server/threads.go:883-898`). Skill writes emit no event, so a changed procedure leaves no record of its earlier text.
+
 ## Tests to require
 
 - Store a skill, then execute the retrieved copy in a fresh context and assert it still succeeds — generality, not just recorded success.

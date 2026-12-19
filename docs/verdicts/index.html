@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1088 reports.</strong></p>
+<p><strong>This page covers all 1089 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -45277,6 +45277,54 @@ before any agent reads it as settled.</li>
 <li>Do not copy when: agents must learn without a person draining a
 queue, evidence must be erasable on request, or a rejected decision must
 stay rejected against later automated assertions.</li>
+</ul>
+<h3 id="hirdforge-workbench"><a
+href="../systems/hirdforge-workbench/"><code>hirdforge-workbench</code></a></h3>
+<ul>
+<li>Best idea: <strong>the self-edit hold follows the agent's lineage,
+not its autonomy.</strong> Every Tomte and skill write from a Tomte's
+session, or from any thread it launched, forked or promoted, is held for
+the operator in every mode, <code>trusted</code> included, and trust
+leases are refused on <code>tomte_</code> tools
+(<code>cmd/workbench-server/policy.go:1532-1551</code>,
+<code>cmd/workbench-server/tomtes.go:1114-1145</code>,
+<code>cmd/workbench-server/trust_leases.go:776-783</code>).</li>
+<li>Second idea: a held write is a durable row carrying the full
+proposed soul or skill, shown on the operator's card, resolvable only
+over an HTTP route, with a modify verdict that replaces the arguments
+before the write lands and restart expiry so nothing lands by default
+(<code>cmd/workbench-server/decisions.go:321-433</code>,
+<code>cmd/workbench-server/recovery.go:166-178</code>).</li>
+<li>Biggest risk: <strong>the hold is keyed on the writer's thread
+mode.</strong> An unmanaged thread outside every Tomte's lineage
+rewrites any Tomte's soul or a skill every Tomte loads with no hold, and
+every plugin-harness thread starts unmanaged
+(<code>cmd/workbench-server/policy.go:215-234</code>,
+<code>cmd/workbench-server/threads.go:883-898</code>).</li>
+<li>Second risk: the skills read compares the stored scope as an exact
+JSON string, so a skill scoped to two Tomtes is injected into neither
+while the listing says it applies to both; skill writes emit no event
+and a soul edit's event carries only the id
+(<code>pkg/store/tomte_skills.go:167-170</code>, <code>:226-236</code>,
+<code>cmd/workbench-server/tomtes.go:1626</code>).</li>
+<li>Most reusable component: <code>applyTomteScope</code> with
+<code>tomteForThreadAncestry</code>, a tightening-only policy overlay
+that raises a free classification to held for one agent's lineage and
+never weakens a held or denied one
+(<code>cmd/workbench-server/policy.go:1532-1575</code>).</li>
+<li>Maturity impression: Apache-2.0, no rider. 105,531 lines of Go
+outside tests and 1,923 Go test functions in 270 files, with Vitest and
+Playwright suites, all run by CI on pushes and pull requests. Four
+commits on 18 and 19 December 2026, an initial public export at
+v0.1.0-alpha. A <code>pkg/agent</code> memory-service client is compiled
+in and never configured. No benchmark. No paper.</li>
+<li>Study when: an operator runs standing coding agents and wants their
+instructions held for review when the agents propose changes, with the
+proposal editable before it lands.</li>
+<li>Do not copy when: other agents must be unable to change what a
+standing agent is told, a skill must apply to a chosen group of agents,
+or a changed instruction must leave a record of what it said
+before.</li>
 </ul>
         </article>
       </div>
