@@ -44879,42 +44879,55 @@ result to recompute from</td>
 <td>An evidence record: the new lines of one captured screen or
 notification from a selected app, or one turn of a conversation with the
 assistant, with source, title, speaker, first and last seen, revision
-and an on-device category; above it, versioned graph nodes (person,
-event, task, preference, item, place, fact) that cite evidence, a
-nightly board of current matters and a user card of habits and important
-people</td>
+and an on-device category; a saved entry of up to 500 characters the
+user chose, with its own grant and revision; above them, versioned graph
+nodes (person, event, task, preference, item, place, fact) that cite
+evidence, a nightly board of current matters and a user card of habits
+and important people</td>
 <td>One app-private SQLite database: records with a speaker column, a
 deduplicated line store, vectors as blobs, append-versioned graph nodes,
 board and card versions, a key-value table holding the deletion
-suppressions, and an analysis queue</td>
+suppressions, an analysis queue, and a saved-entry table with a
+per-entry grant beside its own vector table, which loses an entry's
+vector on any change to it</td>
 <td>Keyword scan over evidence, reduced to a question's content words
 when it reads as a question; multilingual bekko-embedding-v1-a8m vectors
 over evidence and nodes on-device; node keyword match; fused by
 reciprocal rank, then one hop along node relations; optional date window
-over first-seen time; the assistant's own replies searched only on
-request; up to 50 results; the board and a per-message user card are
-added to every assistant turn</td>
+over first-seen time; the assistant's own replies searched when asked or
+when an on-device classifier reads the query as asking what it said;
+shared saved entries searched first; up to 50 results; before each
+assistant turn, the board, a per-message card and up to two saved
+entries or earlier chat messages of at most 300 characters</td>
 <td>Accessibility and notification capture, debounced 900 ms, from apps
 the user selects; only lines new against the last 60 pages of the same
-title are kept; with an opt-in switch, each chat turn with the
-assistant; an on-device model classifies captured batches of five; a
-nightly organizer sends new evidence, never the assistant's replies,
-through the assistant broker to the user's model account and writes
-graph, board and card</td>
+title are kept; with an opt-in switch, each chat turn with the assistant
+that an on-device classifier finds worth keeping; a saved entry only
+from the memory app's editor or after the user taps a native card
+quoting their own message; an on-device model classifies captured
+batches of five; a nightly organizer sends new evidence, never the
+assistant's replies or saved entries, through the assistant broker to
+the user's model account and writes graph, board and card</td>
 <td>The user, or a caller of the open-access provider, edits a record
 (five prior versions kept) or forgets it; a forget drops the record, its
 vector, every node version citing it and every board and card version
 since it was seen, blocks the same page for 30 days, and rewinds the
-organizer; a deleted board or card entry is suppressed by value</td>
+organizer; a deleted board or card entry is suppressed by value; a saved
+entry is edited, withdrawn or forgotten from the memory app, a confirmed
+card or a reply's citation, and forgetting clears its text and keeps the
+row</td>
 <td>One device, one store; the database is private to the app's Android
 UID; agents read through a signature-protected provider or an
-open-access provider gated by caller UID and an app-permission centre;
-no scope key on a record</td>
-<td>Two native tools, memory_search (limit, date window, assistant
-replies on request) and memory_get, in the on-device assistant; the
-board and user card injected each turn; proactive reminders to
-notifications, a home feed and the assistant's event bus; a shell skill
-that reads and changes memory through content calls</td>
+open-access provider gated by caller UID and an app-permission centre; a
+saved entry reaches the model only while its own grant is on; no scope
+key on a record</td>
+<td>Native tools in the on-device assistant: memory_search (limit, date
+window, assistant replies on request), memory_get, and memory_remember
+and memory_manage behind a confirmation card; the board, user card and
+recalled items injected each turn; reply citations that resolve only to
+the revision the reply was given; proactive reminders to notifications,
+a home feed and the assistant's event bus; a shell skill that reads and
+changes memory through content calls</td>
 <td>Analysis batches every 15 seconds at most; nightly organizing at
 23:00 or the next chance after; a 15-minute maintenance job for
 retention, vectors and indexes; a rebuild right after a deletion or
@@ -44924,17 +44937,19 @@ rule-based privacy filters run before saving and before showing, and
 text in a language they cannot read is treated as sensitive; the
 assistant's own replies are kept out of the organizer and the card; node
 status (active, done, cancelled, superseded) is written by the organizer
-model and filters the agenda, not search; a deletion voids what the
-assistant was told earlier</td>
+model and filters the agenda, not search; a deletion or withdrawal voids
+what the assistant was told earlier</td>
 <td>Deletion that reaches every derived layer and discards an organize
 run that overlapped it; a deleted card entry blocked by wording rather
-than by row; the assistant's replies kept out of what memory organizes;
-capture that stores only new lines; vectors and model on the phone</td>
+than by row; a per-entry grant checked on every read of saved entries;
+citations bound to a revision and the current grant; the assistant's
+replies kept out of what memory organizes; capture that stores only new
+lines; vectors and model on the phone</td>
 <td>The value block covers board and card only, so a graph node can come
 back from a new capture of the same fact; superseded and cancelled nodes
 are returned by search; the agent's shell skill can forget and edit
-records; the memory tests run in no CI workflow, and one asserts a
-search cap the code has raised</td>
+records; the memory tests run in no CI workflow, and the saved-entry and
+recall suites run only when chosen</td>
 </tr>
 <tr>
 <td><a
