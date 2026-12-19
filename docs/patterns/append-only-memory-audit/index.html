@@ -1670,6 +1670,23 @@ neither the event count nor the evidence rows
 the client name the connecting process reports, so the log attributes a
 change to a label. <strong>Route every mutation through one function and
 the audit property becomes a grep.</strong></p>
+<p><a href="../../systems/cairn-remembers/">Cairn Remembers</a> puts
+immutability in the database, so the audit only has to cover one column.
+A <code>BEFORE UPDATE</code> trigger on <code>nodes</code> refuses any
+change outside a named set of scheduling columns, a
+<code>BEFORE DELETE</code> trigger refuses every delete, and an identity
+table defeats <code>INSERT OR REPLACE</code>
+(<code>cairn/vault.py:599-726</code>). The one change to whether a node
+counts is a one-way <code>void</code>, and <code>Vault.void</code>
+writes a <code>void_audit</code> node with the target and code path in
+the same transaction, rolling the void back if that write fails
+(<code>cairn/vault.py:1480-1503</code>,
+<code>tests/test_void_audit.py:69-88</code>). The CLI supersede and the
+backfill reset void without that call and write their own record, a
+tagged successor and one bulk audit node. Flag, tier and stability
+changes are unlogged. <strong>When content cannot change, a trigger
+proves the coverage the audit would otherwise have to
+claim.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

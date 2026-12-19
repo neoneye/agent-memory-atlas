@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Python vault capturing
+Claude Code, Codex and Antigravity turns and notes in one append-only
+SQLite file, searched hybrid and injected by hooks.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Cairn
+Remembers — Agent Memory Atlas">
+    <meta property="og:description" content="A local Python vault
+capturing Claude Code, Codex and Antigravity turns and notes in one
+append-only SQLite file, searched hybrid and injected by hooks.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cairn
+Remembers — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Python vault
+capturing Claude Code, Codex and Antigravity turns and notes in one
+append-only SQLite file, searched hybrid and injected by hooks.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Cairn Remembers — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cairn Remembers",
+      "description": "A local Python vault capturing Claude Code, Codex and Antigravity turns and notes in one append-only SQLite file, searched hybrid and injected by hooks.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">One append-only SQLite vault for every
+coding agent on a machine, where nothing is deleted and a void leaves an
+audit row</p>
+          <h1>Cairn Remembers</h1>
+          <p class="document-deck">A local Python vault capturing Claude
+Code, Codex and Antigravity turns and notes in one append-only SQLite
+file, searched hybrid and injected by hooks.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/CairnRemembers/cairn">
+              <span>Source</span>
+              <strong>CairnRemembers/cairn</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/CairnRemembers/cairn/commit/29e3bac8670d5e6571860ec54d88bcd37e60ec2e" title="29e3bac8670d5e6571860ec54d88bcd37e60ec2e">
+              <span>Analyzed revision</span>
+              <code>29e3bac8…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/CairnRemembers--cairn" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>CairnRemembers--cairn</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Business
+Source License 1.1 in LICENSE, agreeing with pyproject.toml and NOTICE;
+production use free for one person's own work or noncommercial use, a
+commercial licence needed for a business rollout to two or more people
+or any product or hosted service; each version becomes MIT on 8 July
+2030 or four years after its release, whichever is first; no rider
+against analysis</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>38,025
+lines of Python in 65 files under cairn, 11,536 of them in dashboard.py
+and garden.py with embedded HTML and JavaScript; the bundled Workspace
+1.5.0 adds 30,875 lines of Python in 131 files and 3,634 of JavaScript
+in 20, not read beyond headers; 19,692 lines of tests in 91
+files</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>57
+commits from 12 July to 11 December 2026, 49 under James Wescott
+Maitland IV and 8 under jwmaitland; version 0.4.4, tagged v0.4.4 at
+d9188ac, with one README commit after the tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,087
+test functions in 90 files under tests; ci.yml runs pytest on Windows
+and Ubuntu with Python 3.11 and 3.12 against pinned test dependencies,
+offline, for pull requests and pushes to main and release
+branches</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Cairn Remembers is a local memory vault for coding agents. Hooks in
+Claude Code, Codex and Antigravity write every conversation turn into
+one SQLite file, agents add typed notes through a CLI or an MCP server,
+and hooks push a few remembered decisions back into the context during
+work. No language model runs at write time. The project is distinct from
+<a href="../cairn/">Cairn</a> (<code>oritera/Cairn</code>) and from <a
+href="../dsh-memory/">Cairn (dsh-memory)</a>.</p>
+<p>The notable mechanism is that the store cannot forget by
+construction. SQLite triggers refuse every <code>DELETE</code> on
+<code>nodes</code> and any <code>UPDATE</code> that changes a content
+column, so the only change to whether a node counts is a one-way
+<code>active</code> to <code>void</code>
+(<code>cairn/vault.py:599-662</code>). <code>Vault.void</code> writes a
+<code>void_audit</code> node in the same transaction and rolls the void
+back if that write fails (<code>cairn/vault.py:1457-1503</code>).</p>
+<p>The weakness is the other side of that design. A void hides a row and
+keeps its text, its embedding and its gist. A consolidated insight that
+quoted a voided member keeps the quotation, and
+<code>cairn_wander</code> returns voided gists until the next edge
+rebuild (<a href="#9-reliability-safety-and-trust">section 9</a>). There
+is no trust state beyond <code>active</code> and <code>void</code>, and
+the account boundary applies only when the caller names an account.</p>
+<p>Two marks: <code>audit_log</code> and <code>negative_eval</code>.
+Withheld: <code>tombstone</code>, <code>trust_state</code>,
+<code>bitemporal</code>, <code>scope_enforced</code> and
+<code>human_review</code>.</p>
+<p>The repository cites no paper of its own. <code>NOTICE</code> records
+a U.S. provisional patent application filed on 7 July 2026 covering
+portions of the software.</p>
+<p><strong>Licence.</strong> Business Source License 1.1, so production
+use is licensed only inside the Additional Use Grant: <em>"for
+noncommercial use"</em> or <em>"for one natural person's own work"</em>.
+A for-profit business that <em>"specifically directs use of, supplies,
+pays for, or centrally manages"</em> it for two or more people needs a
+commercial licence. So does any product or service that
+<em>"incorporates or installs"</em> it or gives external users access to
+it, paid or free. No price or terms for that licence are published. Each
+version converts to MIT on 8 July 2030 or on the fourth anniversary of
+its first public release, whichever is first.
+<code>CONTRIBUTING.md</code> requires a CLA granting inclusion in
+commercially licensed versions; its text is not in the tree. No clause
+concerns analysis.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A <strong>node</strong> is one immutable row. Captured conversation
+turns are nodes of kind <code>conversation_turn</code> carrying the
+turn's tool calls as metadata (<code>cairn/vault.py:800-842</code>).
+Notes are nodes of a fixed kind, and the kind sets an importance from 2
+for <code>interrupt</code> to 9 for <code>warning</code>
+(<code>cairn/vault.py:263-281</code>). Each node stores a verbatim text,
+a heuristic gist of about twelve words and, later, an embedding
+(<code>cairn/vault.py:325-376</code>).</p>
+<p>A node has two states. <code>active</code> is the default.
+<code>void</code> is set by <code>Vault.void</code> or by the CLI
+supersede, is never undone, and moves the node to the cold tier
+(<code>cairn/vault.py:1480-1483</code>,
+<code>cairn/__main__.py:222-225</code>). What <code>void</code> means is
+left to the caller. It is used for a superseded note, an open item
+marked done in Garden, a re-indexed file chunk and a distilled claim
+replaced by a backfill reset (<code>cairn/garden.py:2186</code>,
+<code>cairn/retrieve.py:121-122</code>,
+<code>cairn/backfill.py:235-266</code>).</p>
+<p>Relations live in tags because tags are immutable.
+<code>supersedes:&lt;id&gt;</code> retires the target and
+<code>resolves:&lt;id&gt;</code> clears a warning on the Desk view.
+<code>corrects:</code>, <code>narrows:</code>,
+<code>applies-after:</code> and <code>conflicts-with:</code> annotate
+the target and leave it active, and fetch renders each as a
+<em>"relation claim"</em> (<code>cairn/vault.py:1505-1513</code>,
+<code>cairn/retrieve.py:619-626</code>). Over MCP only
+<code>corrects</code> is accepted, through its own argument; any other
+relation tag is refused (<code>cairn/mcp_server.py:589-601</code>,
+<code>:608-624</code>).</p>
+<p>Beside the state there is scheduling. A <strong>tier</strong> of hot,
+warm or cold decides injection, and a <strong>stability</strong> in days
+decides how soon a node is due again. A person's tier choice is an
+insert-only pin that automatic demotion respects
+(<code>cairn/vault.py:574-597</code>, <code>:1658-1677</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every writer passes one gate into rows that cannot change; void is the only state change and writes its own audit row; the copies that consolidation and the edge graph make do not follow it</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every writer passes one gate into rows that cannot change; void is the only state change and writes its own audit row; the copies that consolidation and the edge graph make do not follow it
+flowchart TD
+  subgraph writers [Writers]
+    direction TB
+    hooks[&quot;Stop hook: every&lt;br/&gt;user and assistant turn&quot;]
+    notes[&quot;cairn note CLI,&lt;br/&gt;cairn_note MCP tool&quot;]
+    hooks ~~~ notes
+  end
+  writers --&gt; gate[&quot;Vault.write:&lt;br/&gt;scrub secrets,&lt;br/&gt;warn on near-duplicate&quot;]
+  gate --&gt; row[&quot;nodes row: INSERT;&lt;br/&gt;triggers refuse content&lt;br/&gt;UPDATE and DELETE&quot;]
+  row --&gt; reads[&quot;fetch, search, recent,&lt;br/&gt;hook injection:&lt;br/&gt;status != void&quot;]
+  row --&gt; sleep[&quot;nightly sleep:&lt;br/&gt;consolidate copies&lt;br/&gt;medoid and member gists&quot;]
+  sleep --&gt; insight[&quot;consolidated insight:&lt;br/&gt;active, warm tier&quot;]
+  insight --&gt; reads
+  row --&gt; voidop{&quot;void: CLI, Garden,&lt;br/&gt;supersede, re-index,&lt;br/&gt;backfill reset&quot;}
+  voidop --&gt; retired[&quot;status void, tier cold:&lt;br/&gt;text and vector kept&quot;]
+  retired --&gt; audit[&quot;void_audit node in&lt;br/&gt;the same transaction&quot;]
+  retired -.-&gt;|&quot;not propagated&quot;| insight
+  retired --&gt; wander[&quot;cairn_wander: shown as&lt;br/&gt;retired until the&lt;br/&gt;next edge rebuild&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>cairn/vault.py</code> is the store: schema, triggers, the write
+gate, void, tier and stability setters and <code>query_episodic</code>.
+<code>cairn/retrieve.py</code>, <code>cairn/retrieval_scope.py</code>
+and <code>cairn/recall_context.py</code> assemble fetch packs.
+<code>cairn/inject.py</code> is the hook-side injector.
+<code>cairn/consolidate.py</code>, <code>cairn/edges.py</code>,
+<code>cairn/schedule.py</code>, <code>cairn/compile.py</code>,
+<code>cairn/book.py</code> and <code>cairn/audit.py</code> are the
+nightly stages. <code>cairn/mcp_server.py</code> is the MCP server,
+written against JSON-RPC over stdio with no SDK
+(<code>cairn/mcp_server.py:1-10</code>). <code>cairn/__main__.py</code>
+is the CLI.</p>
+<p><strong>Processes.</strong> Nothing runs between calls. Each Claude
+Code hook is a short Python process: <code>SessionStart</code> runs
+<code>cairn orient</code>, <code>UserPromptSubmit</code> runs
+<code>prompt_hook.py</code>, <code>PostToolUse</code> runs
+<code>hook.py</code>, <code>Stop</code> runs <code>turn_hook.py</code>,
+<code>PreCompact</code> runs <code>compact_hook.py</code> and
+<code>SessionEnd</code> runs <code>stop_hook.py</code>
+(<code>cairn/__main__.py:1684-1689</code>). The MCP server is one serial
+process per client. <code>cairn dashboard</code> serves Garden on
+loopback port 7331 with FastAPI.</p>
+<p><strong>Store.</strong> One file, <code>~/.cairn/cairn.db</code>, in
+WAL mode with a five-second busy timeout
+(<code>cairn/vault.py:1197-1230</code>). Tables: <code>nodes</code>,
+<code>sessions</code>, <code>position_records</code>,
+<code>spark_dismissed</code>, <code>archived</code>,
+<code>snoozed</code>, <code>edges</code>, <code>attention_ledger</code>,
+<code>node_use_events</code>, <code>atlas_meta</code>,
+<code>owner_tier_pins</code> and <code>node_identities</code>
+(<code>cairn/vault.py:381-597</code>, <code>:666-672</code>). Compiled
+<code>PROTOCOL.md</code> per session, <code>PAGE_ONE.md</code> and
+<code>BOOK.md</code> are written beside it.</p>
+<p><strong>Embedder.</strong> The default is
+<code>all-MiniLM-L6-v2</code>, pinned to one HuggingFace revision.
+Before loading, every file in the snapshot is checked against a pinned
+SHA-256, and links, code files and unlisted files are refused; a custom
+model is loaded unverified (<code>cairn/backends/embed.py:43-64</code>,
+<code>:172-330</code>, <code>:411-422</code>). Vectors are scored in
+process with numpy through <code>EmbeddingIndex</code>, which rebuilds
+when the count or highest rowid of active embedded nodes changes
+(<code>cairn/index.py:55-75</code>).</p>
+<p><strong>Workspace.</strong> <code>cairn/assets/workspace/1.5.0</code>
+is a bundled multi-agent chat room for Claude, Codex and Gemini CLIs,
+hosted by <code>cairn/workspace_host.py</code>. Its memory module enrols
+a binding to an account and project and opens the vault read-only
+(<code>cairn/assets/workspace/1.5.0/preview/m2d_memory.py:1-31</code>).
+It was not read further.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The install is <code>pip install cairn-remembers</code>, with
+<code>[embeddings]</code> for sentence-transformers and
+<code>[dashboard]</code> for FastAPI and uvicorn
+(<code>pyproject.toml:38-67</code>). The base dependency is numpy alone.
+Without embeddings, search falls back to a <code>LIKE</code> match
+(<code>cairn/vault.py:2141-2151</code>). <code>server.json</code>
+registers the PyPI package for <code>uvx</code>. Nothing was installed
+for this report.</p>
+<p>The store is one SQLite file a person can open and read. It cannot be
+repaired by hand in the usual sense, because the triggers refuse edits;
+removing a secret that got past the scrubber means dropping the
+triggers. <code>Vault.backup</code> takes an online SQLite backup and
+checks its integrity (<code>cairn/vault.py:1235-1250</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Turn capture.</strong> <code>turn_hook.py</code> reads the
+Claude Code transcript from a per-session cursor at each
+<code>Stop</code> and saves every user-channel entry and each assistant
+entry with text, keyed by the entry's uuid in a <code>src:</code> tag
+(<code>cairn/turn_hook.py:13-35</code>, <code>:89</code>).
+<code>PostToolUse</code> appends tool calls to
+<code>~/.cairn/pending_tools/&lt;session&gt;.jsonl</code>, and the Stop
+sweep bakes them into the assistant turn
+(<code>cairn/pending.py:1-13</code>). Codex and Antigravity have their
+own readers under <code>cairn/codex_*.py</code> and
+<code>cairn/antigravity_hook.py</code>, which were read only by their
+headers.</p>
+<p><strong>Write gate.</strong> <code>Vault.write</code> scrubs
+<code>query</code>, <code>output_preview</code>, the full text, tool
+calls and tags through <code>redact.scrub</code>. If the redactor cannot
+load, the text is replaced with a suppression marker rather than stored
+(<code>cairn/vault.py:1346-1381</code>). It sets importance by kind,
+prints a warning for a near-duplicate decision, open item or warning,
+inserts the row and stamps the session's account
+(<code>cairn/vault.py:1383-1455</code>).</p>
+<p><strong>Notes.</strong> <code>cairn note</code> takes a kind and
+optional <code>--supersedes</code> or relation flags, validates each
+target, and writes the note and the target's void in one transaction
+(<code>cairn/__main__.py:165-246</code>). <code>cairn_note</code> takes
+text, kind, tags and <code>corrects</code>, adds an <code>mcp</code> tag
+and a project tag, and refuses reserved relation and review tags
+(<code>cairn/mcp_server.py:565-653</code>).</p>
+<p><strong>Void.</strong> <code>Vault.void</code> runs
+<code>UPDATE nodes SET status='void', memory_tier=2</code> guarded on
+the current status, then writes the audit node and commits
+(<code>cairn/vault.py:1480-1503</code>). Callers are
+<code>cairn void</code>, Garden's done, undo and void routes, the
+register cleanup and file re-indexing
+(<code>cairn/__main__.py:269-277</code>, <code>:1912</code>,
+<code>cairn/garden.py:2186</code>, <code>:2232</code>,
+<code>:3146-3152</code>, <code>cairn/retrieve.py:121-122</code>).</p>
+<p><strong>Fetch.</strong> <code>cairn_fetch</code> calls
+<code>fetch_pack</code> with the query, a token budget and the optional
+account (<code>cairn/mcp_server.py:512-525</code>).
+<code>fetch_pack</code> builds a scope clause, takes scoped semantic
+hits plus up to four unembedded lexical rows, hydrates incoming
+relations two hops deep, adds up to six strong semantic neighbours, and
+fits everything into a cap of four bytes per budgeted token
+(<code>cairn/retrieve.py:443-597</code>).</p>
+<p><strong>Injection.</strong> <code>run_inject</code> is called from
+<code>hook.py</code> after every tool call and checks four triggers: a
+heartbeat every 25 calls, a struggle on an empty or slow result, a file
+touched in an earlier session, and topic drift by keyword Jaccard
+(<code>cairn/hook.py:255-257</code>,
+<code>cairn/inject.py:570-639</code>).</p>
+<p><strong>Sleep.</strong> <code>cairn sleep</code> runs embed,
+consolidate, prune, edges, book, compile, audit and registry as
+separately reported stages
+(<code>cairn/__main__.py:2051-2130</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The <code>nodes</code> table (<code>cairn/vault.py:381-407</code>)
+holds id, session, kind, tool, query, output preview, parent, agent id,
+model, role, speaker, tier, status, flagged, trust, timestamp, tags,
+episodic text, embedding, importance, stability and last injection time,
+and the gist. Migrations add a topic community, map coordinates, token
+counts and tool calls (<code>cairn/vault.py:1012-1061</code>).</p>
+<p><strong>What can change.</strong> <code>_node_guard_sql</code> lists
+the mutable columns: status, flagged, embedding, tier, gist, importance,
+stability, last injection, community and coordinates. Every other
+column, present or added later, is frozen. Within the mutable set the
+trigger admits a one-way void, a one-way flag, a first embedding, a tier
+change, scheduling and a first gist
+(<code>cairn/vault.py:599-652</code>). <code>node_identities</code>
+refuses a second row with a used rowid or id, so
+<code>INSERT OR REPLACE</code> cannot swap a node
+(<code>cairn/vault.py:662-726</code>).</p>
+<p><strong>Scope.</strong> <code>sessions.account</code> is a label
+resolved per session from <code>CAIRN_ACCOUNT</code>, a channel prefix
+map, the Claude Desktop session folder, the client's login file or a
+handle in <code>me.json</code>. A proven label is marked locked and a
+guess is not (<code>cairn/vault.py:135-190</code>). No node carries a
+scope column. Projects are tags, derived from <code>CAIRN_PROJECT</code>
+or the folder name (<code>cairn/mcp_server.py:603-605</code>).</p>
+<p><strong>Time.</strong> One <code>timestamp</code> per node. Distilled
+claims are stamped with the source session's start rather than the write
+time (<code>cairn/distill.py:93-97</code>, <code>:124-125</code>).</p>
+<p><strong>Provenance.</strong> <code>model</code> is the client label
+for MCP writes and the distiller name for claims,
+<code>agent_role</code> is <code>curator</code> for consolidation and
+distillation, and <code>speaker</code> separates user from agent turns
+(<code>cairn/mcp_server.py:570</code>,
+<code>cairn/consolidate.py:219-229</code>,
+<code>cairn/distill.py:113-123</code>).</p>
+<p><strong>Set-aside state.</strong> <code>archived</code>,
+<code>snoozed</code> and <code>spark_dismissed</code> remove a node from
+the human dashboard and leave it active for the agent
+(<code>cairn/vault.py:441-458</code>, <code>:1909-1913</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Scoring.</strong> <code>query_episodic</code> scores each
+active embedded node as a weighted sum of cosine, recency, keyword
+coverage and importance. A query with a temporal cue such as
+<em>latest</em> or <em>status</em> uses 0.45, 0.25, 0.15 and 0.15; any
+other uses 0.50, 0.05, 0.25 and 0.20, with recency decaying at 0.07 a
+day (<code>cairn/vault.py:2187-2218</code>). Keyword coverage is the
+share of query words of four or more letters found in the text
+(<code>cairn/vault.py:2203-2213</code>). The vectorised path computes
+the same formula through <code>EmbeddingIndex</code>
+(<code>cairn/vault.py:2315-2345</code>).</p>
+<p><strong>Fresh union.</strong> Embedding runs at session end and in
+the nightly sleep, so new nodes are not in the vector arm.
+<code>scoped_hits</code> adds up to four unembedded rows from a 256-row
+lexical scan (<code>cairn/retrieval_scope.py:31-50</code>).</p>
+<p><strong>Fetch extras.</strong> Two hops of incoming relations are
+hydrated, up to eight targets, so a correction travels with the note it
+corrects. Up to six strong semantic neighbours are added under the same
+scope (<code>cairn/retrieve.py:470-503</code>, <code>:396-411</code>).
+Agent relay messages sort after other hits unless the query looks like a
+relay lookup (<code>cairn/retrieve.py:465-466</code>,
+<code>cairn/recall_context.py:26-41</code>).</p>
+<p><strong>Project context.</strong> When the query names one registered
+project, fetch adds the project's reviewed evidence and a chronology of
+six matching notes, labelled as reviewer claims and <em>"not
+membership"</em> (<code>cairn/recall_context.py:123-216</code>). It is
+omitted whenever any scope argument or <code>as_of</code> is set
+(<code>cairn/recall_context.py:127-130</code>).</p>
+<p><strong>Hook injection.</strong> The heartbeat ranks active
+decision-like nodes from other sessions by days since last shown over
+stability, times importance. That is divided by one plus a twenty-fifth
+of lifetime showings and doubled for hot tier; three are shown in full
+and six as gists (<code>cairn/inject.py:36-37</code>,
+<code>:296-327</code>). The drift trigger needs two of the new keywords
+in a candidate and stays silent otherwise
+(<code>cairn/inject.py:553-558</code>). None of the four triggers reads
+an account (<code>cairn/inject.py:308-313</code>, <code>:374-375</code>,
+<code>:442-443</code>, <code>:529-530</code>).</p>
+<p><strong>Wander.</strong> <code>drift_pack</code> seeds from five
+search hits and walks semantic edges, favouring weak ties that cross
+topic communities (<code>cairn/retrieve.py:237-300</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and model-free. Each nonempty user and assistant
+turn is a node: <code>_salient</code> returns true for any nonempty
+text, and the pleasantry and harness-prefix filters defined above it are
+not called (<code>cairn/turn_hook.py:52-62</code>,
+<code>:104-110</code>). Notes are written by agents at the request of
+the instruction files the setup installs.</p>
+<p><strong>Deduplication.</strong> <code>_check_near_duplicate</code>
+compares a new decision, open item or warning with every active node of
+the same kind by keyword Jaccard and prints a warning; it never blocks
+(<code>cairn/vault.py:1273-1331</code>, <code>:1386-1391</code>). Its
+docstring gives the threshold as 0.60 and the code uses 0.45
+(<code>cairn/vault.py:1279</code>, <code>:1326</code>).</p>
+<p><strong>Consolidation.</strong> The nightly pass clusters active
+embedded meaning nodes at cosine 0.65 and keeps clusters of three or
+more spanning two sessions (<code>cairn/consolidate.py:60-62</code>,
+<code>:163-171</code>, <code>:187</code>). It writes one insight or
+procedure node whose text is the medoid's query and whose preview lists
+each member's gist (<code>cairn/consolidate.py:204-229</code>). Members
+gain stability and drop from warm to cold
+(<code>cairn/consolidate.py:233-243</code>).</p>
+<p><strong>Distillation.</strong> <code>distill.EXTRACT_PROMPT</code>
+asks the connected agent for claims with a kind, keywords, entities,
+evidence ids and a stance of asserted, rejected, open or superseded.
+<code>write_claims</code> stores each as a node and the stance as a
+<code>stance:</code> tag (<code>cairn/distill.py:39-56</code>,
+<code>:99-131</code>). The agent drives it through
+<code>cairn.backfill.ingest</code>
+(<code>cairn/backfill.py:271-274</code>).</p>
+<p><strong>Correction.</strong> A note can supersede another only
+through the CLI; through MCP a note can only annotate with
+<code>corrects</code>. Annotation leaves the old note active and ranked,
+with <em>"corrected by"</em> beside it in fetch
+(<code>cairn/retrieve.py:619-626</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A Stop hook writes rows with no model call under a 15-second hook
+timeout. A note reaches <code>cairn_logs</code> and
+<code>cairn_read</code> at once and <code>cairn_fetch</code> through the
+lexical union. <code>cairn_search</code> sees it only after
+<code>SessionEnd</code> or the nightly sleep embeds it
+(<code>cairn/stop_hook.py:64-77</code>). Consolidation clusters every
+active embedded meaning node pairwise each night, which grows with the
+square of the store (<code>cairn/consolidate.py:98-126</code>). Edges
+are deleted and rebuilt from all active nodes on each run
+(<code>cairn/edges.py:270-320</code>). The heartbeat adds at most three
+full nodes and six gists every 25 tool calls. It drops to hot tier only
+once warm blocks sent pass a limit scaled to the model's context window
+(<code>cairn/inject.py:73-81</code>, <code>:251</code>,
+<code>:273</code>). It is appended as <code>additionalContext</code>
+after a tool result, behind the cached prefix.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is nine tools: <code>cairn_fetch</code>,
+<code>cairn_wander</code>, <code>cairn_search</code>,
+<code>cairn_note</code>, <code>cairn_orient</code>,
+<code>cairn_recent</code>, <code>cairn_read</code>,
+<code>cairn_logs</code> and <code>cairn_project_review</code>, with
+<code>cairn_drift</code> dispatched as an unlisted alias
+(<code>cairn/mcp_server.py:53-226</code>, <code>:940</code>,
+<code>:954-965</code>). There is no void or supersede tool. The CLI has
+both, and the instruction block written into <code>AGENTS.md</code>,
+<code>GEMINI.md</code> and <code>.cursorrules</code> tells agents to
+work through the CLI, so an agent with a shell holds every verb.</p>
+<p><code>cairn_orient</code> returns the live <code>PAGE_ONE</code>
+summary with counts scoped to the session's account, sleep and capture
+health, the last audit report and the newest <code>PROTOCOL.md</code>
+(<code>cairn/mcp_server.py:656-724</code>). <code>cairn_read</code>
+returns voided nodes by id with a banner, on purpose
+(<code>cairn/mcp_server.py:757-763</code>).</p>
+<p><code>cairn_project_review</code> lets the agent list emerging tag
+families, fetch their evidence, and record a review with an optional
+project nomination (<code>cairn/mcp_server.py:923-938</code>,
+<code>cairn/project_review.py:113-200</code>).</p>
+<p>Adapting the design to another agent means writing a transcript
+reader and a hook; the vault and the MCP server do not depend on Claude
+Code.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><code>SECURITY.md</code> describes a local-first vault with no
+account or telemetry and asks for private reports through GitHub's
+advisory form or e-mail. It puts the dashboard, the hooks and the MCP
+server in scope and attacks needing prior control of the machine out of
+it.</p>
+<p><strong><code>audit_log</code>: awarded.</strong> Content rows cannot
+be updated or deleted, which the triggers enforce for every column
+outside the mutable set (<code>cairn/vault.py:599-662</code>). The one
+change to whether a memory counts is <code>void</code>.
+<code>Vault.void</code> writes a <code>void_audit</code> node naming the
+target, the code path, the time and a declared provenance, in the same
+transaction (<code>cairn/vault.py:1480-1503</code>). Its docstring names
+the two other void paths. The CLI supersede writes its successor, tagged
+<code>supersedes:&lt;id&gt;</code>, atomically with the void
+(<code>cairn/__main__.py:185</code>, <code>:213-246</code>). The
+backfill reset writes one bulk audit node per reset
+(<code>cairn/backfill.py:235-266</code>). The limit is that
+<code>flag</code>, tier changes and stability are unlogged
+(<code>cairn/vault.py:1606-1629</code>, <code>:1658-1677</code>,
+<code>:1685-1718</code>). Provenance in the audit is a declaration, as
+each audit node's text says.</p>
+<p><strong><code>negative_eval</code>: awarded.</strong> See <a
+href="#10-tests-evals-and-benchmarks">section 10</a>.</p>
+<p><strong><code>trust_state</code>: withheld.</strong> Status has two
+values, and <code>void</code> covers a wrong note, a finished task, a
+stale file chunk and a replaced claim alike. The <code>trust</code>
+column only lowers importance when negative, and no writer sets it
+negative (<code>cairn/vault.py:1266-1268</code>). The nearest thing to
+an epistemic state is a distilled claim's <code>stance:rejected</code>
+or <code>stance:superseded</code> tag. It is read only by lists that
+hide machine tags from display, so a rejected claim is retrieved and
+injected like an asserted one (<code>cairn/distill.py:107-110</code>,
+<code>cairn/book.py:88</code>, <code>cairn/garden.py:194</code>).</p>
+<p><strong><code>tombstone</code>: withheld.</strong> A void is keyed on
+the node id. A restatement of the voided text, by a note or a later
+turn, is a new active node, and the near-duplicate check compares only
+active nodes and only warns (<code>cairn/vault.py:1308-1311</code>).</p>
+<p><strong><code>bitemporal</code>: withheld.</strong> Each node has one
+<code>timestamp</code>. <code>as_of</code> in <code>scope_clause</code>
+cuts on that column, so it answers what had been written by a date
+(<code>cairn/retrieval_scope.py:6-20</code>).</p>
+<p><strong><code>scope_enforced</code>: withheld.</strong> When the
+caller names an account, <code>fetch_pack</code> applies the predicate
+to semantic and lexical hits, relation hydration and graph neighbours,
+and drops project context (<code>cairn/retrieval_scope.py:6-50</code>,
+<code>cairn/retrieve.py:463-503</code>,
+<code>cairn/recall_context.py:127-130</code>). The caller is the model,
+the argument is optional on <code>cairn_fetch</code>, and the CLI
+<code>fetch</code> cannot pass it
+(<code>cairn/__main__.py:1101-1122</code>). Search, recent, logs, wander
+and all four injection triggers read the whole vault
+(<code>cairn/mcp_server.py:542-552</code>). One vault across accounts is
+the design. <a href="../gnosys/">Gnosys</a> carries the mark on an
+opt-in predicate of this shape. Here one of nine tools takes the
+argument and no automatic path does, the reading under which <a
+href="../memhole/">memhole</a> was refused.</p>
+<p><strong><code>human_review</code>: withheld.</strong> The project
+registry is the only queue. An agent can nominate a project through
+<code>cairn_project_review</code>, and a person blesses, passes or
+archives it in Garden (<code>cairn/registry.py:85-133</code>,
+<code>cairn/garden.py:1449-1466</code>). The queue holds nothing back:
+fetch's project context accepts <code>proposed</code> rows exactly as it
+accepts <code>blessed</code> ones
+(<code>cairn/recall_context.py:144</code>). The Garden route passes
+<code>by="human"</code> as a literal, and the dashboard admits any local
+request that sends no <code>Origin</code> header
+(<code>cairn/dashboard.py:255-263</code>). A registry row describes a
+project and not a memory, so it would not be the mark's subject even
+with a gate.</p>
+<p><strong>What a void leaves behind.</strong> The text, gist and
+embedding of a voided node stay on disk, and the scrubber's own header
+says a secret written once <em>"lives forever"</em>
+(<code>cairn/redact.py:1-5</code>). The consolidation pass copies the
+medoid's query and each member's gist into a new active node.
+<code>Vault.void</code> touches only its target, so voiding a member
+leaves its words in the insight at warm tier
+(<code>cairn/consolidate.py:204-229</code>,
+<code>cairn/vault.py:1480-1483</code>). <code>drift_pack</code> resolves
+ranked neighbours regardless of status and labels voided ones
+<em>"retired"</em>. Edges are rebuilt from active nodes only, so a
+voided node stays reachable through wander until the next sleep
+(<code>cairn/retrieve.py:306-318</code>, <code>:372-379</code>,
+<code>cairn/edges.py:270-279</code>).</p>
+<p><strong>Injection.</strong> Hook injection writes
+<code>last_injected</code> and an attention-ledger row for every
+surfaced node (<code>cairn/inject.py:189-212</code>). The module header
+says there are <em>"no DB writes during injection"</em>
+(<code>cairn/inject.py:24</code>); the code writes both.</p>
+<p><strong>Concurrency.</strong> Hooks, the MCP server and the dashboard
+each open the same WAL file. Supersede and relation writes re-check
+their targets inside the write transaction, and
+<code>set_tier_auto</code> conditions its update on the tier it read
+(<code>cairn/__main__.py:213-240</code>,
+<code>cairn/vault.py:1658-1677</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the test files statically. Nothing was installed, built or
+run, so no test is claimed to pass.</p>
+<p>There are 1,087 <code>test_</code> functions in 90 files under
+<code>tests/</code>. <code>ci.yml</code> runs <code>pytest tests</code>
+on Windows and Ubuntu with Python 3.11 and 3.12, in a temporary home,
+offline, with pinned test dependencies
+(<code>.github/workflows/ci.yml:17-63</code>). <code>test_deep.py</code>
+and <code>test_multi_agent.py</code> at the root are scripts with their
+own pass counters. <code>eval_rotation.py</code> and
+<code>eval_scale.py</code> are a placement simulation and a timing
+script. CI runs none of the four.</p>
+<p><strong>Negative retrieval assertions.</strong>
+<code>tests/test_recall_context.py</code> seeds account A notes, account
+B notes, a project review and a registry proposal
+(<code>tests/test_recall_context.py:15-27</code>).</p>
+<ul>
+<li><code>test_explicit_scopes_do_not_expose_global_review</code>
+fetches under <code>account='B'</code>. It asserts that the account B
+note is present and that the account A note and the reviewer's name are
+absent (<code>tests/test_recall_context.py:81-88</code>).</li>
+<li><code>test_historical_scope_hides_future_evidence_and_registry</code>
+fetches with an <code>as_of</code> on day 2 and asserts that the day-3
+note and the proposal are absent and the day-2 note present
+(<code>tests/test_recall_context.py:90-93</code>).</li>
+<li><code>test_caller_is_not_retrieval_scope_and_receipts_include_context</code>
+shows the account A note in an unscoped fetch, which keeps the first
+case from passing on an empty pack
+(<code>tests/test_recall_context.py:95-97</code>).</li>
+<li><code>test_allowed_mask_applies_before_semantic_and_fallback_limits</code>
+asserts that <code>query_episodic</code> with an allowed set returns
+exactly that id on the fallback, the vector and the pure-Python paths
+(<code>tests/test_recall_context.py:129-140</code>).</li>
+</ul>
+<p>The fixture replaces <code>query_episodic</code> with a lambda that
+returns the first <code>k</code> non-void rows by id and ignores the
+allowed set. The first three cases therefore test the post-filter in
+<code>scoped_hits</code> and the lexical union, not ranking
+(<code>tests/test_recall_context.py:18</code>,
+<code>cairn/retrieval_scope.py:28-31</code>).</p>
+<p><strong>Audit and immutability.</strong>
+<code>tests/test_void_audit.py</code> asserts one audit node per void,
+none for a no-op, a rollback of the void when the audit write raises, an
+immutable audit node, a bulk audit for the backfill reset and an atomic
+Garden done and undo (<code>tests/test_void_audit.py:45-210</code>).
+<code>tests/test_supersede_zero_mutation.py</code> covers missing and
+void targets, the guarded update and a two-connection race
+(<code>tests/test_supersede_zero_mutation.py:68-260</code>).</p>
+<p><strong>What is missing.</strong> No committed case asserts that a
+voided node is absent from <code>cairn_search</code> or hook injection,
+and none voids a member and checks its consolidated insight. No
+retrieval quality benchmark is committed. <code>eval_rotation.py</code>
+models a U-shaped attention curve and says it <em>"measures placement
+fairness, not live model recall"</em>
+(<code>eval_rotation.py:14-15</code>).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Immutability in the database.</strong> A
+<code>BEFORE UPDATE</code> trigger that freezes every column outside a
+named mutable set, new columns included, plus an identity table that
+defeats <code>INSERT OR REPLACE</code>, makes the append-only claim hold
+against code that forgets it (<code>cairn/vault.py:599-726</code>).</li>
+<li><strong>The audit in the mutation's transaction.</strong> Write the
+audit row with the change and roll the change back if the audit fails
+(<code>cairn/vault.py:1480-1503</code>).</li>
+<li><strong>One write gate that fails closed.</strong> Scrub every text
+field in the single insert path, and store a suppression marker when the
+scrubber cannot load (<code>cairn/vault.py:1346-1381</code>).</li>
+<li><strong>Exposure damping.</strong> Divide a node's due pressure by
+its lifetime showings so a few early nodes cannot hold the injection
+slots (<code>cairn/inject.py:296-313</code>).</li>
+<li><strong>A relation is a claim.</strong> Render corrections and
+conflicts as labelled claims beside the note rather than as overrides
+(<code>cairn/retrieve.py:604-626</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Append-only without erasure.</strong> If a store can never
+delete, a secret or a regretted note can only be hidden. Plan the
+erasure path before the triggers.</li>
+<li><strong>Copies that do not follow a retirement.</strong> A summary
+that quotes its members needs to be voided or rebuilt when a member
+is.</li>
+<li><strong>One state meaning four things.</strong> <code>void</code>
+for <em>wrong</em>, <em>done</em>, <em>stale</em> and <em>replaced</em>
+leaves nothing to filter on when only <em>wrong</em> matters.</li>
+<li><strong>A stance nobody reads.</strong> A <code>rejected</code>
+stance stored as a tag and consulted only by display code looks like a
+trust state and is not one.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one developer who wants every coding agent on a machine to share
+one lossless record and accepts that nothing ever leaves it. The licence
+fits the same reader: one person's work, or noncommercial use. It does
+not fit a team rollout by a business without a commercial licence, a
+deployment where accounts must be kept apart, or anyone who must be able
+to delete what was captured.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How large the vault grows per month of captured turns, and when the
+nightly pairwise clustering and full edge rebuild stop fitting in a
+night.</li>
+<li>Whether the Codex and Antigravity readers preserve the same
+one-row-per-entry identity as the Claude Code sweep. They were read only
+by their headers.</li>
+<li>What the Workspace bundle reads from the vault and whether its
+account and project binding is applied on every read. It was not
+read.</li>
+<li>Whether anything in practice writes a negative <code>trust</code>.
+No writer was found.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Lines</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cairn/vault.py</code></td>
+<td>2,455</td>
+<td>schema, triggers, write gate, void, tiers,
+<code>query_episodic</code></td>
+</tr>
+<tr>
+<td><code>cairn/mcp_server.py</code></td>
+<td>1,119</td>
+<td>the nine MCP tools</td>
+</tr>
+<tr>
+<td><code>cairn/__main__.py</code></td>
+<td>3,639</td>
+<td>CLI: note, void, supersede, sleep, hook setup</td>
+</tr>
+<tr>
+<td><code>cairn/retrieve.py</code></td>
+<td>630</td>
+<td><code>fetch_pack</code>, <code>drift_pack</code></td>
+</tr>
+<tr>
+<td><code>cairn/retrieval_scope.py</code></td>
+<td>50</td>
+<td>scope clause, fresh lexical union</td>
+</tr>
+<tr>
+<td><code>cairn/recall_context.py</code></td>
+<td>270</td>
+<td>project context in fetch</td>
+</tr>
+<tr>
+<td><code>cairn/inject.py</code></td>
+<td>639</td>
+<td>hook injection triggers</td>
+</tr>
+<tr>
+<td><code>cairn/consolidate.py</code></td>
+<td>253</td>
+<td>nightly clustering into insights</td>
+</tr>
+<tr>
+<td><code>cairn/distill.py</code></td>
+<td>131</td>
+<td>claim prompt and writer</td>
+</tr>
+<tr>
+<td><code>cairn/backfill.py</code></td>
+<td>312</td>
+<td>agent-driven distillation, reset</td>
+</tr>
+<tr>
+<td><code>cairn/compile.py</code></td>
+<td>625</td>
+<td><code>PROTOCOL.md</code>, stability credit</td>
+</tr>
+<tr>
+<td><code>cairn/schedule.py</code></td>
+<td>319</td>
+<td>golden-angle placement, cold demotion</td>
+</tr>
+<tr>
+<td><code>cairn/edges.py</code></td>
+<td>886</td>
+<td>edge graph and communities</td>
+</tr>
+<tr>
+<td><code>cairn/audit.py</code></td>
+<td>226</td>
+<td>nightly structural audit</td>
+</tr>
+<tr>
+<td><code>cairn/registry.py</code></td>
+<td>234</td>
+<td>project registry ledger</td>
+</tr>
+<tr>
+<td><code>cairn/redact.py</code></td>
+<td>407</td>
+<td>secret scrubber</td>
+</tr>
+<tr>
+<td><code>cairn/turn_hook.py</code>, <code>stop_hook.py</code>,
+<code>prompt_hook.py</code></td>
+<td>1,023, 128, 30</td>
+<td>Claude Code hooks</td>
+</tr>
+<tr>
+<td><code>cairn/garden.py</code>, <code>dashboard.py</code></td>
+<td>7,063, 4,473</td>
+<td>Garden routes and the origin guard, read in part</td>
+</tr>
+<tr>
+<td><code>tests/test_recall_context.py</code>,
+<code>test_void_audit.py</code>,
+<code>test_supersede_zero_mutation.py</code></td>
+<td>166, 234, 266</td>
+<td>tests read</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read in part or by header: <code>cairn/project_review.py</code>,
+<code>cairn/pending.py</code>, <code>cairn/book.py</code>,
+<code>cairn/index.py</code>, <code>cairn/backends/embed.py</code>,
+<code>cairn/capture.py</code>, <code>cairn/importer.py</code>,
+<code>cairn/codex_*.py</code>, <code>cairn/antigravity_hook.py</code>,
+<code>cairn/workspace_host.py</code>,
+<code>tests/test_mcp_read.py</code>,
+<code>tests/test_relation_annotations.py</code>,
+<code>tests/test_orient_scope.py</code>. Not read: the Workspace bundle
+under <code>cairn/assets/workspace/1.5.0</code> beyond
+<code>m2d_memory.py</code>, <code>cairn/accounts.py</code>, the
+dashboard and Garden JavaScript, <code>install.ps1</code> and
+<code>install.sh</code>.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git rev-parse 'v0.4.4^{commit}'</code> resolves to
+<code>d9188ac</code>; <code>git diff --stat d9188ac 29e3bac</code> — one
+file, <code>README.md</code>, 3 insertions and 3 deletions.</li>
+<li><code>git grep -n -E "UPDATE nodes" -- cairn ':!cairn/assets'</code>
+— the lines that set <code>status='void'</code> are
+<code>cairn/vault.py:1482</code>, <code>cairn/__main__.py:224</code> and
+<code>cairn/backfill.py:242</code>, <code>:246</code>; the rest set
+embedding, community, coordinates, last injection, importance, gist,
+flag, tier or stability.</li>
+<li><code>git grep -n -i -E 'tombstone|denylist|blocklist|never_again|rejected_value|forget' -- cairn ':!cairn/assets'</code>
+— no value-keyed record; the hits are tag-display lists and comments.
+Control: <code>git grep -c -E "status='void'" -- cairn/vault.py</code> —
+1.</li>
+<li><code>git grep -n -F 'stance:' -- cairn ':!cairn/assets'</code> —
+the writer at <code>cairn/distill.py:109</code> and machine-tag prefix
+lists in <code>book.py</code>, <code>garden.py</code> and
+<code>dashboard.py</code>; no read filters on it.</li>
+<li><code>git grep -n -E 'trust *[&lt;&gt;=!]|\.trust|"trust"|trust=' -- cairn ':!cairn/assets'</code>
+— the importance rule at <code>cairn/vault.py:1267</code>, the insert,
+and unrelated <code>trust</code> keys in <code>work_status.py</code> and
+<code>garden.py</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until|event_time|bitemporal|invalid_at|effective_(from|at)|applies-after' -- cairn ':!cairn/assets'</code>
+— <code>event_time</code> in the Codex readers is the message time
+written as the node <code>timestamp</code>; <code>applies-after</code>
+is a relation tag; no validity column.</li>
+<li><code>git grep -n -E 'fetch_pack\(' -- cairn ':!cairn/assets'</code>
+— two callers, <code>cairn/mcp_server.py:520</code> with an account and
+<code>cairn/__main__.py:1121</code> without.</li>
+<li><code>git grep -n -E 'registry\.act\(|[^_a-z]act\(|isatty' -- cairn ':!cairn/assets'</code>
+— <code>act</code> is called at <code>cairn/garden.py:1466</code> only;
+the two <code>isatty</code> checks at
+<code>cairn/__main__.py:1612</code> and <code>:3064</code> are outside
+the review paths.</li>
+<li><code>git grep -n -E '_PLEASANTRY|_HARNESS_USER' -- . ':!cairn/assets'</code>
+— the two definitions at <code>cairn/turn_hook.py:52</code> and
+<code>:62</code>, no use. Control:
+<code>grep -c '_salient(' cairn/turn_hook.py</code> — 4.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@inproceedings|doi\.org|CITATION' -- . ':!cairn/assets'</code>
+— arXiv ids appear only in comments citing other work,
+<code>eval_rotation.py:8</code> and <code>cairn/inject.py:42</code>; no
+project paper. Control: <code>grep -c -i 'patent' NOTICE</code> —
+1.</li>
+<li><code>git grep -c -E '^[[:space:]]*def test_' -- 'tests/*.py'</code>
+— 1,087 in 90 files; the same pattern over <code>test_deep.py</code> and
+<code>test_multi_agent.py</code> matches nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/CairnRemembers/cairn/commit/29e3bac8670d5e6571860ec54d88bcd37e60ec2e"><code class="commit-id" title="29e3bac8670d5e6571860ec54d88bcd37e60ec2e">29e3bac8…</code></a>
+— first report, at the commit dated 11 December 2026: the
+<code>v0.4.4</code> tag plus one README commit, checked by diff. Two
+marks, <code>audit_log</code> and <code>negative_eval</code>;
+<code>scope_enforced</code> and <code>human_review</code> are withheld
+with the reasons in <a href="#9-reliability-safety-and-trust">section
+9</a>. Screened before reading: two auto-run surfaces,
+<code>.cursorrules</code> and <code>server.json</code> launching a
+<code>uvx</code> package, one unpinned <code>pyproject.toml</code>, and
+three files addressed to agents, read as data. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

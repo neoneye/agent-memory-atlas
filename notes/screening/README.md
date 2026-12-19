@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1077 of 1078 screened at the report's current pin.**
+**Progress: 1078 of 1079 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 524 |
+| Repositories with an auto-run surface (`RUNS`) | 525 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 478 |
 | Repositories with build-time execution (`EXEC`) | 765 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -97,6 +97,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`browsentic`](../../content/systems/browsentic.md) | `server.json` |
 | [`buzz`](../../content/systems/buzz.md) | `.vscode/settings.json` |
 | [`byterover`](../../content/systems/byterover.md) | `.claude/settings.json`, `.github/copilot-instructions.md`, `.gitmodules` |
+| [`cairn-remembers`](../../content/systems/cairn-remembers.md) | `.cursorrules`, `server.json` |
 | [`cairntir`](../../content/systems/cairntir.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `.codex/config.toml`, `.cursor/mcp.json`, `.cursor/rules/`, `.mcp.json`, `.vscode/settings.json` |
 | [`carrymem`](../../content/systems/carrymem.md) | `server.json`, `smithery.yaml` |
 | [`cartographer`](../../content/systems/cartographer.md) | `server.json` |

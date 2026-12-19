@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1078 reports.**
+**This page covers all 1079 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10104,3 +10104,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider; 16,998 lines of Rust in six crates and 3,328 lines of integration tests; 11 commits by one author from 24 August to 15 December 2026, each release one large commit, version 6.0.0. 210 test attributes, and a workflow that runs them with clippy and two MCP smoke scripts on Windows and Linux. The packaged build is Windows x64. The only usage evidence is the author's count from one room, with no committed data. No paper.
 - Study when: several coding agents share one repository and you want search to learn from what was opened and used without a model in the write path.
 - Do not copy when: a goal or a memory must be approved by a person, agents must not read or retract each other's notes, or more than one user shares the store.
+
+### [`cairn-remembers`](../systems/cairn-remembers/)
+- Best idea: **immutability is enforced by the database, not by convention.** A `BEFORE UPDATE` trigger freezes every column outside a named mutable set, new columns included, a `BEFORE DELETE` trigger refuses every delete, and an identity table defeats `INSERT OR REPLACE`; the only state change, `void`, writes an audit node in its own transaction and rolls back if that fails (`cairn/vault.py:599-726`, `:1480-1503`).
+- Second idea: one write gate scrubs every text field for secrets and fails closed, storing a suppression marker when the scrubber cannot load (`cairn/vault.py:1346-1381`).
+- Biggest risk: **nothing can be forgotten.** A void keeps the text, gist and embedding; a consolidated insight keeps the gists of members voided after it was written; and `cairn_wander` returns voided gists until the next edge rebuild (`cairn/consolidate.py:204-229`, `cairn/retrieve.py:306-318`).
+- Second risk: one vault spans every account and project on the machine, the account filter is an optional argument on one MCP tool, and search, recent, logs, wander and hook injection read everything (`cairn/retrieval_scope.py:6-20`, `cairn/inject.py:308-313`).
+- Most reusable component: `_node_guard_sql` with the `node_identities` table, a drop-in pattern for making an SQLite table append-only against later code (`cairn/vault.py:599-726`).
+- Maturity impression: Business Source License 1.1, MIT from 8 July 2030 or four years per version; a provisional patent application in `NOTICE`. 38,025 lines of Python under `cairn`, plus a bundled 30,875-line Workspace; 57 commits by one author from 12 July to 11 December 2026, version 0.4.4. 1,087 test functions run by CI on Windows and Ubuntu. No retrieval benchmark and no paper.
+- Study when: one developer wants a lossless shared record of every coding agent's turns with model-free writes and a provable append-only store.
+- Do not copy when: captured text must be erasable, accounts or projects must be kept apart without the model choosing to, or a business will roll it out to a team without a commercial licence.
