@@ -30266,45 +30266,53 @@ higher-confidence write can overwrite</td>
 <tr>
 <td><a href="../systems/mnemo/"><code>mnemo</code></a></td>
 <td>A memories row of at most 5,000 characters with category, tags,
-source, a context_type of six kinds, an importance float, an optional
-subject, and valid_from, valid_to and superseded_by columns; an
-LLM-extracted entity graph beside it</td>
+source, a context_type of six kinds, an importance float, a confidence
+float, an optional subject, and valid_from, valid_to and superseded_by
+columns; an LLM-extracted entity graph beside it</td>
 <td>One SQLite file in WAL mode with an FTS5 index kept by triggers and
 a sqlite-vec table; one file for the shared default namespace and one
-per user under subs/ in multi-user mode</td>
+per user under subs/ in multi-user mode; optional AES-256-GCM encryption
+of content, tags, source, subject and hash columns, which empties the
+FTS index and the graph</td>
 <td>FTS5 BM25 in phrase, AND, OR tiers fused with sqlite-vec cosine by
 RRF, weighted with recency half-life, access frequency and importance,
 then a cross-encoder rerank; current, unarchived rows only</td>
 <td>Explicit tool calls. add_memory inserts after a non-blocking
 duplicate warning; capture returns the existing id when word overlap
 with the top FTS hit reaches 0.92, and otherwise compresses the text
-through an LLM before inserting</td>
+through an LLM before inserting. The CLI core refuses four
+prompt-injection patterns and redacts secrets first</td>
 <td>Update closes the row with valid_to and superseded_by and inserts a
-successor under a new id; delete sets valid_to and removes the vector;
-import with mode replace hard-deletes every row. No tombstone</td>
+successor under a new id; delete, and the CLI's forget --hard, set
+valid_to and remove the vector; import with mode replace hard-deletes
+every row. No tombstone</td>
 <td>Physical in the MCP server: one SQLite file per authenticated
 namespace in multi mode, one shared file otherwise. The subject column
-and its predicate exist only on the CLI core's search and fetch, and an
-omitted subject reads everything</td>
-<td>An HTTP MCP server with eleven granular memory tools, a deprecated
-composite memory tool and a config tool; a Claude Code plugin whose
-SessionStart hook prints a nudge; six skills; a mnemo CLI for capture,
-recall, reflect, fetch and standing pages</td>
+and its predicate exist only on the CLI core, which opens the server's
+default file unless --db names another, and an omitted subject reads
+everything</td>
+<td>An MCP server over Streamable HTTP or stdio with eleven granular
+memory tools, a deprecated composite memory tool and a config tool; a
+Claude Code plugin that connects to a running HTTP instance and whose
+SessionStart hook prints a nudge; five skills; a mnemo CLI for capture,
+recall, reflect, fetch, forget, timeline, graph and standing pages</td>
 <td>Fire-and-forget asyncio tasks per write score importance and extract
 entities; every hundredth capture triggers an archive sweep by age times
 one minus importance</td>
 <td>None. Importance, context_type and archived_at rank or retire rows;
-nothing marks a memory unverified or rejected. The CLI core redacts
-secrets and emails on write and on read</td>
+the CLI core writes a confidence of 0.7 for web sources, and no read
+filters or ranks on it. The CLI core redacts secrets and emails on write
+and on read</td>
 <td>Supersession in one UPDATE ... RETURNING guarded by valid_to IS
 NULL, with a race test that fails if the guard is removed; one column
 tuple shared by export, import and the schema; an embedding-identity
 stamp that refuses a model change rather than mixing vector spaces</td>
-<td>The memory_audit table, the extracted supersedes list and the
-temporal_supersession settings have no consumer; delete leaves the text
-readable through history and export; capture can swallow a one-word
-correction as a duplicate; the plugin manifest launches a stdio server
-the entry point no longer provides</td>
+<td>The memory_audit table, the extracted supersedes list, the
+temporal_supersession settings and the confidence column have no
+consumer; delete and forget --hard leave the text readable through
+history and export; capture can swallow a one-word correction as a
+duplicate; the injection screen and redaction run on the CLI surface
+only</td>
 </tr>
 <tr>
 <td><a href="../systems/mnemon/"><code>mnemon</code></a></td>

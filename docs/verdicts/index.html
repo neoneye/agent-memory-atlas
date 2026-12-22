@@ -30168,10 +30168,10 @@ mid-call and asserts one live row and an intact chain.</li>
 back elsewhere.</strong> <code>delete</code> sets <code>valid_to</code>
 and keeps the content; <code>history_for_entity</code> returns closed
 rows by design and <code>export_jsonl</code> selects every row, so a
-memory the user asked to forget is still returned by two agent
-tools.</li>
+memory the user asked to forget is still returned by two agent tools,
+and the CLI's <code>forget --hard</code> is the same soft close.</li>
 <li>Most reusable component: the embedding-identity guard in
-<code>src/mnemo/db.py:330-416</code> — stamp model and dimension into
+<code>src/mnemo/db.py:907-996</code> — stamp model and dimension into
 <code>store_meta</code>, refuse a mismatch at open, and drop only the
 vectors when a reindex is requested.</li>
 <li>Second risk: <strong>capture can discard a correction as a
@@ -30179,14 +30179,16 @@ duplicate.</strong> The probe is FTS over the first ten words scored by
 word-set overlap, and at 0.92 <code>capture</code> returns the old id
 without writing, so a one-word change to a long sentence is reported as
 <code>deduplicated</code>.</li>
-<li>Maturity impression: Apache-2.0 with MIT portions, 9,373 lines of
-Python under <code>src/</code>, 1,178 commits on main by 9 contributor
+<li>Maturity impression: Apache-2.0 with MIT portions, 13,850 lines of
+Python under <code>src/</code>, 1,410 commits on main by 9 contributor
 identities, most of them automation, since 12 February 2026. One mark,
-<code>negative_eval</code>, on scoped-recall and current-view exclusions
-with positive controls; 979 pytest functions run in CI.
-<code>memory_audit</code>, the extracted <code>supersedes</code> list
-and the supersession settings have no consumer, and no benchmark result
-is committed.</li>
+<code>negative_eval</code>, on scoped-recall, wrong-subject forget and
+current-view exclusions with positive controls; 1,274 pytest functions
+run in CI. <code>memory_audit</code>, the extracted
+<code>supersedes</code> list, the supersession settings and the
+<code>confidence</code> column have no consumer. Committed LoCoMo and
+LongMemEval retrieval results measure the FTS-only CLI core, not the MCP
+server.</li>
 <li>Study when: you want a single-file SQLite MCP memory with hybrid
 recall, or a worked example of transaction-safe supersession and the
 tests that pin it.</li>

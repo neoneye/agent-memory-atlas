@@ -350,7 +350,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`mind-mem`](../../content/systems/mind-mem.md) | `.cursorrules`, `.githooks/`, `.github/copilot-instructions.md`, `hooks/`, `hooks/hooks.json` |
 | [`mindreader`](../../content/systems/mindreader.md) | `mcp.json` |
 | [`mirix`](../../content/systems/mirix.md) | `.cursorrules`, `.vscode/settings.json` |
-| [`mnemo`](../../content/systems/mnemo.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json`, `server.json`, `smithery.yaml` |
+| [`mnemo`](../../content/systems/mnemo.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json`, `server.json` |
 | [`mnemonic`](../../content/systems/mnemonic.md) | `.devcontainer/devcontainer.json`, `.github/copilot-instructions.md`, `.opencode/` |
 | [`mnemopi`](../../content/systems/mnemopi.md) | `.gitattributes` |
 | [`mnemosyne`](../../content/systems/mnemosyne.md) | `.githooks/` |
