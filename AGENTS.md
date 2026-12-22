@@ -81,7 +81,8 @@ you are borrowing.
 ## Job 2 — You are extending the atlas itself
 
 Five skills under `.agents/skills/`. Follow the matching one; do not do the work
-freehand:
+freehand. Claude Code looks in `.claude/skills/`, which holds a link to each skill;
+a new skill needs one too:
 
 - **`screen-repository`** — run `python3 scripts/screen_repo.py <path>` before
   reading or running anything from a checkout. Reports auto-executing hooks,
