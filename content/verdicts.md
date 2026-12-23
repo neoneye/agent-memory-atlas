@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1091 reports.**
+**This page covers all 1092 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -3137,6 +3137,15 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, 2,822 lines of Python on master and 3,748 on omega, 94 commits since 11 August 2026, no tests and no manifest. Zero marks, assessed against all seven at the pin and on the overlay: the provenance label and truth value filter nothing, `forget` is a hard delete, and the append-only history drops repeated identical tool calls. A Springer chapter is cited as in press with no DOI.
 - Study when: you want the smallest legible example of an agent that writes its own context management, or a memory budget that forces consolidation instead of trimming.
 - Do not copy when: anything derived from memory must follow a correction, or the agent should not hold a general shell over its own harness.
+
+### [`codegraph`](../systems/codegraph/)
+
+- Best idea: **a freshness gate at the edge of every answer, hashing bytes rather than trusting metadata.** Each read tool returns the files it used on an internal property; once the watcher has degraded, `validateAnswerFiles` re-hashes them against `files.content_hash` and refuses the whole answer if any changed or vanished, naming them. Past 200 files, 8 MiB or 250 ms the rest are reported unchecked, never fresh, and refused source stays out of the session's dedup record.
+- Second idea: **drift measured as a set difference, with a control.** `docs/benchmarks/index-drift-cg33.md` compares a long-lived index with a rebuild as `(source, target, kind)` triples — 4.3% wrong where a row count showed +0.7% — after proving rebuild-against-rebuild differs by nothing. The rebind fix it led to has a kill switch, and the convergence suite is required to fail under it.
+- Biggest risk: **the gate only runs in the failure state.** A watcher disabled by `CODEGRAPH_NO_WATCH=1` or on a WSL2 `/mnt` drive is inactive, not degraded, so answers there carry no banner and no hash check, and the prompt hook with no daemon running injects source from a read-only, never-synced index with the note to treat it as already read. The README says the index is never stale.
+- Maturity impression: MIT, about 233,000 lines of TypeScript and 147,000 of Rust, 2,159 commits since 18 January 2026, 11,294 Vitest cases of which the release workflow runs the kernel files. One mark, `negative_eval`, for a stale-refusal case and a secret-redaction case that each serve a control beside what they withhold.
+- Study when: you serve a derived index to an agent and need to say when an answer may no longer match the source it quotes.
+- Do not copy when: the agent needs to remember anything it learned. Nothing here stores an assertion; every row is extracted from code and deleted when the file is.
 
 ### [`tycho`](../systems/tycho/)
 

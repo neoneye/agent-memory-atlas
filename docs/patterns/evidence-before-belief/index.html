@@ -600,6 +600,18 @@ to blob with HEAD and the working file
 or a commit and path, never a copy. A stale finding is labelled and
 ranked last, not withheld, and <code>verified</code> is a flag on the
 CLI the agent can run (<code>trace_memory/cli.py:225-226</code>).</p>
+<p><a href="../../systems/codegraph/">CodeGraph</a> checks every answer
+against the bytes it was extracted from, and refuses rather than labels.
+Each read tool hands back the files it used, and
+<code>validateAnswerFiles</code> re-hashes them against
+<code>files.content_hash</code>; a changed, missing or out-of-root file
+refuses the whole answer, and files past a 200-file, 8 MiB or 250 ms
+budget are reported unchecked rather than passed
+(<code>src/mcp/answer-freshness.ts:18-66</code>). The check runs only
+once the file watcher has degraded (<code>src/mcp/tools.ts:3473</code>).
+A watcher switched off by policy counts as inactive, not degraded, so
+those answers are served with no check at all
+(<code>src/index.ts:2185-2191</code>).</p>
 <p><a href="../../systems/afair/">afair</a> asks its extractor for a
 quote and refuses the edge when the quote is not in the text. The
 canonicaliser normalises case and whitespace, requires at least ten

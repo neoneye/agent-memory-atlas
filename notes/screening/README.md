@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1090 of 1091 screened at the report's current pin.**
+**Progress: 1091 of 1092 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 529 |
+| Repositories with an auto-run surface (`RUNS`) | 530 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 481 |
-| Repositories with build-time execution (`EXEC`) | 772 |
+| Repositories with build-time execution (`EXEC`) | 773 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 12 |
 | Repositories that could not be screened | 0 |
 
@@ -117,6 +117,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`claudest`](../../content/systems/claudest.md) | `.claude-plugin/`, `plugins/claude-claw/.claude-plugin/plugin.json`, `plugins/claude-coding/.claude-plugin/plugin.json`, `plugins/claude-content/.claude-plugin/plugin.json`, `plugins/claude-memory/.claude-plugin/plugin.json`, `plugins/claude-memory/hooks/`, `plugins/claude-memory/hooks/hooks.json`, `plugins/claude-research/.claude-plugin/plugin.json` |
 | [`claudinio-brain`](../../content/systems/claudinio-brain.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
 | [`clickhouse-loom`](../../content/systems/clickhouse-loom.md) | `.claude-plugin/`, `.claude/hooks/`, `.claude/settings.json`, `.devcontainer/devcontainer.json`, `integrations/claude-code-plugin/.claude-plugin/plugin.json`, `integrations/claude-code-plugin/.mcp.json`, `integrations/claude-code-plugin/hooks/`, `integrations/claude-code-plugin/hooks/hooks.json` |
+| [`codegraph`](../../content/systems/codegraph.md) | `.cursor/rules/` |
 | [`codemem`](../../content/systems/codemem.md) | `.claude-plugin/`, `.opencode/`, `opencode.jsonc`, `plugins/claude/.claude-plugin/plugin.json`, `plugins/claude/hooks/`, `plugins/claude/hooks/hooks.json` |
 | [`cogiforge`](../../content/systems/cogiforge.md) | `.claude-plugin/`, `.claude/settings.json`, `.githooks/`, `plugin/.claude-plugin/plugin.json` |
 | [`cognee`](../../content/systems/cognee.md) | `.devcontainer/devcontainer.json` |

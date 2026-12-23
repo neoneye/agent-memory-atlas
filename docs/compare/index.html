@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1091, generated from each report's frontmatter —
+1092, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1091, generated from each report's frontmatter —
+1092, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1091, generated from each report's frontmatter —
+1092, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1091, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1092, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1091, generated from each report's frontmatter —
+1092, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1091 systems by the seven mechanisms
+filters all 1092 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -7791,6 +7791,63 @@ file they touch</td>
 sessions for two clients write into each other's journals; raw
 transcripts with tool output are pushed with git add -A and no filter;
 recall is a prompt; no tests</td>
+</tr>
+<tr>
+<td><a href="../systems/codegraph/"><code>codegraph</code></a></td>
+<td>A node (function, class, method, route, config key) or an edge
+(calls, imports, extends, references, navigates) extracted from source,
+keyed by <code>sha256(filePath:kind:name:line)</code>, with a
+<code>files</code> row holding the SHA-256 of the bytes it was extracted
+from</td>
+<td>One SQLite file per project at <code>.codegraph/codegraph.db</code>
+(<code>.codegraph-wsl</code> under WSL), with FTS5 over names,
+signatures and docstrings; a viewer writes saved trails as JSON under
+<code>.codegraph/ui/trails/</code></td>
+<td>FTS5 and name-segment lookup to seed symbols, then graph traversal
+for callers, callees, impact and flows; <code>codegraph_explore</code>
+returns verbatim source grouped by file with call paths and a
+blast-radius summary. No embeddings</td>
+<td>Extraction only: a Rust tree-sitter kernel or a portable WASM path
+parses files into nodes and edges, then a resolution pass binds
+references. A watcher syncs changed files after a 2-second quiet window;
+opt-in git hooks run <code>codegraph sync</code> after commit, merge and
+checkout</td>
+<td>Re-extracting a file deletes its nodes, cascading to every edge in
+or out, then re-inserts; incoming edges from unchanged files are
+snapshotted and re-pointed. A sync that changes the definitions of a
+name re-resolves edges to that name in unchanged files. Deleted files
+are removed outright; no record of a removed value</td>
+<td>A physical partition: one database per project root, with no scope
+key on a row. <code>projectPath</code> lets a session read any indexed
+project; a path inside a sensitive home folder is refused, and path
+reads are confined to the project root, symlinks included</td>
+<td>An MCP server (stdio, or a per-project daemon behind a proxy)
+exposing <code>codegraph_explore</code> by default and seven more tools
+on request, a CLI, a library, a local web viewer, an installer that
+configures some ten agents, and an opt-in prompt hook that injects an
+explore result into Claude Code and Codex prompts</td>
+<td>The watcher and its debounced sync; a catch-up sync each time a
+server opens a project; no scheduled pass rewrites the store, and a full
+rebuild is the user's <code>codegraph index</code></td>
+<td>Freshness only. Pending files from the watcher are named in a banner
+on answers that mention them; once the watcher degrades, every answer's
+contributing files are re-hashed and any change or deletion refuses the
+whole answer. A policy-disabled watcher, and the prompt hook with no
+daemon running, get neither check. Edge <code>provenance</code> labels
+synthesized edges as <code>heuristic</code>, which agent-facing reads
+mark but do not exclude</td>
+<td>A last-mile freshness gate that hashes bytes rather than trusting
+mtime, refuses rather than serving a partial check past its 200-file, 8
+MiB or 250 ms budget, and keeps refused source out of the session's
+dedup history; a committed measurement of incremental-sync drift against
+a full rebuild, with a fix and a test suite that must fail under its own
+kill switch</td>
+<td>The README says the index is never stale, while the hash gate runs
+only once the watcher has degraded; under
+<code>CODEGRAPH_NO_WATCH=1</code>, on a WSL2 <code>/mnt</code> drive, or
+through the prompt hook's own explore, answers reach the agent with no
+freshness check. The prompt hook tells the model to treat injected
+source as already read</td>
 </tr>
 <tr>
 <td><a href="../systems/codemem/"><code>codemem</code></a></td>
@@ -50385,7 +50442,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>105 of 1091:</em> <a
+<p><em>105 of 1092:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/agentnavi/"><code>agentnavi</code></a>, <a
@@ -50494,7 +50551,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>283 of 1091:</em> <a
+<p><em>283 of 1092:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
@@ -50789,7 +50846,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>193 of 1091:</em> <a
+<p><em>193 of 1092:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -50995,7 +51052,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>503 of 1091:</em> <a
+<p><em>503 of 1092:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -51524,7 +51581,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>372 of 1091:</em> <a
+<p><em>372 of 1092:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -51913,7 +51970,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>137 of 1091:</em> <a
+<p><em>137 of 1092:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -52055,7 +52112,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>753 of 1091:</em> <a
+<p><em>754 of 1092:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -52182,6 +52239,7 @@ href="../systems/claude-total-memory/"><code>claude-total-memory</code></a>,
 <a href="../systems/clawmem/"><code>clawmem</code></a>, <a
 href="../systems/clickhouse-loom/"><code>clickhouse-loom</code></a>, <a
 href="../systems/clio/"><code>clio</code></a>, <a
+href="../systems/codegraph/"><code>codegraph</code></a>, <a
 href="../systems/codewiki-plus/"><code>codewiki-plus</code></a>, <a
 href="../systems/codex-dev-mcp-suite/"><code>codex-dev-mcp-suite</code></a>,
 <a href="../systems/coding-os/"><code>coding-os</code></a>, <a
@@ -52855,8 +52913,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-753 repositories of
-1091 assert that particular material must
+754 repositories of
+1092 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -52929,7 +52987,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1091 is the real figure for the second kind, and
+of 1092 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

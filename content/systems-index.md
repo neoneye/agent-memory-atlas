@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **1091 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **1092 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -200,6 +200,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/clio/"><span class="az-id">CLIO</span><span class="az-what">Corroboration tiers in pure Perl</span><code class="az-repo">SyntheticAutonomicMind/CLIO</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/clm-mem/"><span class="az-id">clm-mem</span><span class="az-what">Self-tagged context with a deterministic evictor</span><code class="az-repo">GentianLine/clm-mem</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/cloud-alter-ego/"><span class="az-id">Cloud Alter Ego</span><span class="az-what">Hook-written journals synced through Git</span><code class="az-repo">SebastiaanBoon/cloud-alter-ego</code><span class="az-caps"></span></a></li>
+<li><a class="az-row" href="../systems/codegraph/"><span class="az-id">CodeGraph</span><span class="az-what">A code index that refuses to answer from files it can prove changed</span><code class="az-repo">colbymchenry/codegraph</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/codemem/"><span class="az-id">codemem</span><span class="az-what">The flag that could disable the read boundary is typed out of the caller&#x27;s reach</span><code class="az-repo">kunickiaj/codemem</code><span class="az-caps"><span class="az-cap">Scope enforced</span></span></a></li>
 <li><a class="az-row" href="../systems/codewiki-plus/"><span class="az-id">CodeWiki-Plus</span><span class="az-what">Repository knowledge base</span><code class="az-repo">mambo-wang/CodeWiki-Plus</code><span class="az-caps"><span class="az-cap">Trust state</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/coding-os/"><span class="az-id">coding-os</span><span class="az-what">A coding-agent kernel whose memory is committed Markdown notes that the harness&#x27;s own writer fills</span><code class="az-repo">kouroshez/coding-os</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
