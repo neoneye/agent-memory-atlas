@@ -12018,15 +12018,18 @@ bodies into the system prompt at boot and recalls the rest per turn. A
 committed benchmark has a memory-off arm; a fact forgotten mid-session
 persists in text that already carried it.</p>
 <p><strong><a href="../systems/remem/">remem</a> returns no claim at all
-when two surviving claims refute each other.</strong> A local-first Rust
-memory server over SQLite for Claude Code and the Codex CLI, its
-read-side CurrentTruth projection is deterministic, never writes, and
-answers a refutes conflict with <code>claim: None</code>,
+when two surviving claims refute each other, and tells its agent how to
+approve its own candidates.</strong> A local-first Rust memory server
+over SQLite for Claude Code and the Codex CLI, its read-side
+CurrentTruth projection is deterministic, never writes, and answers a
+refutes conflict with <code>claim: None</code>,
 <code>validity: Contradicted</code> and both claims as evidence, under
-the comment 'never silently pick a side'. Captured events become
-candidates defaulting to <code>pending_review</code>, behind a review
-queue reachable from a terminal command the agent's own tool surface
-does not carry.</p>
+the comment 'never silently pick a side'; the context bundle then drops
+both memories. Value-keyed suppressions on a topic key, entity or phrase
+hide matching memories from every read and from the dream pass.
+Candidates wait in <code>pending_review</code>, and the shipped Codex
+skill directs the agent to run <code>remem review approve</code> with an
+optional citation of the user's confirming message.</p>
 <p><strong><a href="../systems/remem-mcp/">remem-mcp</a> refuses a
 capture whose redacted content hash matches a rejected row, and returns
 the stored reason.</strong> A local-first TypeScript MCP memory server

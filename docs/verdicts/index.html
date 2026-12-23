@@ -24946,41 +24946,37 @@ survivor, explicit supersedes, better evidence tier, most recent — and
 when two survivors are joined by a refutes relation it stops:
 <code>claim: None</code>, <code>validity: Contradicted</code>, both
 claims returned as <code>conflicting_claims</code>,
-<code>selected_reason: UnresolvedConflict</code>. The comment above it
-is the whole policy in nine words. Every projection carries the reason
-its winner won, so the choice can be argued with rather than
-inferred.</li>
-<li>Biggest risk: <strong>the per-write log has exactly the content an
-audit wants and two paths that rewrite it.</strong>
-<code>memory_operation_log</code> records the actor, the planner
-version, the reason a write became add/update/noop/defer, and the ids it
-superseded and conflicted with — and <code>scope_cleanup/plan.rs</code>
-and <code>receipt.rs</code> both <code>UPDATE</code> rows after the fact
-to attach an activation id and a receipt. The table that is append-only,
-<code>context_bundle_audits</code>, audits injections rather than
-mutations.</li>
-<li>Most reusable component: <code>src/truth/types.rs</code>. Four small
-enums that carry the design — <code>ValidityState</code>,
-<code>RetentionState</code> (whose comment reads
-<em>"<code>Archived</code> does not mean false"</em>),
-<code>ClaimRelationKind</code> with <code>Refutes</code> beside
-<code>Supersedes</code>, and <code>TruthSelectionReason</code>. Most of
-the value here is in keeping retention and truth on separate axes and
-writing the distinction into the type.</li>
-<li>Maturity impression: MIT, Rust over SQLite at roughly 2,400 files,
-reaching agents through Claude Code and Codex hooks, MCP, a CLI and a
-localhost REST API; CI, a committed <code>eval/</code> harness and a
-benchmark, neither run for this reading. Five marks —
+<code>selected_reason: UnresolvedConflict</code>, and
+<code>abstained_memory_ids</code> removes both memories from the bundle.
+Every projection carries the reason its winner won, so the choice can be
+argued with rather than inferred.</li>
+<li>Biggest risk: <strong>the review queue's verb is on the agent's
+instructions.</strong> Candidates default to <code>pending_review</code>
+in the column, and the Codex plugin's <code>SKILL.md</code> tells the
+agent to run
+<code>remem review approve &lt;id&gt; --confirmed-by-event &lt;event_id&gt;</code>.
+The citation is checked when given — a user prompt in the same project,
+within two hours, at most 20 candidates per message — and the module
+header concedes it shows the user said something, <em>"not which
+candidates they meant."</em> An approval without it goes through.</li>
+<li>Most reusable component: <code>src/memory/suppression.rs</code>. One
+<code>memory_policy_filter_sql</code> keyed on a memory id, a topic key,
+an entity or a phrase, composed into the context, search, store and
+dream-candidate reads, so a value the user suppressed stays out even
+when it is extracted again and the consolidation pass cannot merge it
+back.</li>
+<li>Maturity impression: MIT, Rust over SQLCipher-encrypted SQLite,
+406,283 lines and 4,732 test functions, reaching agents through Claude
+Code and Codex hooks, MCP, a CLI and a token-gated localhost REST API;
+nothing was run for this reading. Six marks — <code>tombstone</code>,
 <code>trust_state</code>, <code>bitemporal</code>,
-<code>scope_enforced</code>, <code>human_review</code>,
-<code>negative_eval</code>. <code>human_review</code> rests on reach:
-candidates default to <code>pending_review</code> in the column, the
-queue is drained by <code>remem review</code>, and a grep of the MCP
-surface for a review or approve verb returns nothing.</li>
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>. <code>human_review</code> is withheld
+because the shipped skill points the producing agent at the approve
+verb.</li>
 <li>Study when: you are deciding what a memory system should return when
-its evidence does not settle the question — or when you want a worked
-example of a review status defaulted in the schema rather than at a call
-site.</li>
+its evidence does not settle the question, or how a suppression keyed on
+a value can follow that value through every read.</li>
 </ul>
 <h3 id="enquire-mcp"><a
 href="../systems/enquire-mcp/"><code>enquire-mcp</code></a></h3>

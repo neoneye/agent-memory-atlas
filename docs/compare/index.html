@@ -39872,47 +39872,47 @@ model can set for itself</td>
 </tr>
 <tr>
 <td><a href="../systems/remem/"><code>remem</code></a></td>
-<td>A memory row with an <code>owner_scope</code> and a
-<code>state_key</code>, plus subject/predicate/object facts carrying a
-world-time window; claims are projected over both at read time</td>
-<td>SQLite, with an immutable <code>captured_events</code> evidence
-ledger, <code>memory_edges</code> for typed relations and a versioned
-migration chain</td>
-<td>A retrieval router over lexical and vector arms, assembled into a
-context bundle at SessionStart, with the CurrentTruth projection
-rendered into it</td>
-<td>Captured events become candidates that default to
-<code>pending_review</code>; a planner decides add, update, noop or
-defer and records the decision with its reason in
-<code>memory_operation_log</code></td>
-<td>Supersedes and conflicts are typed edges written by a background
-pass and a graph bridge, carrying evidence ids, a confidence and a
-reason; the projection reads them rather than the writer resolving the
-conflict</td>
-<td><code>owner_scope</code> plus a resolved project set composed into
-the projection query and the fact reads through one shared scope
-helper</td>
-<td>Hooks for Claude Code and the Codex CLI, an MCP server, a CLI, and a
-localhost REST API</td>
+<td>A memory row with an <code>owner_scope</code>, a <code>status</code>
+and a <code>state_key</code>, plus subject/predicate/object facts
+carrying a world-time window; claims are projected over both at read
+time</td>
+<td>SQLCipher-encrypted SQLite with sqlite-vec, an immutable
+<code>captured_events</code> evidence ledger, <code>memory_edges</code>
+for typed relations and a versioned migration chain</td>
+<td>A retrieval router over lexical and vector arms, filtered by status,
+owner scope and value suppressions, assembled into a context bundle at
+SessionStart with the CurrentTruth projection's abstentions removed</td>
+<td>Captured events become candidates in <code>pending_review</code>, or
+<code>quarantined</code> when an instruction pattern matches; approval
+through the CLI or the REST API promotes them, and the planner records
+add, update, noop or defer in <code>memory_operation_log</code></td>
+<td><code>govern_memory</code> moves a memory to rejected, stale or
+deleted under an expected version and logs the transition; supersedes
+and conflicts are typed edges written by a background pass and a graph
+bridge, which the projection reads</td>
+<td><code>owner_scope</code> and <code>owner_key</code> plus a resolved
+project set, composed into the context reads and the projection
+query</td>
+<td>Hooks for Claude Code and the Codex CLI, an MCP server, a CLI, a
+token-gated localhost REST API, and a Codex plugin whose skill tells the
+agent how to review candidates</td>
 <td>A dream pass that detects conflicts and writes pairwise conflict
-edges, session rollups, summarization and a spill queue</td>
-<td><code>ValidityState</code> over Current, Superseded, Contradicted,
-Stale, Expired and Unknown, computed per read; Contradicted returns no
-claim at all, and retention is a separate enum because archival is not
-falsity</td>
+edges, session rollups, summarization, a spill queue, and a 30-day
+cleanup of ephemeral events</td>
+<td>Stored <code>review_status</code> on candidates and
+<code>status</code> on memories, read as filters;
+<code>ValidityState</code> computed per read, where Contradicted
+withholds both claims; value suppressions on the read path</td>
 <td>A projection that refuses to rank two claims that refute each other
-and returns both instead, carrying the reason its winner won when there
-is one; retention and truth kept on separate enums with the distinction
-written into the type; a review status defaulted in the column rather
-than at a call site; and a context audit that stores hashes and counts
-rather than copies of the memories</td>
-<td>The per-write operation log has exactly the content an audit wants
-and two paths that UPDATE it in place; <code>pending_review</code> is
-defaulted independently in four migrations, so a fifth surface has to
-remember; the validity window silently falls back to record time where
-it was never supplied; and the review separation is of surfaces rather
-than of identities, so an operator and an agent sharing a shell are not
-distinguished</td>
+and removes both from the bundle; value-keyed suppressions honoured by
+the background passes as well as the reads; retention and truth kept on
+separate enums; and a governance log that records every status
+transition beside the change</td>
+<td>The shipped Codex skill tells the agent to approve candidates with
+<code>remem review approve</code>, and the citation that marks a human
+confirmation is optional; the agent can reject or stale memories over
+MCP; suppression hides a value without refusing it; and the per-write
+operation log is updated in place</td>
 </tr>
 <tr>
 <td><a href="../systems/rememb/"><code>rememb</code></a></td>
@@ -50331,7 +50331,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>104 of 1090:</em> <a
+<p><em>105 of 1090:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/agentnavi/"><code>agentnavi</code></a>, <a
@@ -50411,6 +50411,7 @@ href="../systems/rck/"><code>rck</code></a>, <a
 href="../systems/re-call/"><code>re-call</code></a>, <a
 href="../systems/recallnest/"><code>recallnest</code></a>, <a
 href="../systems/recollect/"><code>recollect</code></a>, <a
+href="../systems/remem/"><code>remem</code></a>, <a
 href="../systems/remem-mcp/"><code>remem-mcp</code></a>, <a
 href="../systems/repowise/"><code>repowise</code></a>, <a
 href="../systems/resimind/"><code>resimind</code></a>, <a
@@ -51469,7 +51470,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>371 of 1090:</em> <a
+<p><em>372 of 1090:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -51778,6 +51779,7 @@ href="../systems/recall-polign/"><code>recall-polign</code></a>, <a
 href="../systems/recallnest/"><code>recallnest</code></a>, <a
 href="../systems/recallweave/"><code>recallweave</code></a>, <a
 href="../systems/recollect/"><code>recollect</code></a>, <a
+href="../systems/remem/"><code>remem</code></a>, <a
 href="../systems/remembra/"><code>remembra</code></a>, <a
 href="../systems/rememora/"><code>rememora</code></a>, <a
 href="../systems/renor-engine/"><code>renor-engine</code></a>, <a
@@ -51857,7 +51859,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>138 of 1090:</em> <a
+<p><em>137 of 1090:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -51967,7 +51969,6 @@ href="../systems/rainbox/"><code>rainbox</code></a>, <a
 href="../systems/re-call/"><code>re-call</code></a>, <a
 href="../systems/reasonix/"><code>reasonix</code></a>, <a
 href="../systems/recollect/"><code>recollect</code></a>, <a
-href="../systems/remem/"><code>remem</code></a>, <a
 href="../systems/repowise/"><code>repowise</code></a>, <a
 href="../systems/risuai/"><code>risuai</code></a>, <a
 href="../systems/sage-memory/"><code>sage-memory</code></a>, <a

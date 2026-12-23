@@ -18,7 +18,7 @@ Neither counts as screened.
 | Result | Count |
 | --- | ---: |
 | Repositories with an auto-run surface (`RUNS`) | 529 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 480 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 481 |
 | Repositories with build-time execution (`EXEC`) | 772 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -448,7 +448,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`redis-agent-memory-server`](../../content/systems/redis-agent-memory-server.md) | `.devcontainer/devcontainer.json` |
 | [`reflexion`](../../content/systems/reflexion.md) | `.gitmodules` |
 | [`rekal`](../../content/systems/rekal.md) | `.claude-plugin/`, `.gitattributes`, `plugin/.claude-plugin/plugin.json` |
-| [`remem`](../../content/systems/remem.md) |  |
+| [`remem`](../../content/systems/remem.md) | `server.json` |
 | [`remem-mcp`](../../content/systems/remem-mcp.md) | `server.json` |
 | [`rememb`](../../content/systems/rememb.md) | `server.json` |
 | [`remembra`](../../content/systems/remembra.md) | `hooks/`, `server.json` |
