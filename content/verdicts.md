@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1089 reports.**
+**This page covers all 1090 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10214,3 +10214,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, no rider. 105,531 lines of Go outside tests and 1,923 Go test functions in 270 files, with Vitest and Playwright suites, all run by CI on pushes and pull requests. Four commits on 18 and 19 December 2026, an initial public export at v0.1.0-alpha. A `pkg/agent` memory-service client is compiled in and never configured. No benchmark. No paper.
 - Study when: an operator runs standing coding agents and wants their instructions held for review when the agents propose changes, with the proposal editable before it lands.
 - Do not copy when: other agents must be unable to change what a standing agent is told, a skill must apply to a chosen group of agents, or a changed instruction must leave a record of what it said before.
+
+### [`inhabyt`](../systems/inhabyt/)
+- Best idea: **context is fitted to the template the server will render.** `fit` asks Ollama to render the whole chat with `_debug_render_only`, counts it with a tokenizer built from the model's own vocabulary, and drops whole items in a fixed order — the session pair, the oldest recent pair, the lowest-ranked excerpt, the oldest tool step — refusing rather than truncating (`context_window.py:14-30`, `:45-101`).
+- Second idea: recall keeps both speakers, labels the assistant's words as the assistant's, and orders each topic group by turn, so a later correction reads as later (`memory.py:197-228`, `:259-279`).
+- Biggest risk: **a wrong answer cannot be withdrawn.** The `memory` view, the routine learner and the persona all honour a `retracted_answer` event, and nothing in the tree writes one; there is no delete or forget verb either (`agent.py:116-120`, `maintenance.py:47-53`, `persona.py:60-64`).
+- Second risk: the vector cache is keyed on text alone, and every recall worker call re-reads, re-splits and re-indexes the whole profile (`agent.py:181-193`, `memory.py:212-228`).
+- Most reusable component: `Skills.apply_plans` with the maintenance publisher, which binds every derived shortcut and split to the SHA-256 of its source Markdown and publishes a plan only if nothing changed while it was computed (`skills.py:91-114`, `maintenance.py:172-181`).
+- Maturity impression: Apache-2.0, no rider. 4,417 lines of Python in 19 files and a line-anchored source audit under `docs/`. One commit, an initial public release dated 22 December 2026. No test, no CI, no paper; a hand-graded LoCoMo result from a private revision with no committed artifact.
+- Study when: one person wants a local desktop agent that remembers across restarts inside a small context window on one GPU, and is willing to correct its memory by editing files.
+- Do not copy when: a wrong answer must be withdrawn, a memory must be deleted, more than one person shares a store, or retrieval must be reproducible run to run.

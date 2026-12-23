@@ -352,6 +352,18 @@ so the search it pays for reaches no prompt
 <code>plugins/codex/scripts/new-hook.js:49-59</code>). <strong>Measure
 the gate's discrimination, not only its calibration, and check that its
 output arrives.</strong></p>
+<p><a href="../../systems/inhabyt/">Inhabyt</a> gates its deep recall on
+a 600M classifier rather than on the main model. Each turn's cheap
+routes — recent pairs, one session pair, embedding and BM25 excerpts —
+are handed with the request to LiquidAI D1 Omni 600M, and only a
+probability over 0.5 that evidence is missing dispatches the recall
+worker, a full nested model loop over both speakers in every session
+(<code>memory.py:67-80</code>, <code>:88-118</code>,
+<code>agent.py:588-596</code>). The check fails open: an exception is
+logged as <code>evidence_error</code> and the turn proceeds without the
+worker. Every verdict is journalled with its probabilities and timing,
+and the repository commits no measurement of how often the gate
+misses.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Feed the gate turns that plainly need memory and turns that plainly

@@ -190,6 +190,8 @@ the one that matters — is unknown in every case.
 
 [Squish](../../systems/squish-memory/) builds the abstention and loses the gate. Its MCP recall contract drops every result whose rule-based confidence is under 0.60 and answers `NO CONFIDENT MATCH` when nothing is left (`core/retrieval/recall-response.ts:28-61`). The confidence itself does not discriminate on the project's committed fixture: the six misses among 46 golden queries score 0.80 to 0.96, the AUROC against the 40 hits is 0.50, and a constant would calibrate perfectly. The Codex plugin's prompt gate decides whether to search and then spawns `squish context` detached with `stdio: 'ignore'`, so the search it pays for reaches no prompt (`cli/commands/gate.ts:84-93`, `plugins/codex/scripts/new-hook.js:49-59`). **Measure the gate's discrimination, not only its calibration, and check that its output arrives.**
 
+[Inhabyt](../../systems/inhabyt/) gates its deep recall on a 600M classifier rather than on the main model. Each turn's cheap routes — recent pairs, one session pair, embedding and BM25 excerpts — are handed with the request to LiquidAI D1 Omni 600M, and only a probability over 0.5 that evidence is missing dispatches the recall worker, a full nested model loop over both speakers in every session (`memory.py:67-80`, `:88-118`, `agent.py:588-596`). The check fails open: an exception is logged as `evidence_error` and the turn proceeds without the worker. Every verdict is journalled with its probabilities and timing, and the repository commits no measurement of how often the gate misses.
+
 ## Tests to require
 
 - Feed the gate turns that plainly need memory and turns that plainly do not,

@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Linux voice agent keeping
+a SQLite journal, Markdown notes and editable skills, recalled by BM25
+and embeddings into a 10,240-token window.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Inhabyt — Agent Memory Atlas">
+    <meta property="og:description" content="A local Linux voice agent
+keeping a SQLite journal, Markdown notes and editable skills, recalled
+by BM25 and embeddings into a 10,240-token window.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Inhabyt — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Linux voice agent
+keeping a SQLite journal, Markdown notes and editable skills, recalled
+by BM25 and embeddings into a 10,240-token window.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Inhabyt — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Inhabyt",
+      "description": "A local Linux voice agent keeping a SQLite journal, Markdown notes and editable skills, recalled by BM25 and embeddings into a 10,240-token window.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A desktop agent's SQLite journal, recalled
+in ranked excerpts into a 10,240-token window, with a retraction filter
+nothing writes</p>
+          <h1>Inhabyt</h1>
+          <p class="document-deck">A local Linux voice agent keeping a
+SQLite journal, Markdown notes and editable skills, recalled by BM25 and
+embeddings into a 10,240-token window.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/munch2u-a11y/Inhabyt">
+              <span>Source</span>
+              <strong>munch2u-a11y/Inhabyt</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/munch2u-a11y/Inhabyt/commit/2b3b91153d5270307935d2339f038ecabcf96484" title="2b3b91153d5270307935d2339f038ecabcf96484">
+              <span>Analyzed revision</span>
+              <code>2b3b9115…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-23</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/munch2u-a11y--Inhabyt" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>munch2u-a11y--Inhabyt</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with the README; no manifest declares a licence; no
+rider against analysis</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>4,417
+lines of Python in 19 files, a 109-line shell installer and a 16-line
+launcher; 999 lines of Markdown under README.md and docs/, most of it a
+line-anchored source audit</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>One
+commit, 'Initial public release of Inhabyt for Linux', dated 22 December
+2026; docs/sources.md names a private development history (3aa2f21,
+b083ce8) that the repository does not carry</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>None
+committed; .gitignore admits release files by name and keeps test output
+out</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Inhabyt is a local voice and text agent for the Linux desktop, built
+to run Qwen3.5 9B in a 10,240-token window on one consumer GPU. Its
+memory is a per-profile SQLite journal of every exchange, Markdown notes
+and editable skills. Each turn draws a ranked slice of that history into
+the prompt by four separate routes. The notable part is the budgeting:
+excerpts are packed against the token count of Ollama's own rendered
+template and dropped whole. Recall keeps both speakers and source order,
+so a later correction reads as later. The weak part is correction
+itself. The <code>memory</code> view hides any answer that a
+<code>retracted_answer</code> event names, and nothing in the tree
+writes one. Nothing deletes, and the repository commits no tests.</p>
+<p>The README reports 70/100 fresh LoCoMo questions answered fully
+correctly, scored by hand. The run used a private development revision,
+and no result file is committed. No paper is cited.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory here is something that happened, kept as it happened.
+<code>ask</code> journals the user's input as an <code>events</code> row
+before anything else runs, and after the answer it inserts the pair into
+<code>history</code> with an <code>answer</code> event that names the
+turn, the session and the source event (<code>agent.py:531</code>,
+<code>:610-613</code>). Nothing extracts facts from a conversation. Past
+exchanges are evidence that is ranked and shown, never a claim to be
+verified or a belief to be revised.</p>
+<p>Three other kinds of memory sit beside the journal:</p>
+<ul>
+<li><strong>Preferences.</strong> <code>learn_preferences</code> scans
+the user's sentences for explicit wording — <em>"from now on"</em>,
+<em>"I prefer"</em>, <em>"by default"</em> — and skips questions,
+hypotheticals, one-offs and anything mentioning a password or token. A
+match is appended as one line to <code>notes/preferences.md</code>, or
+to <code>notes/style-preferences.md</code> when it is about replies
+(<code>agent.py:385-404</code>). An exact duplicate line is skipped. A
+contradicting one is appended beside it.</li>
+<li><strong>Notes.</strong> The agent's
+<code>remember(topic, note)</code> appends to
+<code>notes/&lt;topic&gt;.md</code>, with the topic reduced to word
+characters and hyphens, and reads the file back to verify
+(<code>agent.py:377-383</code>).</li>
+<li><strong>Skills.</strong> A skill is
+<code>skills/&lt;name&gt;/SKILL.md</code>, a YAML header with a
+description and tool list over a Markdown method
+(<code>skills.py:164-177</code>). During a lesson,
+<code>save_skill</code> stores the user's own teaching request as the
+method and ignores whatever the model drafted
+(<code>skills.py:153-154</code>). A super-tool is a replayable step list
+in the same header, learned only from verified playback or from
+read-only, argument-free steps (<code>skills.py:14-30</code>,
+<code>:288-336</code>).</li>
+</ul>
+<p>A pair can leave the model's view in one way by design. The
+<code>memory</code> view returns <code>NULL</code> as the answer of any
+turn that a <code>retracted_answer</code> event names, and keeps the
+question searchable (<code>agent.py:116-120</code>). Every read path is
+built on that view. Recent dialogue, session recall and the recall
+worker read <code>exchanges</code>, which selects from it
+(<code>agent.py:124-128</code>). Maintenance only learns routines from
+turns whose answer survives (<code>maintenance.py:47-53</code>). The
+persona discards its learned style counts if a retraction postdates the
+last review (<code>persona.py:60-64</code>).</p>
+<p>That state has no producer. <code>retracted_answer</code> appears on
+three lines of Python, all of them reads. Every call to <code>log</code>
+names its kind with a string literal, and no other statement inserts
+into <code>events</code> (Recorded searches). The design was carried
+through every consumer, and no tool, command, button or script at this
+commit records a retraction. A wrong answer stays in recent dialogue
+until it ages out, and stays recallable after that.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — How an exchange reaches a later prompt. Every route reads through the memory view, whose retraction branch has no writer at this commit</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: How an exchange reaches a later prompt. Every route reads through the memory view, whose retraction branch has no writer at this commit
+flowchart TD
+  u[&quot;user input&lt;br/&gt;events: kind user&quot;]
+  u --&gt; pref{&quot;explicit preference,&lt;br/&gt;no secret, not a&lt;br/&gt;question?&quot;}
+  pref --&gt;|&quot;yes&quot;| note[&quot;line appended to&lt;br/&gt;notes/preferences.md&lt;br/&gt;events: preference&quot;]
+  u --&gt; ans[&quot;answer generated&quot;]
+  ans --&gt; h[&quot;history row&lt;br/&gt;events: answer with&lt;br/&gt;turn, session, source&quot;]
+  h --&gt; view{&quot;memory view:&lt;br/&gt;a retracted_answer&lt;br/&gt;event names the turn?&quot;}
+  ret[&quot;retracted_answer&lt;br/&gt;no writer in the tree&quot;] -.-&gt; view
+  view --&gt;|&quot;no&quot;| pair[&quot;question and answer&lt;br/&gt;both readable&quot;]
+  view --&gt;|&quot;yes&quot;| qonly[&quot;question only,&lt;br/&gt;answer NULL&quot;]
+  pair --&gt; routes[&quot;recent page,&lt;br/&gt;one session pair,&lt;br/&gt;older questions&quot;]
+  note --&gt; routes
+  routes --&gt; d1{&quot;D1 600M:&lt;br/&gt;evidence missing?&quot;}
+  d1 --&gt;|&quot;yes&quot;| worker[&quot;recall worker:&lt;br/&gt;both speakers,&lt;br/&gt;every session&quot;]
+  d1 --&gt;|&quot;no&quot;| fit[&quot;fit to the rendered&lt;br/&gt;template, drop whole&lt;br/&gt;items in fixed order&quot;]
+  worker --&gt; fit</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One flat Python tree run from the checkout. <code>./inhabyt</code>
+runs the setup wizard on first launch, then <code>app.py</code>, which
+opens a GTK window or, with <code>--chat</code> or a question, a
+terminal (<code>inhabyt</code>, <code>app.py:334-352</code>). The agent
+is one class, <code>Agent</code> in <code>agent.py</code>, holding one
+SQLite connection in autocommit mode and the tool objects from
+<code>actions.py</code>, <code>skills.py</code>,
+<code>browser.py</code>, <code>desktop.py</code>,
+<code>services.py</code> and <code>reader.py</code>
+(<code>agent.py:95-136</code>).</p>
+<p>Models run elsewhere:</p>
+<ul>
+<li><strong>Ollama on localhost</strong> for chat
+(<code>INHABYT_MODEL</code>, default <code>qwen3.5:9b</code>), the
+delegated worker (<code>INHABYT_WORKER</code>, defaulting to the chat
+model), and embeddings with <code>qwen3-embedding:0.6b</code>
+(<code>agent.py:26-36</code>, <code>:181-193</code>).</li>
+<li><strong>LiquidAI D1 Omni 600M</strong>, loaded in-process through
+Transformers at a pinned Hugging Face revision,
+<code>local_files_only</code>, for tone and evidence decisions
+(<code>memory.py:17-43</code>). <code>INHABYT_EVIDENCE_MODEL</code> can
+swap it for an Ollama model or switch the check off
+(<code>memory.py:20</code>, <code>:88-91</code>).</li>
+<li><strong>Whisper and Piper</strong> on the CPU for speech
+(<code>voice.py</code>).</li>
+</ul>
+<p>The token counter is built from the running model's own vocabulary.
+<code>tokenizer</code> reads <code>tokenizer.ggml.tokens</code> and
+merges from Ollama's <code>show</code> endpoint and builds a BPE
+tokenizer with no separate download, for two pre-tokenizer families
+only; any other model falls back to bytes
+(<code>context_window.py:14-30</code>). <code>fit</code> asks Ollama to
+render the full chat template with <code>_debug_render_only</code> and
+counts that, so role markers and tool schemas are measured
+(<code>context_window.py:76-77</code>).</p>
+<p>Maintenance is a separate process. <code>setup</code> installs a
+systemd user timer for 03:00 daily, and
+<code>./inhabyt --maintain</code> runs it by hand
+(<code>setup:80-106</code>). It holds a non-blocking <code>flock</code>
+on <code>.maintenance.lock</code>, which serialises maintenance runs and
+nothing else (<code>maintenance.py:189-192</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Everything runs locally: Ollama, a CUDA GPU for the intended
+configuration, PipeWire, GTK and Firefox or Playwright for the browser
+tools. No API key is needed to store anything. The external AI and Gmail
+tools are opt-in (<code>services.py:73-83</code>). Install is the
+checkout plus <code>./inhabyt</code>, which creates a virtual
+environment from a <code>requirements.txt</code> with ten unpinned
+entries.</p>
+<p>The store is readable by hand. Notes and skills are Markdown files a
+person can edit, and an edit to a skill takes effect on the next
+refresh, because derived plans are discarded when the file's digest
+changes (<code>skills.py:91-95</code>). The journal is plain SQLite with
+JSON payloads. The profile directory is created under
+<code>os.umask(0o077)</code>, so only the owner can read it
+(<code>agent.py:22-25</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>Agent.ask</code> logs the user event
+and takes its id as the session id on the first turn of a new
+<code>Agent</code> (<code>agent.py:526-533</code>). A pasted input over
+the reader's size limit is summarised into an overview, and the original
+is kept in the user event and in <code>history</code>
+(<code>agent.py:534-536</code>, <code>:610-612</code>). Preference
+learning runs before generation (<code>agent.py:564-571</code>). The
+history insert and the <code>answer</code> event follow the reply, and
+<code>Skills.learn</code> runs after both
+(<code>agent.py:610-622</code>).</p>
+<p><strong>Recent dialogue.</strong> <code>ask</code> walks
+<code>exchanges</code> newest first and adds complete pairs until their
+characters exceed one page, <code>PAGE</code>, a third of the context by
+default (<code>agent.py:544-561</code>, <code>:30</code>). The pair that
+crosses the line marks <code>through</code>, the newest turn outside
+recent dialogue. A pair with a <code>NULL</code> answer goes to the
+older pool.</p>
+<p><strong>Session recall.</strong> <code>session_turn</code> scans this
+session's pairs older than <code>through</code>, newest first, within a
+65,536-token scan allowance, and keeps pairs of at most 800 tokens
+(<code>agent.py:195-215</code>). It scores each side separately: cosine
+plus up to 0.2 of BM25 plus a recency term plus 0.3 for an exact clue.
+An exact clue is a capitalised name, a number or a quoted phrase. A side
+below 0.48 cosine with no exact clue is skipped
+(<code>agent.py:216-234</code>). The best side brings its whole pair in
+as a user and assistant message labelled <em>Earlier in this
+session</em> (<code>context_window.py:33-42</code>).</p>
+<p><strong>General recall.</strong> <code>focus</code> embeds the query
+against tool-group descriptions, note fragments, generated guide
+sections and older questions (<code>agent.py:236-265</code>). For the
+speaker it also runs <code>lexical_memory</code>, BM25 over the whole
+query and over each content word, with the union reranked by
+log-frequency TF-IDF cosine (<code>memory.py:126-157</code>). A
+candidate qualifies on cosine over 0.48, a lexical hit, or being a style
+note. Notes get a random <code>gammavariate(2, .025)</code> bonus, and
+entries are packed into one page of characters
+(<code>agent.py:293-312</code>). Every candidate is logged with its
+scores and whether it fitted (<code>agent.py:305-316</code>).</p>
+<p><strong>The evidence check and the recall worker.</strong>
+<code>check_evidence</code> hands the candidate passages, the session
+pair and recent dialogue to D1. A probability over 0.5 that more is
+needed dispatches <code>recall</code> with the question
+(<code>memory.py:67-80</code>, <code>:88-118</code>,
+<code>agent.py:588-596</code>). <code>Recall.__init__</code> splits
+every exchange's user and assistant sides, every note, every skill
+description and every document overview into labelled passages of a
+fifth of a page (<code>memory.py:197-228</code>). <code>evidence</code>
+scores BM25, normalised by its peak, plus cosine, and packs complete
+passages into twice the reader budget (<code>memory.py:230-257</code>).
+<code>topic_order</code> subtracts the result set's mean vector and
+groups passages by positive residual similarity to every member. It then
+sorts each group by turn (<code>memory.py:259-279</code>). The worker
+answers in its own loop, with <code>search_memory</code> and
+<code>ask_document</code> as its only tools
+(<code>memory.py:286-320</code>).</p>
+<p><strong>Context assembly.</strong> <code>fit</code> appends notes as
+<em>My reference material</em> and older requests as <em>Earlier
+requests I recall</em> to the system message. It inserts the session
+pair and recent dialogue before the current request, then renders and
+counts (<code>context_window.py:45-83</code>). Over budget, it drops in
+a fixed order: the session pair (restoring the excerpts it had covered),
+the oldest recent pair, the lowest-ranked excerpt, the oldest tool step
+(archived as a reopenable receipt), then all recent dialogue. If that is
+not enough it refuses rather than truncate
+(<code>context_window.py:84-101</code>).</p>
+<p><strong>Skill learning and maintenance.</strong>
+<code>Skills.match</code> loads one skill when the query names it or its
+description scores over 0.60 and above the best tool group
+(<code>skills.py:242-274</code>). <code>learn</code> writes a super-tool
+after verified video playback, or after two or more read-only steps from
+different tools (<code>skills.py:288-336</code>). <code>maintain</code>
+embeds new material, then groups error-free runs of each unchanged skill
+by its source digest. It proposes a shortcut when every use took
+identical argument-free steps, and a section split when the worker
+judges the sections independent (<code>maintenance.py:47-110</code>). It
+publishes the plan as one <code>maintenance</code> event inside
+<code>BEGIN IMMEDIATE</code>. If the event cursor or the file digest
+moved during the run, it aborts instead
+(<code>maintenance.py:172-181</code>).</p>
+<p><strong>Correction.</strong> There is no correction path in code
+beyond the unwritten retraction view in <a
+href="#2-mental-model">section 2</a>. Hand edits to Markdown are the
+correction surface for notes and skills.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>journal.db</code> holds three tables, created by
+<code>executescript</code> on every start
+(<code>agent.py:107-129</code>):</p>
+<ul>
+<li><code>events(id, stamp, branch, kind, payload)</code>: the journal.
+<code>payload</code> is JSON and <code>kind</code> is a free string. The
+kinds written at this commit include <code>user</code>,
+<code>input</code>, <code>output</code>, <code>call</code>,
+<code>result</code>, <code>retrieval</code>, <code>answer</code>,
+<code>preference</code>, <code>learned</code>, <code>starter</code>,
+<code>skill</code>, <code>document</code>, <code>memory_search</code>,
+<code>evidence_check</code>, <code>tone_decision</code>,
+<code>persona</code> and <code>maintenance</code>. Two kinds are read
+and never written: <code>retracted_answer</code>, and
+<code>viewpoint</code>, which a comment attributes to older journals
+(<code>persona.py:69-70</code>).</li>
+<li><code>history(id, branch, question, answer)</code>: one row per
+completed turn.</li>
+<li><code>vectors(text PRIMARY KEY, vector BLOB)</code>: a float32 cache
+keyed by the exact text, filled by <code>INSERT OR IGNORE</code>
+(<code>agent.py:181-193</code>).</li>
+</ul>
+<p>Three temporary views sit on top. <code>conversation</code> keeps
+branches <code>personal</code> and <code>hands-free</code>.
+<code>memory</code> nulls retracted answers. <code>exchanges</code>
+joins each pair to its <code>answer</code> event for the session and
+timestamp, and to the user event for the local day sent
+(<code>agent.py:114-128</code>). Pairs from before the
+<code>answer</code> event carried a session are kept with a
+<code>NULL</code> session, which <code>Recall</code> labels
+<code>session unknown</code> (<code>memory.py:212-217</code>).</p>
+<p>Time is record time only. One read-time derivation separates the time
+an event happened from the time it was stored:
+<code>conversation_day</code> reads a date from a transcript header such
+as <em>"Conversation on 7 May 2023"</em> in the question text. It uses
+that date in place of the import day, and <code>chat_date</code>
+attaches it to an excerpt only when the query asks about time
+(<code>memory.py:160-194</code>). Nothing stores it.</p>
+<p><strong>Scope</strong> is the profile directory,
+<code>INHABYT_DATA</code>, defaulting to <code>data/</code> beside the
+code (<code>agent.py:23</code>). One directory is one agent and one
+owner. The <code>branch</code> column is filtered on every read and
+written as <code>personal</code> by both writers
+(<code>agent.py:174</code>, <code>:611</code>). <code>hands-free</code>
+has no writer, and the hidden <code>--branch</code> argument is accepted
+and ignored (<code>app.py:336-337</code>). The session id narrows
+session recall and is an optional filter in <code>search_memory</code>.
+Automatic recall and the recall worker read every session.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is automatic on every turn and tool-mediated on demand. The
+speaker sees <code>recall(query)</code> and, once results have been
+archived, <code>recall(receipt)</code> (<code>agent.py:669-677</code>).
+The delegated worker can also call <code>recall(search=...)</code>, a
+case-insensitive substring match over every remembered pair, note and
+<code>SELF.md</code> (<code>agent.py:517-524</code>).</p>
+<p>What each route can see differs, and the difference matters:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Sees</th>
+<th>Selection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recent dialogue</td>
+<td>Newest complete pairs</td>
+<td>Character page</td>
+</tr>
+<tr>
+<td>Session pair</td>
+<td>Both sides, this session only</td>
+<td>Cosine, BM25, recency, exact clue</td>
+</tr>
+<tr>
+<td>General recall</td>
+<td>Older user questions, notes, guide</td>
+<td>Cosine over 0.48 or lexical hit</td>
+</tr>
+<tr>
+<td>Recall worker</td>
+<td>Both sides, every session, notes, skills, documents</td>
+<td>BM25 by peak plus cosine</td>
+</tr>
+</tbody>
+</table></div>
+<p>General recall embeds only the user side of older pairs
+(<code>agent.py:257-262</code>). A name the assistant introduced in an
+earlier session is reachable only through the recall worker, which is
+why the D1 check exists. If D1 judges the excerpts sufficient, the
+worker is not called.</p>
+<p>Two properties make ranking hard to reproduce. Notes carry a random
+bonus with mean 0.05 on a cosine scale, so the same query can pack a
+different set of notes on two runs (<code>agent.py:297-298</code>). The
+<code>retrieval</code> event records each candidate's scores and whether
+it was selected, so a given turn can be reconstructed afterwards
+(<code>agent.py:305-316</code>).</p>
+<p>The recall worker's cost grows with the profile. Each
+<code>Recall</code> re-reads every exchange, note and document overview,
+re-splits them and rebuilds BM25. It then fetches a vector for every
+passage, one <code>SELECT</code> per distinct text
+(<code>memory.py:212-228</code>, <code>agent.py:183-186</code>). Nothing
+caches the index between calls.</p>
+<p>The packed context leads with a stable voice and instructions, and
+the system message then states the current time to the second before the
+excerpts are appended (<code>agent.py:597-602</code>,
+<code>context_window.py:61-70</code>). Any prefix reuse in Ollama ends
+at that line.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous and on the turn's thread. Journal rows are
+autocommitted one at a time (<code>agent.py:106</code>,
+<code>:173-175</code>). Preference learning is a regex before
+generation, with no model call. A history pair is retrievable on the
+next turn, because recall reads <code>history</code> directly and embeds
+any text missing from the cache on demand. Maintenance pre-embeds new
+questions and notes (<code>maintenance.py:128-147</code>), which moves
+cost off the next turn and changes nothing about what is
+retrievable.</p>
+<p>There is no extraction, deduplication beyond exact preference lines,
+or conflict handling. Preferences accumulate. Two contradicting defaults
+are both retrieved, and the speaker is told to follow the current
+request when it differs (<code>agent.py:601</code>).</p>
+<p>Agent-generated content is kept as the agent's. Past assistant
+replies enter the recall worker labelled <code>assistant</code>, and the
+worker is told to keep each speaker with their words
+(<code>memory.py:202-217</code>, <code>:308</code>). Tool output is
+never written to notes or history. It lives only in <code>result</code>
+events, reopenable by receipt from the <code>personal</code> and
+<code>hands-free</code> branches (<code>agent.py:508-513</code>).</p>
+<p>Deletion does not exist in code. The only removal reachable from the
+agent is the <code>command</code> tool, a general <code>bash -c</code>
+in the work folder, with the user's permissions over the whole profile
+(<code>actions.py:85-91</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li><strong>Turn latency.</strong> A turn with prior history makes at
+least one D1 call for tone and one for evidence, and a recall worker run
+when D1 judges the evidence short. That run is a full nested model loop
+(<code>persona.py:101-115</code>, <code>agent.py:588-596</code>).</li>
+<li><strong>Background.</strong> The nightly pass re-embeds every note
+fragment through the cache and recounts styles over the whole journal.
+New embedding work is only for text not already cached
+(<code>maintenance.py:133-147</code>).</li>
+<li><strong>Injection.</strong> At most one page of characters of
+excerpts, one session pair of at most 800 tokens, and twice the reader
+budget for a worker answer, all re-measured against the rendered
+template before each call.</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>There is no MCP server and no HTTP API. The memory is internal to one
+agent loop. The speaker holds <code>plan_task</code> and
+<code>recall</code>, and <code>read_file</code> and
+<code>next_page</code> when relevant (<code>agent.py:668-681</code>).
+The delegated worker holds <code>remember</code>,
+<code>save_skill</code> and <code>use_skill</code> beside the tool
+groups it loads, and the tool list is pruned to the active groups and
+pinned tools (<code>agent.py:660-667</code>).</p>
+<p>The model is told that clear preferences are saved automatically and
+that relevant notes are brought in (<code>agent.py:601</code>). The
+generated <code>SELF.md</code> tells it where the journal and notes live
+(<code>identity.py:115-118</code>).</p>
+<p>Session boundaries are process boundaries. A new <code>Agent</code>
+starts a new session on its first input, even over the same journal and
+window (<code>agent.py:532-533</code>). Adapting the memory to another
+agent means lifting <code>focus</code>, <code>session_turn</code>,
+<code>Recall</code> and <code>fit</code> out of a class that also holds
+the browser, desktop and tool registry.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Retraction is designed and unwired.</strong> The view, the
+routine filter and the persona reset all honour a
+<code>retracted_answer</code> event, and no path produces one (<a
+href="#2-mental-model">section 2</a>). This is the mark-relevant
+finding. A withdrawn-answer state that every read respects would be the
+start of a <code>trust_state</code>, and with no writer it earns
+nothing. The project's own <code>docs/05-memory.md</code> describes the
+view as hiding retracted answers without saying how one is
+retracted.</p>
+<p><strong><code>audit_log</code> is awarded on the journal.</strong>
+<code>log</code> only inserts, and every memory write the agent makes
+leaves a row. That covers a tool call and result for
+<code>remember</code> and <code>save_skill</code>, a
+<code>preference</code> event carrying the source user event and the
+line written, <code>learned</code> and <code>starter</code> events for
+super-tools, the <code>answer</code> event for each history row, and the
+<code>maintenance</code> event that is the published plan
+(<code>agent.py:173-175</code>, <code>:400-403</code>,
+<code>:455-503</code>, <code>:613</code>,
+<code>skills.py:338-343</code>, <code>maintenance.py:177</code>). No
+UPDATE or DELETE statement exists in the tree. Three writes bypass it.
+Hand edits to Markdown are invisible to it. <code>SELF.md</code> is
+regenerated without an event (<code>identity.py:146-149</code>). A shell
+command's effect on a file is recorded only as the command text.</p>
+<p><strong>Four marks are withheld.</strong> <code>scope_enforced</code>
+is not carried: the profile directory is a physical partition, the
+<code>branch</code> predicate excludes values nothing writes, and the
+session predicate selects a candidate pool for one route while two
+others read every session. <code>bitemporal</code> is not carried: the
+transcript-header date is derived per query from text and never stored.
+<code>human_review</code> is not carried: a person edits files and
+nothing waits for them. <code>tombstone</code> is not carried: the
+retraction is keyed on a turn, not a value, and is unwritten.</p>
+<p><strong>Prompt injection.</strong> Retrieved excerpts and tool output
+are framed as evidence by a sentence in the task prompt
+(<code>agent.py:652</code>, <code>memory.py:308</code>). A pasted long
+message gets an extra instruction that requests inside it are context
+(<code>agent.py:603-604</code>). Nothing else separates stored text from
+instructions. The memory layer writes only the user's own words and the
+agent's replies into notes, through <code>remember</code> and the
+preference regex. Tool output reaches memory only through the agent
+choosing to call <code>remember</code> with it.</p>
+<p><strong>Stale vectors.</strong> The vector cache key is the text
+alone. A changed embedding model leaves old vectors under identical
+keys, and a dimension change would make <code>q @ v</code> fail or
+mis-rank (<code>agent.py:181-193</code>). The project's own audit says
+so (<code>docs/05-memory.md</code>). Maintenance hashes
+<code>EMBED</code> into its inventory and does not invalidate the cache
+(<code>maintenance.py:15-21</code>).</p>
+<p><strong>Concurrency.</strong> The GUI, a terminal session and
+maintenance can open the same journal. Ordinary writes are single
+autocommitted inserts. Maintenance publishes optimistically and aborts
+if the cursor or files moved. Notes are appended with plain
+<code>open('a')</code> and no lock (<code>agent.py:381-382</code>).</p>
+<p><strong>Privacy.</strong> The journal keeps every model input in
+full, including retrieved excerpts and tool results
+(<code>agent.py:328-329</code>), so a note deleted by hand survives in
+old <code>input</code> and <code>result</code> rows. The preference
+regex refuses sentences mentioning passwords, secrets, API keys or
+tokens (<code>agent.py:387</code>). That is the only content filter on a
+memory write.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the tree statically. Nothing was installed, built or run, and
+I make no claim that any behaviour holds beyond what the code states.
+The screen found no auto-run surface and no build-time execution, and
+one floating <code>requirements.txt</code> inside the seven-day
+cooldown.</p>
+<p>No test, fixture or eval harness is committed.
+<code>.gitignore</code> excludes everything and re-admits release files
+by name, and its header says test output stays ignored.
+<code>pyflakes</code> in <code>requirements.txt</code> is the only
+checking tool named.</p>
+<p>The README and <code>docs/memory-results.md</code> report a LoCoMo
+subset: the first nine sessions of each conversation, 150 questions, of
+which 50 were used in development and 100 held out. They report 108/150
+fully correct and 70/100 on the held-out set, graded manually. The
+per-category table sums to its totals. The run used private revision
+<code>b083ce8</code>, which predates the public release, with Qwen3.5
+9B, Qwen3 Embedding 0.6B and D1 on CUDA, and the document states that
+private profiles and raw journals are excluded. Nothing in the
+repository lets the figure be recomputed. The question list, the grades,
+the answers and the harness are all absent. The document's own limits
+are candid: the development set was reused to compare designs, and
+open-domain inference scored 0/10 on fresh questions.</p>
+<p><code>docs/</code> carries a fifteen-chapter source audit with
+line-anchored links and SHA-256 digests of each file as reviewed. Each
+chapter ends in an acceptance check marked <em>pending</em>, a proposed
+manual check with no recorded result.</p>
+<p>No paper is cited.</p>
+<p>Tests I would want: a retracted turn absent from recent dialogue,
+session recall and the recall worker, with an unretracted control pair
+returned; the fit order exercised on an over-budget prompt; a super-tool
+refused for a step outside <code>READS</code>; a skill plan discarded
+after the Markdown changes.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Count the rendered template, not your message list.</strong>
+Asking the inference server to render the prompt and counting its tokens
+catches role markers and tool schemas, and a fixed drop order of whole
+items never cuts a passage mid-sentence.</li>
+<li><strong>Keep both speakers in recall, labelled.</strong> The name a
+user needs later is often in the assistant's reply. Indexing both sides,
+and labelling the assistant's as the assistant's, finds it without
+promoting it to fact.</li>
+<li><strong>Order recalled passages by source within a topic.</strong>
+Grouping on residual similarity and sorting each group by turn lets the
+model see a suggestion before its correction.</li>
+<li><strong>Bind derived plans to the digest of their source.</strong> A
+shortcut or split computed from a skill applies only while the file
+hashes the same, so a person's edit wins without any invalidation
+logic.</li>
+<li><strong>Compile shortcuts only from read-only steps.</strong> An
+allow-list of tools whose results can be read back, and no arguments,
+keeps the learner from replaying a write, a message or a shell command
+from the log.</li>
+<li><strong>Store a lesson in the user's words.</strong> Saving the
+teaching request as the skill's method, rather than the model's
+paraphrase, keeps the instruction exactly as given.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A read filter with no writer.</strong> A status every
+consumer honours is a design decision half done. Ship the verb that sets
+it, or the filter tells readers the system can do something it
+cannot.</li>
+<li><strong>A cache keyed on text alone.</strong> Put the model and
+dimension in the key, or clear the cache when they change.</li>
+<li><strong>Random noise in a ranking you cannot replay.</strong> If
+diversity is the goal, seed it per query or log enough to reproduce it,
+as this one does.</li>
+<li><strong>A recall path that rebuilds its index per call.</strong>
+Rebuilding the index on every call is fine at a few hundred turns, and a
+cost that grows with every conversation kept.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who wants a capable local agent on their own
+Linux machine and GPU, and who is comfortable reading SQLite and editing
+Markdown when the agent remembers something wrong. The memory design is
+careful about what fits in a small window and careless about what
+happens after a mistake. A reader needing withdrawal, deletion or more
+than one person per store should take the context budgeting and recall
+ordering and build correction separately. The agent itself runs with
+full desktop permissions, which is a larger decision than any memory
+choice here.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether a retraction verb exists in the private development tree and
+was left out of the release by the <code>.gitignore</code> allow-list,
+or was never built.</li>
+<li>What produced <code>hands-free</code> rows in older journals, and
+whether the hidden <code>--branch</code> argument once selected a
+branch.</li>
+<li>How the LoCoMo questions were selected from each conversation, and
+whether the grades could be published beside the figure.</li>
+<li>How large a profile has to grow before a recall worker call costs
+more than its answer saves. Answering that needs a run.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>agent.py</code>
+(<code>Agent.__init__</code>, <code>log</code>,
+<code>vectors</code>).</li>
+<li><strong>Write path:</strong> <code>agent.py</code>
+(<code>ask</code>, <code>remember</code>,
+<code>learn_preferences</code>), <code>skills.py</code>
+(<code>save_skill</code>, <code>write</code>, <code>learn</code>,
+<code>shortcut</code>).</li>
+<li><strong>Retrieval:</strong> <code>agent.py</code>
+(<code>focus</code>, <code>session_turn</code>, <code>recall</code>),
+<code>memory.py</code> (<code>lexical_memory</code>,
+<code>Recall</code>, <code>check_evidence</code>,
+<code>conversation_day</code>), <code>reader.py</code>
+(<code>BM25</code>, <code>terms</code>).</li>
+<li><strong>Context assembly:</strong> <code>context_window.py</code>
+(<code>fit</code>, <code>tokenizer</code>, <code>SessionTurn</code>),
+<code>agent.py</code> (<code>generate</code>, <code>task_tools</code>,
+<code>run_task</code>).</li>
+<li><strong>Persona memory:</strong> <code>persona.py</code>
+(<code>recall</code>, <code>prepare</code>).</li>
+<li><strong>Background:</strong> <code>maintenance.py</code>,
+<code>setup</code> (timer).</li>
+<li><strong>Guide:</strong> <code>identity.py</code>
+(<code>guide</code>).</li>
+<li><strong>Docs:</strong> <code>README.md</code>,
+<code>docs/05-memory.md</code>, <code>docs/08-maintenance.md</code>,
+<code>docs/memory-results.md</code>, <code>docs/architecture.md</code>,
+<code>docs/sources.md</code>.</li>
+</ul>
+<p>Not read in full: <code>browser.py</code>, <code>desktop.py</code>,
+<code>writer.py</code>, <code>documents.py</code>,
+<code>voice.py</code>, <code>launcher.py</code> and most of
+<code>app.py</code> and <code>reader.py</code>, beyond the lines
+cited.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n 'retracted_answer'</code> —
+<code>agent.py:119</code>, <code>maintenance.py:26</code> and
+<code>persona.py:62</code>, all reads, and no other file; control
+<code>git grep -c "kind='answer'" -- agent.py</code> — 2.</li>
+<li><code>git grep -n -E '\.log\([^'"'"'"]' -- '*.py'</code> — no match,
+so every <code>log</code> call passes a literal kind; control
+<code>git grep -c -E "\.log\('" -- agent.py</code> — 14.</li>
+<li><code>git grep -n -E 'INSERT|UPDATE|DELETE|DROP' -- '*.py'</code> —
+the three inserts at <code>agent.py:174</code>, <code>:192</code> and
+<code>:611</code>; no UPDATE, DELETE or DROP; control
+<code>git grep -c 'CREATE TABLE' -- agent.py</code> — 3.</li>
+<li><code>git grep -n -i -E 'retract|forget|undo' -- '*.py'</code> —
+only the three <code>retracted_answer</code> lines; control
+<code>git grep -c 'def remember' -- agent.py</code> — 1.</li>
+<li><code>git grep -n 'hands-free' -- '*.py'</code> — five read
+predicates, no writer; control
+<code>git grep -n "VALUES ('personal'" -- agent.py</code> — two
+lines.</li>
+<li><code>git ls-files | grep -i -E 'test|eval|bench|locomo'</code> — no
+match; control <code>git ls-files | grep -c -E '\.py$'</code> — 19.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org'</code> — no
+match; control
+<code>git grep -c -i 'locomo' -- docs/memory-results.md</code> — 1.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|event_time' -- '*.py'</code>
+— no match; control
+<code>git grep -n 'sent_day' -- agent.py memory.py</code> — 13
+lines.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-23</strong> — <a
+href="https://github.com/munch2u-a11y/Inhabyt/commit/2b3b91153d5270307935d2339f038ecabcf96484"><code class="commit-id" title="2b3b91153d5270307935d2339f038ecabcf96484">2b3b9115…</code></a>
+— first report, at the repository's only commit, dated 22 December 2026.
+One mark, <code>audit_log</code>, on the events journal (<a
+href="#9-reliability-safety-and-trust">section 9</a>). The retraction
+view is reported as declared and unwired, and earns nothing. Screened
+before reading: no auto-run surface, no build-time execution, one
+unpinned <code>requirements.txt</code> inside the seven-day cooldown.
+Read only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

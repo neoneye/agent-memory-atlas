@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1089 reports.</strong></p>
+<p><strong>This page covers all 1090 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -45329,6 +45329,46 @@ proposal editable before it lands.</li>
 standing agent is told, a skill must apply to a chosen group of agents,
 or a changed instruction must leave a record of what it said
 before.</li>
+</ul>
+<h3 id="inhabyt"><a
+href="../systems/inhabyt/"><code>inhabyt</code></a></h3>
+<ul>
+<li>Best idea: <strong>context is fitted to the template the server will
+render.</strong> <code>fit</code> asks Ollama to render the whole chat
+with <code>_debug_render_only</code>, counts it with a tokenizer built
+from the model's own vocabulary, and drops whole items in a fixed order
+— the session pair, the oldest recent pair, the lowest-ranked excerpt,
+the oldest tool step — refusing rather than truncating
+(<code>context_window.py:14-30</code>, <code>:45-101</code>).</li>
+<li>Second idea: recall keeps both speakers, labels the assistant's
+words as the assistant's, and orders each topic group by turn, so a
+later correction reads as later (<code>memory.py:197-228</code>,
+<code>:259-279</code>).</li>
+<li>Biggest risk: <strong>a wrong answer cannot be withdrawn.</strong>
+The <code>memory</code> view, the routine learner and the persona all
+honour a <code>retracted_answer</code> event, and nothing in the tree
+writes one; there is no delete or forget verb either
+(<code>agent.py:116-120</code>, <code>maintenance.py:47-53</code>,
+<code>persona.py:60-64</code>).</li>
+<li>Second risk: the vector cache is keyed on text alone, and every
+recall worker call re-reads, re-splits and re-indexes the whole profile
+(<code>agent.py:181-193</code>, <code>memory.py:212-228</code>).</li>
+<li>Most reusable component: <code>Skills.apply_plans</code> with the
+maintenance publisher, which binds every derived shortcut and split to
+the SHA-256 of its source Markdown and publishes a plan only if nothing
+changed while it was computed (<code>skills.py:91-114</code>,
+<code>maintenance.py:172-181</code>).</li>
+<li>Maturity impression: Apache-2.0, no rider. 4,417 lines of Python in
+19 files and a line-anchored source audit under <code>docs/</code>. One
+commit, an initial public release dated 22 December 2026. No test, no
+CI, no paper; a hand-graded LoCoMo result from a private revision with
+no committed artifact.</li>
+<li>Study when: one person wants a local desktop agent that remembers
+across restarts inside a small context window on one GPU, and is willing
+to correct its memory by editing files.</li>
+<li>Do not copy when: a wrong answer must be withdrawn, a memory must be
+deleted, more than one person shares a store, or retrieval must be
+reproducible run to run.</li>
 </ul>
         </article>
       </div>
