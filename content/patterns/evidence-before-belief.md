@@ -294,6 +294,8 @@ new fact — see [rejected-value tombstone](../rejected-value-tombstone/).
 
 [afair](../../systems/afair/) asks its extractor for a quote and refuses the edge when the quote is not in the text. The canonicaliser normalises case and whitespace, requires at least ten characters of the claimed evidence as a substring of the event, and separately refuses an edge whose two endpoints were both created by the same event (`afair/agents/entity_canonicalizer.py:961-1001`, `:1363-1375`). Synthesis key points that cite no record in the cluster are dropped before the write (`afair/agents/living_syntheses.py:941-976`). The quote is checked and discarded: the edge row keeps its source event and not the passage (`afair/substrate/schema.py:263-275`), and tests cover a grounded and an ungrounded relation (`tests/test_entity_canonicalizer.py:1110`, `:1152`).
 
+[Iter](../../systems/iter/) gates revision rather than creation on an episode. On its `omega` overlay branch, `support` and `contradict` move a Chroma item's NAL truth value only after `check_episode` finds the cited timestamp at the start of a line in a monthly history file or the transcript, so a model cannot strengthen a memory with an episode that never happened (`tools/_episode_check.py:14-43`, at `b738816`). The memory itself is written with no evidence at all, and the confidence rule never lets confidence fall, so a contradiction lowers strength while raising certainty in the lower value (`tools/contradict.py:23`).
+
 ### Related: admission gates rather than evidence
 
 These decide what may become a belief — a shared derivation, a confirmation turn,

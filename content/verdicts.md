@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1090 reports.**
+**This page covers all 1091 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -3128,6 +3128,15 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, 296 files, 1,145 commits since 21 February 2026, ~1,580 lines of MeTTa and ~15,700 lines of tests across 32 files driving a real container over Telegram, Slack and WebSocket. One mark. It shares early history with [MeTTaClaw](../systems/mettaclaw/) — identical root commits — and removed that project's reinforcement ledger: `src/memory.metta` is 61 lines against 112, `query` is one line returning the top twenty by distance, and the recall budget doubled in the same move. Neither project published a comparison.
 - Study when: your design's claim is "we only write when asked" and you need the test that makes it checkable, or you want the tier table that settles where working state goes.
 - Do not copy when: memory has to be correctable. This is append-only in the strongest sense available — nothing in the tree modifies or removes an item.
+
+### [`iter`](../systems/iter/)
+
+- Best idea: **a hard budget on always-loaded memory, enforced by taking the memory away.** Every file in `memory/` is pasted into the system prompt while the folder stays under `MAX_MEMORY_CHARS`, 3,000 by default; past it, the prompt lists only the paths and the step carries *"FIX THIS FIRST"* with the overshoot. Nothing truncates a file mid-sentence, and consolidation becomes the agent's job on every step until it is done.
+- Second idea: **evidence revision that has to cite a real episode.** On the `omega` overlay branch, `support` and `contradict` revise a Chroma item's NAL truth value only after `check_episode` finds the timestamp at the start of a line in the history or the transcript, so the model cannot invent the evidence it revises with.
+- Biggest risk: **the stores are never reconciled, and the memory engine is unpinned.** `forget` deletes the Chroma row and leaves the formalized atom in `space.metta`; a contradicted item's old truth value stays there beside the new one; omega's writers and readers build their paths from different roots, so a checkout outside `~/iter` breaks episode checks and the reasoning space. `get_omega_extensions.sh` overlays whatever `origin/omega` holds that day into the running loop.
+- Maturity impression: MIT, 2,822 lines of Python on master and 3,748 on omega, 94 commits since 11 August 2026, no tests and no manifest. Zero marks, assessed against all seven at the pin and on the overlay: the provenance label and truth value filter nothing, `forget` is a hard delete, and the append-only history drops repeated identical tool calls. A Springer chapter is cited as in press with no DOI.
+- Study when: you want the smallest legible example of an agent that writes its own context management, or a memory budget that forces consolidation instead of trimming.
+- Do not copy when: anything derived from memory must follow a correction, or the agent should not hold a general shell over its own harness.
 
 ### [`tycho`](../systems/tycho/)
 

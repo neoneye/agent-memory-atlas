@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1090, generated from each report's frontmatter —
+1091, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1090, generated from each report's frontmatter —
+1091, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1090, generated from each report's frontmatter —
+1091, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1090, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1091, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1090, generated from each report's frontmatter —
+1091, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1090 systems by the seven mechanisms
+filters all 1091 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -20079,6 +20079,60 @@ audited by principal</td>
 <td>Nothing records what an agent believed or rejected, deletion frees
 the key for the same content to return, the audit is best-effort and
 MCP-only, and no workflow runs the integration suite</td>
+</tr>
+<tr>
+<td><a href="../systems/iter/"><code>iter</code></a></td>
+<td>On master, a file under <code>memory/</code> the agent writes with
+its own shell or Python tool, inlined whole into the system prompt; on
+omega, a Chroma document with a write time, a provenance label, an
+optional MeTTa formalization, a NAL (strength, confidence) pair and a
+list of linked episode timestamps</td>
+<td><code>memory/</code> and <code>skills/</code> directories,
+<code>experience.json</code> (the rolling message window) and
+<code>transcript.txt</code> beside the code; omega adds
+<code>~/PeTTa/chroma_db</code>, monthly
+<code>history_MM_YYYY.metta</code> files in MeTTaClaw's memory
+directory, and <code>~/iter/metta/space.metta</code></td>
+<td>No search on master: every non-underscore file in
+<code>memory/</code> is pasted into the system prompt each step while
+the folder stays under 3,000 characters, and only the paths are listed
+once it does not; omega adds <code>chroma_query</code>, a top-k
+embedding query with no filter, and timestamp lookups into the history
+files</td>
+<td>Only by tool call. On master the agent edits files with
+<code>shell</code> or <code>python</code>; on omega,
+<code>remember</code> embeds text with a provenance label after refusing
+an exact whitespace-normalised duplicate, and <code>history.py</code>
+appends every new message as a MeTTa atom each step</td>
+<td>Files are edited or removed by the agent. On omega,
+<code>memory_update</code> replaces text and embedding keeping metadata,
+<code>support</code> and <code>contradict</code> revise the truth value
+against a linked episode the history must contain, and
+<code>forget</code> hard-deletes the Chroma row while its formalization
+stays in <code>space.metta</code></td>
+<td>None. One working directory per agent, one Chroma collection named
+<code>memories</code> at a fixed home-directory path, no scope key on
+any record</td>
+<td>A Python loop calling an OpenAI-compatible endpoint, reloading
+tools, channels and context transformations from disk every step, each
+run in its own subprocess with a 180-second limit; the agent can write
+new ones, and a curses terminal interface shows the activity log</td>
+<td>No scheduler. A prompt injected after each task asks the agent to
+consolidate memory; transformations run before every model call and on
+omega rewrite <code>space.metta</code>, append history and fire
+alarms</td>
+<td>A provenance label of observed, inferred or model_estimated set at
+write and never read by a filter; a NAL (strength, confidence) pair
+moved by support and contradict, shown in query results and copied into
+the reasoning space, never used to exclude a row</td>
+<td>A hard character budget on always-loaded memory whose overflow drops
+the content and tells the agent to fix it; support and contradict refuse
+an episode timestamp that is not a real entry in the history</td>
+<td>The memory engine lives on a branch fetched unpinned by a script;
+writers and readers on omega build their paths differently, so a
+checkout outside <code>~/iter</code> silently breaks episode checks and
+the reasoning space; forget leaves the formalized atom behind; nothing
+is tested</td>
 </tr>
 <tr>
 <td><a href="../systems/janus-graph/"><code>janus-graph</code></a></td>
@@ -50331,7 +50385,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>105 of 1090:</em> <a
+<p><em>105 of 1091:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/agentnavi/"><code>agentnavi</code></a>, <a
@@ -50440,7 +50494,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>283 of 1090:</em> <a
+<p><em>283 of 1091:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
@@ -50735,7 +50789,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>193 of 1090:</em> <a
+<p><em>193 of 1091:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -50941,7 +50995,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>503 of 1090:</em> <a
+<p><em>503 of 1091:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -51470,7 +51524,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>372 of 1090:</em> <a
+<p><em>372 of 1091:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -51859,7 +51913,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>137 of 1090:</em> <a
+<p><em>137 of 1091:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -52001,7 +52055,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>753 of 1090:</em> <a
+<p><em>753 of 1091:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -52802,7 +52856,7 @@ href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
 753 repositories of
-1090 assert that particular material must
+1091 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -52875,7 +52929,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1090 is the real figure for the second kind, and
+of 1091 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not
