@@ -7,13 +7,13 @@ page_kind: system
 source_name: "hraness/wordcell"
 source_url: https://github.com/hraness/wordcell
 archive_name: "hraness--wordcell"
-revision: 818e6abc7ac2415b7b3f670ae28b67114d03e046
-revision_url: https://github.com/hraness/wordcell/commit/818e6abc7ac2415b7b3f670ae28b67114d03e046
-analyzed_at: 2026-09-30
+revision: 970ec88af8d606b938756af5a42f9d571560a63e
+revision_url: https://github.com/hraness/wordcell/commit/970ec88af8d606b938756af5a42f9d571560a63e
+analyzed_at: 2026-12-25
 licence: "MIT"
-size: "86,502 lines of TypeScript under src/ outside tests; the note store, authoring, search, context and MCP files read here are 10,194 of them"
-activity: "238 commits on main by five contributor identities, one a CI bot, 22 July – 29 September 2026"
-tests: "1,680 bun test cases in 125 files under src/, 56,122 lines"
+size: "88,421 lines of TypeScript in 155 files under src/ outside tests"
+activity: "292 commits on main, 22 July – 11 December 2026; retired 5 November 2026 and archived read-only"
+tests: "1,741 bun test cases in 131 files under src/, 56,963 lines"
 capabilities: "negative_eval"
 capability_evidence:
   negative_eval: "a metadata filter keeps 100 archived notes that the semantic lane ranks first out of the result while the one active note is returned, and an exact repository-scope filter returns nothing for a narrower path over a populated fixture | src/sdk.test.ts:1182-1277; src/query.test.ts:169-179 | `overfetches selective QMD searches and exposes an exhausted candidate window` writes 101 notes, 100 with `status: archived`, behind a fake QMD session that ranks every archived note above the active one; with `status=active` the result is exactly `notes/filter-100` (lines 1268-1277). `filters repository scopes exactly and case-sensitively` returns `notes/alpha.md` for `packages/kb` and an empty list for `packages/kb/src` over the same fixture, so the positive side is asserted first | both exclusions follow a filter the caller supplies. No default read path withholds a note, and no case asserts that a deleted, superseded or terminal-status note stays out"
@@ -58,6 +58,12 @@ agrees: every writer sits behind a CLI command, an MCP tool or the Supermemory
 importer (section 7). Session memory is a convention the bundled Agent Skill
 teaches the agent to follow, not a mechanism.
 
+Wordcell is retired. A commit on 5 November 2026 (`eedfbf7`) marked the
+README, contributor guide and agent instructions as historical and left the
+runtime code, releases and stored-data contracts as they were, and the GitHub
+repository is archived read-only. The last release is 0.27.2, and the README
+points to the same team's successor tooling.
+
 The product was named KB until release 0.20.0 (`docs/publishing.md:14`), and
 the vault format still uses `kb` names.
 
@@ -75,7 +81,7 @@ retrieval.
 
 **Deleting the file.** The next vault scan does not see it, and every derived
 view follows. A QMD row for a deleted path is discarded at query time because
-`notesByPath` no longer holds it (`src/sdk.ts:852-856`). Git retains the text.
+`notesByPath` no longer holds it (`src/sdk.ts:853-857`). Git retains the text.
 
 **Rewriting the body.** `update_note_body` replaces everything after the
 frontmatter at an exact revision. The old text survives only in Git.
@@ -162,7 +168,9 @@ Bun 1.3.14 and Git are required; the README's install path is a pinned GitHub
 release tarball with `--ignore-scripts`. Exact search, listing, links and path
 context need no model, no network and no API key. Hybrid and semantic modes
 download a pinned EmbeddingGemma model on first use and then run locally. The
-optional TypeSafe reranker sends query and snippets to a paid hosted provider.
+optional hosted reranker, Cloudflare's `clef` model or the legacy TypeSafe
+engine (`src/sdk.ts:564-566`), sends the query and up to 512 bytes of each
+candidate's snippet to a paid provider.
 The store is a folder of Markdown that opens in any editor or in Obsidian, and a
 broken derived index is repaired by deleting it.
 
@@ -178,7 +186,7 @@ existing ID outright and does not create directories (`src/mcp-tools.ts:903-962`
 requires `expectedRevision`, a `sha256:` over the file's bytes, and fails on a
 stale one even when the requested body already matches. Frontmatter bytes,
 identity and relations are kept. Only the MCP tool and the SDK expose it;
-`wordcell note` accepts `create` alone (`src/cli-program.ts:1909-1912`).
+`wordcell note` accepts `create` alone (`src/cli-program.ts:1921-1924`).
 
 **Install.** `installBody` (`src/authoring-program.ts:40-179`) writes and fsyncs
 a private temporary file, re-reads the target and fails with
@@ -194,10 +202,10 @@ idempotently, and checks that a local target exists before adding.
 **Search.** `KnowledgeBaseSession.search` in `src/sdk.ts` computes the allowed
 set once through `queryVault` (`:803-807`), runs `searchExactVault`
 (`src/search.ts:411-434`), runs QMD, discards each QMD hit whose path is not in
-the scan or whose note is outside the allowed set (`src/sdk.ts:852-860`), and
+the scan or whose note is outside the allowed set (`src/sdk.ts:853-861`), and
 fuses the lanes by weighted reciprocal rank with `k = 60`
 (`src/search.ts:437-492`). Exact identity matches are then sorted ahead of
-everything else (`src/sdk.ts:910-915`).
+everything else (`src/sdk.ts:911-916`).
 
 **Path context.** `buildRepositoryMemoryContext`
 (`src/repository-memory.ts:825-951`) matches each record's deepest declared
@@ -257,7 +265,7 @@ Hybrid mode adds QMD's BM25 and vector lanes at equal weight. Each QMD candidate
 is reconciled against the live scan and the metadata filters. When discards
 leave fewer eligible results than requested, the lane is marked `degraded` and
 the whole result `partial`, with a message naming the window size
-(`src/sdk.ts:862-891`). That turns an underfilled filtered search into a visible
+(`src/sdk.ts:863-892`). That turns an underfilled filtered search into a visible
 state rather than a short list. Results are capped at 100 and each QMD lane
 requests at most 500 candidates (`src/sdk.ts:102-104`).
 
@@ -298,15 +306,15 @@ sets a deleted state; the migration guide maps Supermemory's forget to
 **The importer protects edits and not deletions.** A note whose body or owned
 fields changed since the last import is a `conflict` and left alone. A note that
 was deleted is not in the existing set, so the next import of the same export
-re-creates it as `created` (`src/import-supermemory.ts:1134-1157`). Forgotten
+re-creates it as `created` (`src/import-supermemory.ts:1136-1159`). Forgotten
 Supermemory entries are skipped at every import (`:1081-1082`), which is a
 record keyed on Supermemory's flag, not on anything the vault holds. This was
 read, not reproduced.
 
 A removed `supersedes` relation stays removed on rerun for a narrower reason:
 the importer plans a relation only when this run creates or updates one of its
-notes (`src/import-supermemory.ts:1197-1201`). The committed case covers exactly
-that (`src/import-supermemory.test.ts:1201-1227`). If the source memory changes
+notes (`src/import-supermemory.ts:1199-1203`). The committed case covers exactly
+that (`src/import-supermemory.test.ts:1209-1235`). If the source memory changes
 upstream, the relation is planned again.
 
 ### Operational cost
@@ -354,7 +362,7 @@ skill has it edit frontmatter directly.
 
 **Untrusted-content framing is applied on one path.** `packUntrustedSearchContext`
 wraps SDK search output in an envelope that tells the model not to follow
-instructions inside it (`src/untrusted-content.ts:3-8`; `src/sdk.ts:1752`). The
+instructions inside it (`src/untrusted-content.ts:3-8`; `src/sdk.ts:1754`). The
 MCP tools return note text as plain structured content through `toolSuccess`
 (`src/mcp-tools.ts:87-89`), and a captured web page is a note like any other.
 
@@ -487,7 +495,7 @@ so.
 - **Retrieval:** `src/search.ts`, `src/query.ts`, `src/sdk.ts`,
   `src/semantic.ts`, `src/semantic-runtime.ts`.
 - **Context assembly:** `src/repository-memory.ts`, `src/agent-context.ts`,
-  `src/cli-program.ts:3960-4040`.
+  `src/cli-program.ts:3921-4001`.
 - **Graph projection:** `src/graph-authority.ts`, `src/oh/`.
 - **MCP and CLI:** `src/mcp-tools.ts`, `src/mcp-server.ts`,
   `src/cli-program.ts`, `skills/wordcell/`.
@@ -507,11 +515,13 @@ Checked against the checkout at the pinned revision.
 - `rg -n 'supersede|superseded|is_latest|isLatest' src -g '!*.test.ts'` — help text, the plan-status list and the importer; no read path filters on it.
 - `rg -n -i 'supersed' src/search.ts src/query.ts src/sdk.ts src/mcp-tools.ts` — no match.
 - `rg -n 'historicalPlans|terminalRecords|isTerminalPlanStatus' src -g '!*.test.ts'` — grouping and counts in `repository-memory.ts` and a label in `cli-program.ts`; no exclusion.
-- `rg -n 'createUntrustedToolResult|UNTRUSTED_CONTENT_NOTICE|untrusted' src -g '!*.test.ts' -g '!untrusted-content.ts'` — `sdk.ts` and evaluation code only; not `mcp-tools.ts`.
+- `rg -n 'createUntrustedToolResult|UNTRUSTED_CONTENT_NOTICE|untrusted' src -g '!*.test.ts' -g '!untrusted-content.ts'` — `sdk.ts`, evaluation code, and capture output in `cli-program.ts` and `src/clip/`; not `mcp-tools.ts`.
 - `rg -n 'appendFile|createWriteStream' src -g '!*.test.ts' -g '!src/clip/**'` — no match.
 - `rg -n '\brm\(|unlink\(|rmSync|unlinkSync' src/import-supermemory.test.ts` — temporary-directory cleanup and one symlink swap; no deleted-note re-import case.
-- `grep -rliE 'arxiv|bibtex|@article|@misc|doi\.org' . --exclude-dir=.git --exclude-dir=node_modules` — `STYLE.md`, Oh's LongMemEval artifact, a site claims file and metadata-tool tests; no paper of this project's own, and no `CITATION.cff`.
+- `grep -rliE 'arxiv|bibtex|@article|@misc|doi\.org' . --exclude-dir=.git --exclude-dir=node_modules` — `STYLE.md`, Oh's LongMemEval artifact, a site claims file, and the metadata and PDF capture tools; no paper of this project's own, and no `CITATION.cff`.
 
 ## History
+
+**2026-12-25** — [`970ec88af8d606b938756af5a42f9d571560a63e`](https://github.com/hraness/wordcell/commit/970ec88af8d606b938756af5a42f9d571560a63e) — re-pinned at the head of `main`, 54 commits past the previous pin; the mark holds. The project was retired on 5 November 2026 and the repository archived, which section 1 states. None of the store, write, search, context or MCP files changed; the 54 commits are website, PDF and article capture, an update checker, and a Cloudflare `clef` engine beside TypeSafe in the opt-in reranker (section 3). Line citations in `sdk.ts`, `cli-program.ts` and the Supermemory importer moved by up to 39 lines and were re-pinned. All ten recorded searches return what they did; two descriptions were made exact. Census re-measured with the method that reproduces the previous figures at the old pin. Screened before reading: no auto-run surfaces, nothing inside the cooldown, four unpinned surfaces. Nothing installed, built or run.
 
 **2026-09-30** — [`818e6abc7ac2415b7b3f670ae28b67114d03e046`](https://github.com/hraness/wordcell/commit/818e6abc7ac2415b7b3f670ae28b67114d03e046) — first reading, at the head of `main`, a commit dated 29 September 2026. One mark, `negative_eval`. Screened before reading: no auto-run surfaces and no build-time execution points; five dependency files inside the cooldown, every file in a depth-1 clone dating to the tip; four unpinned surfaces, of which the root `package.json` is listed as having no lockfile although `bun.lock` is committed beside it; `AGENTS.md` and `CLAUDE.md` recorded as data. Read with `rg` and `sed`; nothing installed, built or run. Oh and QMD, the pinned engines behind the graph and semantic lanes, were not read.

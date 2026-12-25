@@ -6078,7 +6078,7 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Biggest risk: deletion is `rm`, and a Supermemory re-import re-creates a deleted imported note.
 - Most reusable component: `updateNoteBodyProgram` and `installBody`, a revision-checked, per-note-locked, quarantine-and-restore file write.
 - Second risk: plan status and `supersedes` group or describe records without withholding any, so superseded material is searched at full rank.
-- Maturity impression: 238 commits by five contributor identities between 22 July and 29 September 2026, 1,680 bun test cases, CI on every pull request and push to `main`.
+- Maturity impression: 292 commits between 22 July and 11 December 2026, 1,741 bun test cases and CI on every pull request and push to `main`; retired in November 2026 and archived.
 - Study when: your agent memory should be documents in the repository, found by path or by words without running a service.
 - Do not copy when: memory must be captured automatically, corrected by the system, or kept apart by user or tenant.
 
