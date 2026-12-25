@@ -27049,16 +27049,18 @@ notice it has no admission.</li>
 <code>admit_leg</code> applied to each retrieval leg before RRF fusion,
 and the <code>Releases</code> field through which an active decision
 admits quarantined ids and revoking it re-quarantines them.</li>
-<li>Second risk: <strong>proposing and approving share one
-scope.</strong> <code>propose_update</code> and
-<code>approve_apply</code> are both admin-scoped, so an agent configured
-to propose — as the documented Qwen stanza does — can also approve;
-<code>python3 -m mind_mem.apply_engine</code> applies with no scope
-check at all.</li>
-<li>Maturity impression: Apache-2.0, 166,989 lines of Python under
-<code>src/mind_mem</code> and 12,538 pytest functions in 747 files,
-1,790 commits on main from 5 contributor identities, one of them
-dependabot, between 18 February and 24 September 2026. Five marks —
+<li>Second risk: <strong>the operator door trusts the OS user.</strong>
+<code>approve_apply</code> refuses an unnamed approver and the proposer,
+so an MCP caller cannot approve its own proposal, but
+<code>python3 -m mind_mem.apply_engine</code> and
+<code>mm review --approve</code> approve as
+<code>getpass.getuser()</code> with no TTY check, and a proposal staged
+over stdio is stamped <code>anonymous</code>; an agent with a shell
+approves it.</li>
+<li>Maturity impression: Apache-2.0, 186,526 lines of Python under
+<code>src/mind_mem</code> and 15,358 pytest functions in 1,177 files,
+2,897 commits on main from 5 contributor identities, one of them
+dependabot, between 18 February and 24 December 2026. Five marks —
 <code>trust_state</code>, <code>scope_enforced</code>,
 <code>audit_log</code>, <code>human_review</code>,
 <code>negative_eval</code> — each with a stated limit; the exclusion
@@ -27069,7 +27071,7 @@ re-run.</li>
 rather than by a filter each read path must remember, or a template for
 per-leg exclusion tests with positive controls.</li>
 <li>Do not copy when: the agent that writes memory also has file access
-to the store, you need a scope that can propose without approving, or
+to the store, the agent has a shell on the operator's account, or
 deleted content must actually be gone.</li>
 </ul>
 <h3 id="paperclip"><a

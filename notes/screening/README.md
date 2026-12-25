@@ -348,7 +348,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`miaomory`](../../content/systems/miaomory.md) | `.claude-plugin/`, `hosts/claude/plugin/.claude-plugin/plugin.json`, `hosts/claude/plugin/.mcp.json`, `hosts/claude/plugin/hooks/` |
 | [`midas`](../../content/systems/midas.md) | `server.json` |
 | [`milyonus-agent`](../../content/systems/milyonus-agent.md) | `.githooks/` |
-| [`mind-mem`](../../content/systems/mind-mem.md) | `.cursorrules`, `.githooks/`, `.github/copilot-instructions.md`, `hooks/`, `hooks/hooks.json` |
+| [`mind-mem`](../../content/systems/mind-mem.md) | `.cursorrules`, `.gemini/settings.json`, `.githooks/`, `.github/copilot-instructions.md`, `hooks/`, `hooks/hooks.json` |
 | [`mindreader`](../../content/systems/mindreader.md) | `mcp.json` |
 | [`mirix`](../../content/systems/mirix.md) | `.cursorrules`, `.vscode/settings.json` |
 | [`mnemo`](../../content/systems/mnemo.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json`, `server.json` |

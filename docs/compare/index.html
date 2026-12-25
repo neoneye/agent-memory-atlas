@@ -29952,8 +29952,9 @@ hash chain under memory; encrypted and Postgres block stores are
 opt-in</td>
 <td>BM25F over FTS5 with optional vector, graph, knowledge-graph and
 entity-prefetch legs fused by RRF; each leg's candidates pass an
-admissibility allow-list before fusion; status boost 1.2 for active, and
-superseded blocks are served unless active_only is set</td>
+admissibility allow-list before fusion; status boost 1.2 for active;
+superseded, revoked and other dead statuses are served ranked below
+every live hit, and active_only removes them</td>
 <td>Doors are tiered: auto-capture and the dream cycle write pending
 signals, the inbox, importers and agent messages write quarantined
 blocks, and only applying an approved proposal writes an active block;
@@ -29961,7 +29962,8 @@ the default governance mode detect_only refuses every apply</td>
 <td>Proposal ops append_block, update_field, set_status, replace_range
 and supersede_decision, with snapshot, receipt and diff per apply and
 rollback by receipt; supersede sets Status superseded plus SupersededBy
-and Supersedes; delete is admin-scoped and keeps the deleted text in a
+and Supersedes; delete is admin-scoped, writes Status tombstoned on
+every block derived from the erased one, and keeps the deleted text in a
 recovery journal; no value-keyed tombstone</td>
 <td>Directory namespaces, shared and one per agent, with a JSON ACL; an
 agent-bound recall filters indexed hits by source path, and an unbound
@@ -29975,20 +29977,20 @@ transcript capture; the integrity scanner stages revoke proposals for
 contradictions and dead decisions within a per-run and per-day budget;
 compaction archives resolved signals after 60 days</td>
 <td>Admission tiers with an allow-list on status, a release decision to
-admit quarantined content, an admin-scoped approve verb, a contradiction
-check that can block an apply, and a hash-chained evidence record per
-admission</td>
+admit quarantined content, an admin-scoped approve verb that refuses an
+unnamed approver and the proposer, a contradiction check that can block
+an apply, and a hash-chained evidence record per admission</td>
 <td>A write invariant enforced at the store seam and by a static test
 that fails on a new raw writer; withholding applied per leg before
 fusion so ranks do not leak withheld content; paired positive and
-negative retrieval tests; scope taken from the server environment or a
-verified token, never a tool argument</td>
+negative retrieval tests; an erase that reaches every derived block;
+scope taken from the server environment or a verified token, never a
+tool argument</td>
 <td>The governed path is Python while the store is editable Markdown, so
-an editor or an agent with file tools bypasses every gate; the approve
-verb reaches the agent under the documented Qwen config and through the
-apply_engine CLI; superseded decisions stay in default recall;
-valid-time edges have no record time; the deleted-text journal outlives
-deletion</td>
+an editor or an agent with file tools bypasses every gate; an agent with
+a shell approves its own stdio proposal through the apply_engine CLI or
+mm review as the OS user; valid-time edges have no record time; the
+deleted-text journal outlives deletion</td>
 </tr>
 <tr>
 <td><a href="../systems/mind/"><code>mind</code></a></td>
