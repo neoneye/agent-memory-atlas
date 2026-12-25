@@ -4,11 +4,11 @@ eyebrow: "A Markdown vault as coding-agent memory, routed by code path"
 description: "A Markdown knowledge base and local MCP server whose notes are the only authority, recovered by exact search, optional local vectors, or the code path."
 root: ../..
 page_kind: system
-source_name: "hraness/wordcell"
-source_url: https://github.com/hraness/wordcell
-archive_name: "hraness--wordcell"
+source_name: "vaportown/wordcell"
+source_url: https://github.com/vaportown/wordcell
+archive_name: "vaportown--wordcell"
 revision: 970ec88af8d606b938756af5a42f9d571560a63e
-revision_url: https://github.com/hraness/wordcell/commit/970ec88af8d606b938756af5a42f9d571560a63e
+revision_url: https://github.com/vaportown/wordcell/commit/970ec88af8d606b938756af5a42f9d571560a63e
 analyzed_at: 2026-12-25
 licence: "MIT"
 size: "88,421 lines of TypeScript in 155 files under src/ outside tests"
@@ -60,9 +60,10 @@ teaches the agent to follow, not a mechanism.
 
 Wordcell is retired. A commit on 5 November 2026 (`eedfbf7`) marked the
 README, contributor guide and agent instructions as historical and left the
-runtime code, releases and stored-data contracts as they were, and the GitHub
-repository is archived read-only. The last release is 0.27.2, and the README
-points to the same team's successor tooling.
+runtime code, releases and stored-data contracts as they were. The repository
+has moved from `hraness/wordcell` to `vaportown/wordcell` and is archived
+read-only. The last release is 0.27.2, and the README points to the same team's
+successor tooling.
 
 The product was named KB until release 0.20.0 (`docs/publishing.md:14`), and
 the vault format still uses `kb` names.
@@ -522,6 +523,6 @@ Checked against the checkout at the pinned revision.
 
 ## History
 
-**2026-12-25** — [`970ec88af8d606b938756af5a42f9d571560a63e`](https://github.com/hraness/wordcell/commit/970ec88af8d606b938756af5a42f9d571560a63e) — re-pinned at the head of `main`, 54 commits past the previous pin; the mark holds. The project was retired on 5 November 2026 and the repository archived, which section 1 states. None of the store, write, search, context or MCP files changed; the 54 commits are website, PDF and article capture, an update checker, and a Cloudflare `clef` engine beside TypeSafe in the opt-in reranker (section 3). Line citations in `sdk.ts`, `cli-program.ts` and the Supermemory importer moved by up to 39 lines and were re-pinned. All ten recorded searches return what they did; two descriptions were made exact. Census re-measured with the method that reproduces the previous figures at the old pin. Screened before reading: no auto-run surfaces, nothing inside the cooldown, four unpinned surfaces. Nothing installed, built or run.
+**2026-12-25** — [`970ec88af8d606b938756af5a42f9d571560a63e`](https://github.com/vaportown/wordcell/commit/970ec88af8d606b938756af5a42f9d571560a63e) — re-pinned at the head of `main`, 54 commits past the previous pin; the mark holds. The project was retired on 5 November 2026 and the repository archived and transferred to `vaportown/wordcell`, which section 1 states; `source_url` and the archive copy's name follow the new owner. None of the store, write, search, context or MCP files changed; the 54 commits are website, PDF and article capture, an update checker, and a Cloudflare `clef` engine beside TypeSafe in the opt-in reranker (section 3). Line citations in `sdk.ts`, `cli-program.ts` and the Supermemory importer moved by up to 39 lines and were re-pinned. All ten recorded searches return what they did; two descriptions were made exact. Census re-measured with the method that reproduces the previous figures at the old pin. Screened before reading: no auto-run surfaces, nothing inside the cooldown, four unpinned surfaces. Nothing installed, built or run.
 
-**2026-09-30** — [`818e6abc7ac2415b7b3f670ae28b67114d03e046`](https://github.com/hraness/wordcell/commit/818e6abc7ac2415b7b3f670ae28b67114d03e046) — first reading, at the head of `main`, a commit dated 29 September 2026. One mark, `negative_eval`. Screened before reading: no auto-run surfaces and no build-time execution points; five dependency files inside the cooldown, every file in a depth-1 clone dating to the tip; four unpinned surfaces, of which the root `package.json` is listed as having no lockfile although `bun.lock` is committed beside it; `AGENTS.md` and `CLAUDE.md` recorded as data. Read with `rg` and `sed`; nothing installed, built or run. Oh and QMD, the pinned engines behind the graph and semantic lanes, were not read.
+**2026-09-30** — [`818e6abc7ac2415b7b3f670ae28b67114d03e046`](https://github.com/vaportown/wordcell/commit/818e6abc7ac2415b7b3f670ae28b67114d03e046) — first reading, at the head of `main`, a commit dated 29 September 2026. One mark, `negative_eval`. Screened before reading: no auto-run surfaces and no build-time execution points; five dependency files inside the cooldown, every file in a depth-1 clone dating to the tip; four unpinned surfaces, of which the root `package.json` is listed as having no lockfile although `bun.lock` is committed beside it; `AGENTS.md` and `CLAUDE.md` recorded as data. Read with `rg` and `sed`; nothing installed, built or run. Oh and QMD, the pinned engines behind the graph and semantic lanes, were not read.
