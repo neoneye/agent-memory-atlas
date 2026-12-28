@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Ada learns from sensor readings
+and words, then uses the same regional connections to recall an
+experience and influence its next action.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Ada — Agent Memory Atlas">
+    <meta property="og:description" content="Ada learns from sensor
+readings and words, then uses the same regional connections to recall an
+experience and influence its next action.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ada — Agent Memory Atlas">
+    <meta name="twitter:description" content="Ada learns from sensor
+readings and words, then uses the same regional connections to recall an
+experience and influence its next action.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Ada — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Ada",
+      "description": "Ada learns from sensor readings and words, then uses the same regional connections to recall an experience and influence its next action.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Recurrent associative memory</p>
+          <h1>Ada</h1>
+          <p class="document-deck">Ada learns from sensor readings and
+words, then uses the same regional connections to recall an experience
+and influence its next action.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/munch2u-a11y/ADA">
+              <span>Source</span>
+              <strong>munch2u-a11y/ADA</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/munch2u-a11y/ADA/commit/3251a0ee06b6423aab84515c7e92dc29dfa3cbf7" title="3251a0ee06b6423aab84515c7e92dc29dfa3cbf7">
+              <span>Analyzed revision</span>
+              <code>3251a0ee…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-28</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/munch2u-a11y--ADA" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>munch2u-a11y--ADA</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MPL-2.0
+in LICENSE and README.md</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>8,905
+lines across 42 Python files, plus a 6-line shell
+launcher</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>3
+commits on main, all dated 2026-12-28</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>Runtime
+checks and a parameter inventory. I found no committed behavioral test
+suite.</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Ada is a recurrent learner that remembers sensor readings, words and
+the consequences of its actions across restarts. It saves the address of
+an action so a later reply can be measured at the same place even after
+the network learns. Its weakest point is attribution. Different sources
+can produce identical feedback, and a correct spoken word can be the
+only one the rules allowed.</p>
+<p>The most useful distinction for an experimenter is between
+<strong>what Ada recalled, what it could say and what it chose to
+publish</strong>. The journal exposes those decisions separately. A
+transcript alone cannot tell them apart.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A pulse is one observation and action cycle. An experience has an
+identity independent of its name. For example, selecting, planning and
+using the same positive board ID all reach
+<code>board/&lt;id&gt;</code>. The links retain their different roles. A
+matching number on an unrelated channel gets a different address
+(<code>core/concepts.py:7-14</code>).</p>
+<p>A teacher can point to a recent observation and suggest a word. Ada
+supplies the measured value. A word becomes eligible by distinguishing
+that value from other values on the same channel. More evidence can
+remove a link without erasing the observations that produced it
+(<code>core/senses.py:193-211,220-253</code>,
+<code>core/gravity.py:362-379</code>).</p>
+<p>Consider a channel on which every labeled observation has the same
+value. Even 100 matching labels give zero excess over the channel's
+baseline. With 3 hits in 3 uses of a word and the value present in 3 of
+8 observations, the strength is about 1.92. That clears the default 1.5
+threshold. The next competition decides which word, if any, gets the
+link (<code>core/gravity.py:30-33,56-78</code>,
+<code>core/defaults.json</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A label that wins both competitions can trigger recall even when the motor policy stays silent.</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A label that wins both competitions can trigger recall even when the motor policy stays silent.
+flowchart TD
+    A[&quot;Teacher names a contact&quot;] --&gt; B[&quot;Count word and value&quot;]
+    B --&gt; C{&quot;At least 3 hits and strength above 1.5?&quot;}
+    C --&gt;|No| D[&quot;Keep counts only&quot;]
+    C --&gt;|Yes| E[&quot;Choose a value per word&lt;br/&gt;then a word per value&quot;]
+    E --&gt;|Unique winner| F[&quot;Active word link&quot;]
+    F --&gt;|Word heard| G[&quot;Queue experience&quot;]
+    G --&gt; H[&quot;Bias both stacks&lt;br/&gt;on the next pulse&quot;]
+    F --&gt;|Matching observation| I[&quot;Score eligible words&quot;]
+    I --&gt; J[&quot;Motor decides&lt;br/&gt;whether to compose&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python process runs a sensory stack H and a language and action
+stack C. The initial 4 and 6 layers in <code>Pair</code> become 8 and 12
+when <code>Learner.expand</code> calls <code>deepen</code>. Each stack
+owns 8 matrices of 64 × 64 values. Both use a shared tensor with 32
+pairs of vectors per region (<code>core/mind.py:177-196,234-250</code>,
+<code>core/learn.py:130-171</code>).</p>
+<p>The launcher changes into <code>core/</code>. Each named learner has
+a head under <code>runs/&lt;name&gt;/</code> pointing to a run
+directory. The checkpoint contains weights, optimizer state, recurrent
+stores, language graph, random generator state and pending activity.
+Notebook pages live outside that file
+(<code>core/live.py:17-27,187-217,245-263</code>,
+<code>core/learn.py:190-207</code>,
+<code>core/organism.py:81-82</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The CPU creation and verification paths are
+<code>./ada --name first --init</code> and
+<code>./ada --name first --verify</code>. They use PyTorch, NumPy,
+<code>zstd</code> and temporary space in <code>/dev/shm</code>. The
+journal and notebook are readable as text. Editing a referenced page
+invalidates its digest.</p>
+<p>Live operation requires an idle NVIDIA GPU, CUDA, NVML and Linux
+hardware monitor readings for both <code>k10temp/Tctl</code> and
+<code>amdgpu/PPT</code>. Missing sensors raise an error. Even the sleep
+branch constructs the sensors before it selects traces. A CPU
+initialization tells an operator little about whether the machine can
+resume the learner (<code>core/live.py:225-242,273-295</code>,
+<code>operations/hardware.py:13-35</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Where the decision happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observation</td>
+<td><code>Life.tick</code> advances the network, samples its route and
+finishes the contact after the action. <code>Concepts.experience</code>
+updates means and queues the nodes
+(<code>core/organism.py:478-504</code>,
+<code>core/senses.py:147-189</code>,
+<code>core/concepts.py:171-195</code>).</td>
+</tr>
+<tr>
+<td>Teaching</td>
+<td><code>:label</code> reaches <code>Contacts.teach</code>. The queued
+line meets its observation in <code>Gravity.observe</code> and
+<code>Contacts.contrast</code>. Trail captions call
+<code>telling.learn</code> (<code>core/live.py:439</code>,
+<code>core/gravity.py:272-308</code>,
+<code>core/telling.py:10-32</code>).</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td><code>Concepts.language</code> follows active links.
+<code>Learner.advance</code> drains <code>take</code> and sends the
+mixture and source to <code>Pair.forward</code>
+(<code>core/concepts.py:158-168,205-221</code>,
+<code>core/learn.py:286-292</code>).</td>
+</tr>
+<tr>
+<td>Free speech</td>
+<td><code>Life.motor</code> calls <code>Gravity.steer</code> before
+sampling an action. <code>choose</code> samples an allowed spelling. A
+separate gate can discard a finished draft
+(<code>core/organism.py:278-308</code>,
+<code>core/gravity.py:507-572</code>).</td>
+</tr>
+<tr>
+<td>Delayed credit</td>
+<td><code>Turns.open</code> saves the action, <code>before</code>
+locates a return and <code>link</code> measures its effect.
+<code>Learner.finish</code> consumes those changes
+(<code>core/turns.py:42-51,98-105,121-162</code>,
+<code>core/learn.py:521-533</code>).</td>
+</tr>
+<tr>
+<td>Notebook</td>
+<td><code>NotebookStudio.control</code> freezes the previous edition.
+<code>browse</code> offers it to <code>desk.act</code>.
+<code>file_checked</code> writes a card, any new edition and a receipt
+(<code>core/notebook.py:90-101,112-143,146-197,200-214</code>,
+<code>core/desk.py:57-76</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The language graph carries separate tables for measured nodes, heard
+words, label edges, confirmations and pending activations. A node and a
+word each accumulate a running mean of regional routing weights, an
+observation count and the last accepted pulse. Reusing the same or an
+older pulse cannot increment that row
+(<code>core/concepts.py:17-40,135-168</code>).</p>
+<p>Repeated unchanged heat readings contribute once until the value
+changes. Discrete events can contribute again at a new pulse. Teaching a
+label skips the ordinary heard-word mean for that line, so the teaching
+example cannot supply its own independent word sample
+(<code>core/concepts.py:158-195</code>).</p>
+<p>The notebook distinguishes what the learner has ever collected from
+what it has opened for this request. A question in the archive can count
+toward the working card after Ada reads it again. It need not become a
+duplicate in the archive. The key folds case and whitespace
+(<code>core/notebook.py:20-31,157-180</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>The network reads before it writes.</strong> Each stack
+projects its prior activity into normalized regional queries. A learned
+per-region coefficient blends its own matrix response with the other
+stack's response. Updating one key leaves orthogonal keys unchanged,
+while overlapping keys can interfere
+(<code>core/mind.py:112-137,255-269</code>).</p>
+<p><strong>The concept path loses source distinctions.</strong> Ada
+averages the node mixtures within each queued event, then averages
+across events. Each source also contributes one scalar. The event
+metadata, including a named speaker where available, goes into the
+journal. Only the mixture and mean source reach this neural input
+(<code>core/concepts.py:124-132,205-221</code>,
+<code>core/learn.py:286-292</code>).</p>
+<p>For the same node, an <code>own</code> event and an
+<code>outside</code> event together give <code>(0 + 1) / 2 = 0.5</code>,
+exactly the code for one <code>file</code> event. Their mean mixtures
+also agree. The two inputs to this projection are identical. Other
+inputs to the recurrent network can differ. The collision says nothing
+about whether the complete states coincide
+(<code>core/mind.py:277-285,335-346</code>).</p>
+<p><strong>Speech has a narrower path.</strong> A question uses the last
+interrogative clause and a snapshot taken at the beginning of the line.
+Topic matching and transition neighbors restrict the search. A measured
+label must agree with the attended channel and value. With no candidate,
+Ada removes <code>compose</code> from the legal actions for a fresh
+draft
+(<code>core/gravity.py:272-284,309-328,381-419,513-517</code>).</p>
+<p>For the survivors, Ada multiplies excess strength by a centered
+cosine factor, topic weight and a boost for affinity and observed
+confirmation. The winning focus constrains the continuations. A joined
+clause can offer exactly one next word, regardless of the byte
+predictor's distribution
+(<code>core/gravity.py:420-460,562-572</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes run synchronously. A matrix update becomes visible on the next
+pulse. Each region mixes retention, writing and release toward zero. The
+eligibility input influences the policy, so setting it to zero alone
+cannot guarantee a frozen store
+(<code>core/mind.py:99-137,308,349-354</code>).</p>
+<p>The label graph uses a separate rule. <code>force</code> subtracts
+expected hits from observed hits and divides by
+<code>sqrt(n × base × (1 − base) + 0.25)</code>. Recomputation scans the
+accumulated histograms. Binding selects a value per word and axis, then
+a word per axis and value. Each contest compares boosted hits and then
+strength. An exact tie leaves the slot empty
+(<code>core/gravity.py:30-33,56-78,362-379</code>).</p>
+<p><strong>The two feedback paths compute keys at different
+times.</strong> For a tracked action, Ada freezes a normalized key when
+the action occurs. It samples the stores at that key around the
+returning observation. For the separate <code>:reply</code> exchange
+saved for sleep, Ada carries the original anchor and mixture but
+computes the key when the first reply byte arrives. The key projection
+can learn in between (<code>core/turns.py:42-51,121-131</code>,
+<code>core/organism.py:136-154,445-455,488-497</code>,
+<code>core/learn.py:377-388</code>).</p>
+<p>For an action at pulse 100 and a reply starting at pulse 150, the
+online trace uses the projection from pulse 100. The saved exchange uses
+the projection available just before pulse 150. Sleep consumes that
+exchange's stored change directly. The discrepancy can arise before
+sleep starts.</p>
+<p>The default return horizon is 512 pulses. An unaddressed reply with
+several matching actions produces <code>turn_ambiguous</code>. At an
+unroll boundary, normally 24 steps, the learner fits shared edge values
+to 0.35 times the measured changes. The update must lower the batch's
+root mean square residual. This checks the fit to those traces, leaving
+performance on later actions unmeasured
+(<code>core/turns.py:32-40,179-206</code>,
+<code>core/learn.py:391-414,482-486,521-525</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The loop performs its own updates. A normal save serializes and
+independently reloads the entire snapshot. A separate
+<code>--sleep</code> invocation selects completed reply points from a
+quiet day and writes a delta against that day. A waking start can also
+grow a contrast block from two groups of traces. Both passes run in the
+foreground
+(<code>core/live.py:82-115,169-185,273-340,460-476</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Ada uses memory directly in its sensory, language and action
+computations. The operator can inspect <code>:concepts</code>,
+<code>:gravity</code> and <code>:turns</code>. The lower-level
+<code>:refer</code> handler can bind a form to a completed contact, but
+the live dispatcher blocks that command before it reaches
+<code>RootStudio.control</code>. The public teaching paths for measured
+labels and trail captions remain available
+(<code>core/live.py:434-449</code>,
+<code>core/referents.py:258-268</code>).</p>
+<p>A numbered <code>:bad</code> followed by a numbered
+<code>:good</code> can localize an edit correction. The operations must
+differ on the same input digest. Shared request features must have
+favored the rejected operation and opposed the accepted one. On another
+request, Ada subtracts that correction's contributions unless all its
+keys occur. The adjusted scores bias the choice among 4 edits
+(<code>core/organism.py:192-199,309-312</code>,
+<code>core/purpose.py:100-179,357-364,425-464</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The mutation journal earns <code>audit_log</code>.</strong>
+Each run opens a fresh <code>events.jsonl</code> for exclusive creation.
+The label writer increments counts, then recomputes membership.
+<code>gravity_change</code> records the word, axis and value triples
+that enter or leave the candidate set. The subsequent
+<code>direct_links</code> event records the winners. A change in
+strength can switch the winner without changing membership or emitting
+<code>gravity_change</code>. <code>concept_confirmation</code> records
+the originating event, route, match and updated totals
+(<code>core/live.py:245-258</code>, <code>core/senses.py:238-253</code>,
+<code>core/gravity.py:56-78,362-379</code>,
+<code>core/concepts.py:98-105</code>).</p>
+<p><strong>A journal entry can outlive an abandoned run.</strong> A
+thermal stop closes the journal and retains the previous head. A
+successful save checks a fresh reload, hashes the journal, manifest and
+state, writes a receipt and replaces the head atomically. Use that
+receipt to identify the committed run
+(<code>core/live.py:169-185,455-476</code>).</p>
+<p><strong>Verification covers less than resume requires.</strong> The
+CPU verifier checks the run and snapshot. Resume also checks the source
+inventory and opens the notebook pages named in the summary. Removing a
+prior run that holds one of those pages can break resume even if the
+current checkpoint verifies. A sleep checkpoint also depends on its
+original day (<code>core/live.py:82-103,125-136,192-217,241-242</code>,
+<code>core/desk.py:57-67</code>).</p>
+<p><strong>Marks withheld.</strong></p>
+<ul>
+<li><code>tombstone</code> — <code>localize</code> pops the pending
+rejection. The resulting feature weights can change a preference without
+forbidding the rejected edit.</li>
+<li><code>trust_state</code> — grounding is computed from matching
+edges. Mismatches can remove the confirmation bonus but cannot push it
+below zero. The label has no discrete verdict field
+(<code>core/concepts.py:56-61,86-96</code>).</li>
+<li><code>bitemporal</code> — pulse numbers order observations and
+returns. They do not encode independent validity and recording
+intervals.</li>
+<li><code>scope_enforced</code> — learner directories separate branches.
+Correction keys describe request features, and speaker names share the
+same word table (<code>core/purpose.py:14-30,100-121</code>,
+<code>core/concepts.py:158-168</code>).</li>
+<li><code>human_review</code> — the operator supplies labels or grades
+completed actions. Notebook <code>review</code> means the learner reads
+an old edition.</li>
+<li><code>negative_eval</code> — I found no committed retrieval case
+that keeps a control result while excluding a specific memory.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I summed the module counts in
+<code>docs/initial-architecture.json</code> and obtained 34,027,464
+parameters, matching its total. I did not initialize Ada or run the live
+loop. The README limits the release check to CPU creation and
+verification. I found no linked research paper, behavioral benchmark
+result or automated retrieval suite in the pinned tree.</p>
+<p>The logged <code>structure_choice.original</code> removes the boost
+from the final ranking. Binding has already used the boost to select the
+candidates. A word eliminated there cannot win the logged comparison
+(<code>core/gravity.py:56-78,429-443</code>,
+<code>docs/grounding.md</code>).</p>
+<p>Three tests would separate the effects.</p>
+<ol type="1">
+<li>Hold the observation fixed and compare the two source combinations
+in section 6. Check both the recorded origins and the tensors passed to
+the projection.</li>
+<li>Compare candidate membership with both boosts set to zero on a fork.
+Report empty, single-word and competitive choices separately.</li>
+<li>Insert an unrelated learning interval between an action and its
+addressed reply. Compare the two keys in section 7 and report drift
+alongside the fitted residual.</li>
+</ol>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<p>Save the actual lookup key with a pending action. Keep the outcome
+match, the grade and the applied update as separate events. This lets a
+reviewer distinguish a late reply from evidence that the action
+worked.</p>
+<h3 id="avoid">Avoid</h3>
+<p>Averaging categorical source IDs destroys distinctions that are cheap
+to retain. Use separate source counts or per-source mixtures when the
+distinction between testimony and observation affects a decision.</p>
+<h3 id="fit">Fit</h3>
+<p>This design suits a lab studying online learning on a fixed
+instrumented machine. The operator must preserve the code, device
+assumptions and referenced files with each learner. A service that needs
+individual fact removal or isolated users would need a separate record
+store and a way to remove the influence of prior learning.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How often do the saved action key and the reply-time key differ
+enough to change which regional update is accepted?</li>
+<li>How often does a fresh learner have competing eligible words after
+the supplied lessons?</li>
+<li>How much of the speaker distinction survives through other recurrent
+inputs when the concept projection merges origins?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Launch, save and recovery</td>
+<td><code>ada</code>, <code>core/live.py</code>,
+<code>operations/hardware.py</code></td>
+</tr>
+<tr>
+<td>Recurrent reads, writes and fitting</td>
+<td><code>core/mind.py</code>, <code>core/learn.py</code>,
+<code>core/defaults.json</code></td>
+</tr>
+<tr>
+<td>Label production and recall</td>
+<td><code>core/senses.py</code>, <code>core/telling.py</code>,
+<code>core/concepts.py</code>, <code>core/gravity.py</code></td>
+</tr>
+<tr>
+<td>Action outcomes and corrections</td>
+<td><code>core/organism.py</code>, <code>core/turns.py</code>,
+<code>core/purpose.py</code></td>
+</tr>
+<tr>
+<td>External pages</td>
+<td><code>core/notebook.py</code>, <code>core/desk.py</code></td>
+</tr>
+<tr>
+<td>Release evidence</td>
+<td><code>README.md</code>, <code>docs/grounding.md</code>,
+<code>docs/learning.md</code>,
+<code>docs/initial-architecture.json</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="recorded-searches">Recorded searches</h3>
+<pre class="sh"><code>git ls-files | grep -iE &#39;test|spec|bench|eval|citation|license|notice|contributing&#39;
+git grep -n -i -E &#39;pytest|unittest|def test_|assert |arxiv|bibtex|@article|@misc|citation|doi[.:]|benchmark|leaderboard|ablation&#39;
+git grep -n -i -E &#39;tombstone|rejected_edit|supersed|retract|forget|unlink|valid_from|valid_to|recorded_at|tenant|user_id|agent_id|project_id|approve|quarantine|trust_state|events.jsonl|gravity_change&#39;
+git grep -n -E &#39;concepts\.confirm|\.recompute\(|\.bind\(\)|structure_choice|\.localize\(|\.associations\(&#39;
+rg -n &#39;sample_association|consolidate\(|returns|associations|\.bind\(|\.recompute\(|\.steer\(|\.choose\(|\.activate\(|\.turns\.|gravity\.observe|contacts\.finish|\.advance\(&#39;
+rg -n &#39;(:refer|bind_names|\.graph\.bind\(|\.refer\(|\.bind\(e,role|\.bind\(.*label|\.feedback\()&#39;</code></pre>
+<h2 id="history">History</h2>
+<p><strong>2026-12-28</strong> — <a
+href="https://github.com/munch2u-a11y/ADA/commit/3251a0ee06b6423aab84515c7e92dc29dfa3cbf7"><code class="commit-id" title="3251a0ee06b6423aab84515c7e92dc29dfa3cbf7">3251a0ee…</code></a>
+— First reading by Codex. I verified the GitHub blobs and reconstructed
+the 3 commits locally. I screened the snapshot before reading and
+repeated the screen with Git history. It found 0 auto-run surfaces, 0
+build-time execution paths, 0 unpinned surfaces and 1 manifest inside
+the cooldown. I installed and ran nothing from Ada. The label mutation
+journal earns <code>audit_log</code> (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

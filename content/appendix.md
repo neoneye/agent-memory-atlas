@@ -793,6 +793,7 @@ page_kind: comparison
 - [`inhabyt`](../systems/inhabyt/)
 - [`iter`](../systems/iter/)
 - [`codegraph`](../systems/codegraph/)
+- [`ada`](../systems/ada/)
 
 ## Repos Inspected
 
@@ -1890,6 +1891,7 @@ page_kind: comparison
 - [munch2u-a11y/Inhabyt](https://github.com/munch2u-a11y/Inhabyt) at [`2b3b91153d5270307935d2339f038ecabcf96484`](https://github.com/munch2u-a11y/Inhabyt/commit/2b3b91153d5270307935d2339f038ecabcf96484) — read only, from a full clone of the repository's single commit, *"Initial public release of Inhabyt for Linux"*, dated 22 December 2026; `docs/sources.md` names a private development history and a product rename the repository does not carry. Apache-2.0 in `LICENSE`, agreeing with the README, no rider; no `SECURITY.md`. Screened before reading: no auto-run surface, no build-time execution, and one `requirements.txt` with ten unpinned entries inside the seven-day cooldown. The journal schema and views, the four recall routes, the evidence check, the recall worker, context fitting, preference learning, skills and super-tools, persona memory and the maintenance pass were read in full; the browser, desktop, writer, document and voice modules only where cited. No test is committed, and the LoCoMo figures in the README have no result file behind them.
 - [patham9/iter](https://github.com/patham9/iter) at [`e1bdd30fad9fb90a48ff4919e22768fad727b6c8`](https://github.com/patham9/iter/commit/e1bdd30fad9fb90a48ff4919e22768fad727b6c8) — read only, from a full clone; the `omega` overlay branch was extracted with `git archive` at [`b738816719f998c621cc7bb8d1f4030d93a699ec`](https://github.com/patham9/iter/commit/b738816719f998c621cc7bb8d1f4030d93a699ec) and read. The screen returned NOTHING SCANNED, because the repository carries no manifest of any kind; the one shell script was read by hand. Nothing was installed and no agent was run
 - [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) at [`6b9839fe13e62d8ea2836f49dbd043b0ef05b398`](https://github.com/colbymchenry/codegraph/commit/6b9839fe13e62d8ea2836f49dbd043b0ef05b398) — read only, from a full clone at the head of `main` dated 12 December 2026; one auto-run surface (`.cursor/rules/codegraph.mdc`), one build-time execution point (`codegraph-kernel/build.rs`) and five unpinned surfaces, none inside the cooldown, plus `AGENTS.md` and `CLAUDE.md` read as data; nothing installed, built or run
+- [munch2u-a11y/ADA](https://github.com/munch2u-a11y/ADA) at [`3251a0ee06b6423aab84515c7e92dc29dfa3cbf7`](https://github.com/munch2u-a11y/ADA/commit/3251a0ee06b6423aab84515c7e92dc29dfa3cbf7) — I verified the Git objects, read the recurrent stores, label graph, action feedback, notebook and checkpoint paths, and summed the parameter inventory. I did not run Ada. The inventory establishes model dimensions and leaves behavioral recall unmeasured.
 
 ## What the licences actually say
 

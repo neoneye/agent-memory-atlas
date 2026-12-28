@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1092 reports.**
+**This page covers all 1093 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -3146,6 +3146,15 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, about 233,000 lines of TypeScript and 147,000 of Rust, 2,159 commits since 18 January 2026, 11,294 Vitest cases of which the release workflow runs the kernel files. One mark, `negative_eval`, for a stale-refusal case and a secret-redaction case that each serve a control beside what they withhold.
 - Study when: you serve a derived index to an agent and need to say when an answer may no longer match the source it quotes.
 - Do not copy when: the agent needs to remember anything it learned. Nothing here stores an assertion; every row is extracted from code and deleted when the file is.
+
+### [`ada`](../systems/ada/)
+
+- **Best idea.** Freeze an action's lookup key so a delayed outcome can be measured at the same address after the key projection changes (`core/turns.py:42-51`).
+- **Biggest risk.** The concept input averages source codes. Observing and hearing about the same thing together can produce the same signal as reading about it (`core/concepts.py:205-221`).
+- **Most reusable component.** The notebook keeps a working card separate from its archive. Old questions count toward this request only when read again (`core/notebook.py:157-180`).
+- **Maturity impression.** A research release with checkpoint verification and a mutation journal. The parameter inventory offers no evidence of recall quality.
+- **Study when** an agent must learn which pending action a response belongs to.
+- **Do not copy when** individual memories must be retractable or users need separate histories in one learner.
 
 ### [`tycho`](../systems/tycho/)
 

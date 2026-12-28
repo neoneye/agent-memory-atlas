@@ -467,6 +467,14 @@ permanent."*
 
 **[Cairn Remembers](../../systems/cairn-remembers/) grows stability at most once per node, session and kind of evidence, and damps injection by lifetime exposure.** A node printed in the session's compiled protocol multiplies its stability by 1.6, and a hook-shown node whose gist shares two terms with the session's work by 1.3, both capped at 365 days (`cairn/compile.py:428-440`, `:500-509`). Each credit is gated on a fresh insert into `node_use_events`, which is unique on node, session and evidence type, so a recompile cannot compound it (`cairn/vault.py:499-506`, `:1720-1752`). The heartbeat ranks by days since last shown over stability times importance, divided by one plus a twenty-fifth of all showings, so an early node cannot hold the slots (`cairn/inject.py:296-313`). Both credits are proxies, and the code says neither proves model use. **Make the credit idempotent per session before tuning its factor.**
 
+**[Ada](../../systems/ada/) limits what an observed outcome can reinforce.**
+A listener reproducing a drawing can confirm individual word links.
+For each node, word and route, only an origin beyond the last counted
+pulse gets a vote. The bonus uses the positive excess of matches over
+mismatches divided by the number of votes plus 2. Equal wins and losses
+give the same bonus as no observations. The underlying association
+survives either way (`core/concepts.py`, `core/turns.py`).
+
 ## Implementation checklist
 
 - Store retrieval strength separately from confidence and trust.

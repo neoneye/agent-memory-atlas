@@ -20,10 +20,10 @@ content/systems/<repo-name>.md
 
 ## Who writes these
 
-**Claude wrote every report on this site**, reading each repository at the commit
-the report pins, directed by the atlas's maintainer, who sets the questions,
-makes the scope calls and reviews the output. Codex, Gemini, Grok, DeepSeek, Kimi
-and Qwen read drafts and find errors in them.
+**Claude and Codex write the reports**, reading each repository at the commit
+the report pins. The atlas's maintainer sets the questions, makes the scope
+calls and reviews the output. Codex, Gemini, Grok, DeepSeek, Kimi and Qwen
+also read drafts and find errors in them.
 
 Say it plainly rather than leave it to inference: a reader who assumes a person
 typed these will weight them differently. And the failure modes are specific —

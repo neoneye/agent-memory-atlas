@@ -688,6 +688,13 @@ outlives a person erasure in a table the erasure cannot change.
 
 [legends-empire](../../systems/legends-empire/) records one directory per operation and keeps the bytes each one replaced. `apply_bundle` writes `bundle.json`, a journal of every path's original and new SHA-256 with the operation type and approval hash, `backups/` of the prior content, and `changed-paths.json` at commit; a reused operation id with a different bundle is refused, and no product code removes a completed record (`claude_empire/transaction.py:4050-4114`, `:5038-5042`, `:5163-5275`). The journal file is rewritten as the state advances, it names no actor, and an edit made in Obsidian never reaches it. Because no mode deletes a note, every superseded version stays in the backups, which nothing prunes.
 
+**[Ada](../../systems/ada/) separates the record of a mutation from the decision to keep the run.**
+A `gravity_change` event names the word, channel and value of each candidate
+link added or released. A thermal stop closes that journal but leaves the
+previous head in place. To reconstruct the learner that resumed, start
+with the receipt selected by `head.json`. Taking the most recent journal
+can attribute a discarded change to the live learner.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

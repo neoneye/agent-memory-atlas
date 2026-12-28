@@ -466,6 +466,16 @@ Claude-Mem compresses batches into observations and session summaries but does
 not merge them into a verified long-term belief model. A-MEM's
 `consolidate_memories()` is only a reindex pass, not semantic consolidation.
 
+**[Ada](../systems/ada/) consolidates a change measured at the address of an action.**
+The action freezes its lookup key. When an outcome arrives, Ada samples
+both recurrent stores at that key before and after the observation and
+fits the difference into shared connections. For an addressed reply, Ada
+also computes a key when the reply starts and saves the measured change
+for sleep. If the projection learned since the action, the two measurements
+can use different addresses. For a delayed update, record when the key was computed as well
+as which action it belongs to (`core/turns.py`, `core/organism.py`,
+`core/learn.py`).
+
 ### Retrieval
 
 The repeated successful pattern is hybrid retrieval:
