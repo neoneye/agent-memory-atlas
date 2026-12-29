@@ -103,6 +103,8 @@ painful, so be honest about whether that is true.
 
 ### Every instance
 
+[AgenticOS](../../systems/agenticos/#6-retrieval-mechanics) tests who will hear the answer. A project launch and a person's sick leave both mention Friday. The same member asking in a shared project conversation must get the launch and exclude the absence. The runtime drops personal scope pairs before the query, even though it knows who asked.
+
 [frugal-memory](../../systems/frugal-memory/) applies the requested project tag inside FTS5, then deliberately looks outside it after an any-term fallback. A preview of the best outside match can appear below the list. Test the complete response, including advice, if the tag is meant to isolate users.
 
 [Aura](../../systems/aura/) binds the principal, surface and transcript to

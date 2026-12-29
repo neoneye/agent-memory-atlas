@@ -1345,6 +1345,7 @@ the same shape, and nothing in this corpus has one.
 
 ### Background Workers
 
+- [AgenticOS](../systems/agenticos/#7-write-mechanics) gives extraction 1 attempt per queued run. A separate 15-minute sweep processes up to 100 subjects per changed scope and records its position in `MemoryScopeState`.
 - [`mem0`](../systems/mem0/): no central open worker in the inspected OSS core; extraction happens in write path.
 - [`langmem`](../systems/langmem/): `langmem/src/langmem/reflection.py`.
 - [`honcho`](../systems/honcho/): `honcho/src/deriver/`, `honcho/src/reconciler/`, queue models.
@@ -1727,6 +1728,8 @@ Memory quality improves when memory use is observable and connected to review, f
 ### Bi-temporal fact validity
 
 Pattern guide: [Bi-temporal fact validity](../patterns/bi-temporal-fact-validity/).
+
+A practical test is to correct a closed interval and ask the same question twice. [AgenticOS](../systems/agenticos/#6-retrieval-mechanics) takes both `as_of` and `known_at`. Moving the second cutoff across the edit changes the answer for the same day. [memv](../systems/memv/#6-retrieval-mechanics) accepts an event date and can include expired rows, but that switch cannot reconstruct which answer the store would have given before the edit.
 
 Repos: strongest in [`graphiti`](../systems/graphiti/); supporting temporal/event-time ideas in [`hindsight`](../systems/hindsight/).
 

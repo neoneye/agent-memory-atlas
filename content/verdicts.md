@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1096 reports.**
+**This page covers all 1097 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10275,3 +10275,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT code with separate branding terms. The CLI fixtures cover missing editions and the reader tests isolate successive snapshots.
 - Study when: agents make explicit handoffs that people need to inspect offline.
 - Do not copy when: session capture, archival or injection must happen automatically.
+
+### [`agenticos`](../systems/agenticos/)
+
+- Best idea: correct one historical interval while preserving the answer known before the correction.
+- Biggest risk: a later run ID alone can settle conflicting undated inferences during consolidation.
+- Most reusable component: `confirmed_at` protects a repeated observation against an older delivery that arrives late.
+- Maturity impression: PostgreSQL fixtures cover retroactive edits, approval boundaries and erasure through shared copies. The controlled replay omits worker latency.
+- Study when: an agent must explain what it knew on a past decision date.
+- Do not copy when: a private note store suffices or every shared edit needs individual review regardless of chat consent.

@@ -797,6 +797,7 @@ page_kind: comparison
 - [`frugal-memory`](../systems/frugal-memory/)
 - [`mirabase`](../systems/mirabase/)
 - [`meatmap`](../systems/meatmap/)
+- [`agenticos`](../systems/agenticos/)
 
 ## Repos Inspected
 
@@ -1898,6 +1899,7 @@ page_kind: comparison
 - [komakeule57-maker/frugal-memory](https://github.com/komakeule57-maker/frugal-memory) at [`88b539668137ea5d7b60d4188445f862d1ee4128`](https://github.com/komakeule57-maker/frugal-memory/commit/88b539668137ea5d7b60d4188445f862d1ee4128) — code and tests read only.
 - [mirabase/mirabase](https://github.com/mirabase/mirabase) at [`4d45ceb4548832f0a8812ac646531801ae99f07b`](https://github.com/mirabase/mirabase/commit/4d45ceb4548832f0a8812ac646531801ae99f07b) — code and tests read only.
 - [insearcher/meatmap](https://github.com/insearcher/meatmap) at [`8df76a274fd8f18453b8892a1a37fec71c6902c9`](https://github.com/insearcher/meatmap/commit/8df76a274fd8f18453b8892a1a37fec71c6902c9) — code and tests read only.
+- [vstorm-co/agenticos](https://github.com/vstorm-co/agenticos) at [`c798ddf042b4e88325716a239f7e8da60c9d780a`](https://github.com/vstorm-co/agenticos/commit/c798ddf042b4e88325716a239f7e8da60c9d780a) — I read the memory services, runtime, approval and worker paths, PostgreSQL tests and evaluation artifacts. I did not run the platform or benchmarks.
 
 ## What the licences actually say
 
@@ -1930,6 +1932,8 @@ described so it can be re-implemented rather than copied, which is the only way 
 restrictively licensed system can be read usefully. What changes is what you may
 do with the code afterwards, and that is worth knowing before you open the file
 rather than after.
+
+A dependency can change the terms of a deployment. [AgenticOS](../systems/agenticos/#1-executive-summary) ships Apache-2.0 source and documents the separate terms of the PyMuPDF parser in its backend image.
 
 ## Commands Used
 

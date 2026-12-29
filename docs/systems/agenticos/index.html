@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A PostgreSQL claim ledger
+separates when a fact applied from when the agent learned it, alongside
+editable notes scoped to the conversation audience.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="AgenticOS — Agent Memory Atlas">
+    <meta property="og:description" content="A PostgreSQL claim ledger
+separates when a fact applied from when the agent learned it, alongside
+editable notes scoped to the conversation audience.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AgenticOS — Agent Memory Atlas">
+    <meta name="twitter:description" content="A PostgreSQL claim ledger
+separates when a fact applied from when the agent learned it, alongside
+editable notes scoped to the conversation audience.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>AgenticOS — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "AgenticOS",
+      "description": "A PostgreSQL claim ledger separates when a fact applied from when the agent learned it, alongside editable notes scoped to the conversation audience.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Correct the past without losing the
+original answer</p>
+          <h1>AgenticOS</h1>
+          <p class="document-deck">A PostgreSQL claim ledger separates
+when a fact applied from when the agent learned it, alongside editable
+notes scoped to the conversation audience.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/vstorm-co/agenticos">
+              <span>Source</span>
+              <strong>vstorm-co/agenticos</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/vstorm-co/agenticos/commit/c798ddf042b4e88325716a239f7e8da60c9d780a" title="c798ddf042b4e88325716a239f7e8da60c9d780a">
+              <span>Analyzed revision</span>
+              <code>c798ddf0…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-29</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/vstorm-co--agenticos" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>vstorm-co--agenticos</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+for AgenticOS. The project documents separate AGPL-3.0-only or
+commercial terms for PyMuPDF in the backend image.</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>13,234
+tracked files. The 9 Python files in backend/app/services/memory total
+5,016 lines. Backend version 1.135.0.</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,854
+commits from 28 July to 29 December 2026 under 38 author names on the
+pinned history.</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>413
+test functions across 21 backend test files matching test_memory*.py. I
+inspected the fixtures and did not run them.</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>6</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>AgenticOS is a self-hosted agent runtime with a PostgreSQL ledger of
+claims and a separate store of editable notes. A person can correct a
+closed interval and recover both answers to the same historical
+question. For undated claims, a background pass can settle disagreement
+on the strength of a later run ID.</p>
+<p>The distinction matters for an operator explaining a decision. A test
+records a headcount of 20 for 1 July 2020, corrects it to 22 and keeps a
+separate observation of 40 for 2026. A query for that day in 2020
+returns 22. Adding the knowledge cutoff captured before the correction
+returns 20. A query in the gap returns nothing
+(<code>backend/tests/integration/test_memory_enterprise.py:100-178</code>).</p>
+<p><strong>Licence.</strong> The project's deployment guide identifies
+PyMuPDF in the default backend image as the component carrying
+AGPL-3.0-only terms or a commercial licence. It flags section 13 for
+modified network deployments. The repository's Apache-2.0 grant and the
+image inventory describe different sets of code (<code>LICENSE</code>,
+<code>backend/pyproject.toml:112</code>,
+<code>docs/licenses.md:145-170</code>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A claim answers a question about a subject, optionally attached to an
+object. A note keeps a body of text under a name. A claim can be
+disputed. A note can be hidden or edited.</p>
+<p>For a named subject, an ordinary agent assertion that conflicts with
+a person's current claim becomes disputed. If two ordinary agent
+assertions disagree, both can become disputed. The private overview
+omits them. An explicit search can show both with a warning
+(<code>backend/app/services/memory/_claims.py:311-361</code>,
+<code>:663-673</code>,
+<code>backend/app/agents/capabilities/memory_files/_toolset.py:696-714</code>).</p>
+<p>Correction has greater authority than ordinary assertion. The agent's
+<code>correct_memory</code> stores the new claim with origin
+<code>agent</code> but takes the explicit correction path, which can
+supersede a person's statement. The distinction between remembering and
+correcting matters even with identical text
+(<code>backend/app/services/memory/_runtime.py:365-441</code>,
+<code>_claims.py:394-412</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — correcting a closed interval leaves two answers for the same day, selected by the knowledge cutoff</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: correcting a closed interval leaves two answers for the same day, selected by the knowledge cutoff
+flowchart TD
+    A[&quot;Headcount 20&lt;br/&gt;1 July 2020 only&quot;] --&gt; B[&quot;Save original interval&lt;br/&gt;and first revision&quot;]
+    B --&gt; C[&quot;Person corrects that day&lt;br/&gt;to 22&quot;]
+    C --&gt; D[&quot;Append revision for 20&lt;br/&gt;end equals start&quot;]
+    D --&gt; E[&quot;Insert 22 with the&lt;br/&gt;original start and end&quot;]
+    E --&gt; F{&quot;Query 1 July 2020&quot;}
+    F --&gt;|known before edit| G[&quot;Read old revision&lt;br/&gt;20&quot;]
+    F --&gt;|latest knowledge| H[&quot;Read corrected interval&lt;br/&gt;22&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Vstorm’s <a href="../memv/#6-retrieval-mechanics">memv</a> also
+tracks when a fact applied and when the system believed it. Its public
+retrieval API can include expired statements. AgenticOS lets the caller
+choose a specific past state of knowledge with
+<code>known_at</code>.</p>
+<p>The Compose deployment runs migrations, the API, a worker, Redis and
+PostgreSQL with pgvector. The claim query uses PostgreSQL text
+predicates and the note query uses full-text search. The vector
+extension also serves document retrieval, a separate concern
+(<code>docker-compose.yml:36-58</code>, <code>:145-151</code>).</p>
+<p>The agent binds <code>memory_files</code>. Explicit writes call the
+database service in the tool invocation. Automatic extraction
+additionally needs an enabled maintenance role with a model profile and
+a worker. Consolidation runs deterministic Python over changed scopes
+(<code>backend/app/services/memory/extraction.py:282-320</code>,
+<code>backend/app/worker/tasks/memory_tasks.py:71-98</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p>Paths in this section start at <code>backend/app/</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Follow the call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent writes a fact</td>
+<td><code>agents/capabilities/memory_files/_toolset.py</code> →
+<code>services/memory/_runtime.py:113-159</code> →
+<code>_claims.remember</code></td>
+</tr>
+<tr>
+<td>Turn completes</td>
+<td><code>services/agent_runner.py:9655</code> →
+<code>queue_extraction</code> → <code>worker/handlers.py:216</code> →
+<code>services/memory/extraction.py:552-769</code></td>
+</tr>
+<tr>
+<td>Person fixes the past</td>
+<td><code>api/routes/v1/memory.py:541-545</code> →
+<code>MemoryService.correct_claim</code> →
+<code>_claims.amend_observation</code> →
+<code>repositories/memory_claim.py</code></td>
+</tr>
+<tr>
+<td>Agent searches</td>
+<td><code>MemoryToolset.recall</code> →
+<code>services/memory/_runtime.py:213-316</code> →
+<code>_claims.recall</code> →
+<code>repositories/memory_claim.py:413-471</code></td>
+</tr>
+<tr>
+<td>Workflow observes a property</td>
+<td><code>workflows/nodes/memory_observe/_handler.py:29-42</code> →
+<code>services/memory/workflow.py:315</code> →
+<code>services/memory/sources.py</code></td>
+</tr>
+<tr>
+<td>Person erases memory</td>
+<td><code>api/routes/v1/memory.py:580-586</code> →
+<code>services/memory/facade.py:1558-1617</code> →
+<code>repositories/memory_claim.py:945-1020</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>Each <code>MemoryClaim</code> carries an organization, a scope key
+and an optional agent ID. A personal key with no agent ID represents a
+profile usable across agents. Adding the agent ID narrows the claim to
+that relationship. A room uses the room key and agent ID
+(<code>backend/app/agents/memory_scope.py:77-125</code>).</p>
+<p>A statement can carry a scalar value, a subject, an object, a typed
+relation to another object or structured decision details. A replacement
+links to a predecessor through <code>supersedes_id</code>. Copies and
+consolidated claims name source IDs in <code>derived_from</code>
+(<code>backend/app/db/models/memory_claim.py:129-235</code>).</p>
+<p>Three kinds of date serve different purposes.</p>
+<ul>
+<li><code>effective_from</code> and <code>effective_to</code> delimit
+the half-open interval in the world.</li>
+<li><code>observed_at</code> starts the first revision. Each subsequent
+<code>known_from</code> dates a saved status and interval end.</li>
+<li><code>confirmed_at</code> records the latest effective time at which
+a source repeated a value. It protects that observation from late
+delivery (<a href="#7-write-mechanics">section 7</a>).</li>
+</ul>
+<p>A historical correction shortens the original interval to zero length
+and writes a new claim covering its former extent. The prior revision
+preserves the former end. The revision table holds status and end time,
+so it cannot reconstruct every column of an old row
+(<code>backend/app/services/memory/_claims.py:425-471</code>,
+<code>backend/app/db/models/memory_claim.py:380-391</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>The audience determines which claims can compete.</strong> A
+room reads its own agent pair. A shared project transcript can read
+project and organization claims while omitting personal ones. In
+private, the runtime checks membership and can add group keys. SQL
+filters by organization, scope and agent together before limiting
+(<code>backend/app/agents/memory_scope.py:97-125</code>,
+<code>backend/app/services/memory/_runtime.py:228-257</code>,
+<code>backend/app/repositories/memory_claim.py:451-470</code>).</p>
+<p><strong>A historical query needs a dated start.</strong> Present
+recall accepts an open start. The <code>as_of</code> predicate requires
+<code>effective_from &lt;= as_of</code>, which excludes a null start. A
+fact visible today can therefore disappear from a dated query for today.
+Supplying <code>known_at</code> additionally selects the latest revision
+at or before that cutoff, including its status for ranking. The tool
+refuses <code>known_at</code> on its own
+(<code>backend/app/repositories/memory_claim.py:81-92</code>,
+<code>:341-390</code>, <code>:443-469</code>,
+<code>backend/app/agents/capabilities/memory_files/_toolset.py:524-536</code>).</p>
+<p>Claim search takes up to 8 distinct terms of at least 3 characters.
+It counts terms matching the statement, subject or object name by
+substring. Ties prefer current status, then later observation, then ID.
+A subject or object filter can carry a search with no usable words.
+Runtime recall defaults to 8 claims
+(<code>backend/app/services/memory/_claims.py:676-708</code>,
+<code>backend/app/repositories/memory_claim.py:427-470</code>).</p>
+<p>With <code>include_notes</code>, an undated search without a subject
+or related-object filter can add up to 4 note names and descriptions.
+PostgreSQL ranks matches in the name twice as heavily as those in the
+description or body. The agent calls <code>read_memory</code> to see the
+body (<code>backend/app/repositories/memory.py:319-364</code>,
+<code>backend/app/services/memory/_runtime.py:162-194</code>,
+<code>backend/app/agents/capabilities/memory_files/_toolset.py:551-567</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>The write paths demand different evidence.</strong> The agent
+can call <code>remember</code> directly and wait for the database write.
+The background extractor must supply a quote of at least 4 characters
+found in a single user utterance. It checks scalar values and ISO dates
+against that quote. The check establishes that the words occurred. A
+paraphrase can change their meaning
+(<code>backend/app/agents/capabilities/memory_files/_toolset.py:430-465</code>,
+<code>backend/app/services/memory/extraction.py:211-239</code>).</p>
+<p>The runner queues eligible completed turns by run ID. The worker
+checks membership and erasure again after the model returns, then links
+a matching message ID and quote when the proof came from a message. The
+job has a 5-minute timeout and 1 attempt. The caller can finish before
+the claim exists, and a failed job can leave the conversation without
+extracted claims (<code>backend/app/worker/jobs.py:1184-1194</code>,
+<code>backend/app/services/memory/extraction.py:690-774</code>).</p>
+<p><strong>A repeat can change the outcome without adding a
+claim.</strong> Suppose a workflow reports A on day 1 and A again on day
+10. The second observation advances <code>confirmed_at</code> on the
+same row. If B dated day 5 arrives next, it becomes disputed and A keeps
+its open end. Without the second timestamp, day 5 would look like the
+latest observation
+(<code>backend/app/services/memory/sources.py:93-124</code>,
+<code>:148-198</code>,
+<code>backend/tests/integration/test_memory_enterprise.py:1140-1179</code>).</p>
+<p><strong>An unresolved dispute can settle without another write from a
+person.</strong> Every 15 minutes the worker selects changed scopes. It
+processes up to 100 subjects per batch and saves a cursor. Candidates
+exclude object claims, dated intervals, typed values and decision
+episodes (<code>backend/app/worker/schedules.py:133</code>,
+<code>backend/app/repositories/memory_claim.py:739-754</code>,
+<code>backend/app/services/memory/_claims.py:743-768</code>).</p>
+<p>For conflicting eligible inferences without a controlling person
+claim, a strictly later observation can win if it names a run,
+conversation, observation source or mail event. A run ID alone
+qualifies. An agent repeating a mistake on another run can therefore
+settle the dispute without an independent witness
+(<code>backend/app/services/memory/_claims.py:721-735</code>,
+<code>:778-805</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The private overview selects up to 40 current claims in effect,
+considers the first 20 and reserves 100 of 1,800 characters for its
+heading. It adds a separate note index with a default limit of 12. Both
+blocks are fenced as data. A room can use tools without having its notes
+placed in instructions
+(<code>backend/app/agents/capabilities/memory_files/_capability.py:122-176</code>,
+<code>_config.py:19-35</code>,
+<code>backend/app/services/memory/_claims.py:49-50</code>,
+<code>:640-673</code>).</p>
+<p><strong>Review applies to a proposed wider copy.</strong> In an
+unwaived chat, <code>share_memory</code> parks the call before the
+handler copies a claim to a project or organization.
+<code>correct_memory</code> uses that gate for a wide claim. The
+approval card resolves the live claim within the run's readable scopes.
+A person can inspect the statement before it reaches that audience
+(<code>backend/app/agents/capabilities/memory_files/__init__.py:79-96</code>,
+<code>_approval.py:39-104</code>,
+<code>backend/app/agents/factory.py:657-658</code>).</p>
+<p>The runner persists the request, and resume refuses pending
+decisions. <code>ApprovalService.decide</code> rejects internal run
+credentials. Ordinary standing and remembered consent cannot answer this
+request. A signed-in person with decision permission can select
+<code>APPROVE_EVERYTHING</code> in a non-room web chat if the
+organization allows waivers. That setting can authorize the copy without
+individual review
+(<code>backend/app/services/agent_runner.py:1740-1813</code>,
+<code>:5572-5593</code>, <code>:7125-7127</code>, <code>:9275</code>,
+<code>:11344-11350</code>,
+<code>backend/app/services/approvals.py:522-650</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Audit and replay serve different purposes.</strong> A
+correction appends an organization audit entry in the same transaction.
+The runtime records IDs for the old and new claims, actor, run and
+agent, leaving the statements out of the audit details. The audit writer
+links entries and advances a checkpoint. Extraction instead writes the
+claim and initial revision. Counting correction events cannot measure
+all claim changes (<code>backend/app/core/audit.py:218-280</code>,
+<code>backend/app/services/memory/_runtime.py:425-441</code>,
+<code>backend/app/repositories/memory_claim.py:839-887</code>).</p>
+<p><strong>Erasure follows copies.</strong> Forgetting a person removes
+personal notes and claims, traverses <code>derived_from</code> through
+successive generations and removes the erased IDs from copies with
+surviving sources. Independent mail evidence can also preserve an
+observation. A shared fact can survive one contributor's erasure
+(<code>backend/app/services/memory/facade.py:1590-1617</code>,
+<code>backend/app/repositories/memory_claim.py:945-1020</code>).</p>
+<p>A run admitted before erasure may resume with old text. The database
+stamps the run with a transaction snapshot. Before saving, the runtime
+checks the erasure audit against that snapshot as well as the start
+time. This covers a delete that began before the run but committed after
+its snapshot (<code>backend/app/db/models/agent_run.py:545-548</code>,
+<code>backend/app/services/memory/_native.py:123-157</code>,
+<code>backend/app/repositories/audit_log.py:250-306</code>).</p>
+<p><strong>Rejected-value tombstone withheld.</strong> Retraction can
+restore merged sources while leaving a consolidation key in place. The
+key hashes scope, agent, subject and source IDs. A different set of
+source IDs can express the same value without matching that key. The
+erasure check guards stale runs, and a subsequent run can learn the
+value again
+(<code>backend/app/services/memory/_claims.py:476-495</code>,
+<code>:738-740</code>, <code>:806-828</code>).</p>
+<p>The note store keeps up to 50 prior bodies when replacing content.
+Suppression hides a name from active search, but a write under that name
+can revive it with fresh content
+(<code>backend/app/repositories/memory.py:213-269</code>,
+<code>backend/app/services/memory/_native.py:233-264</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The strongest isolation fixture gives the same word, Friday, to a
+personal sick-leave claim and a project launch. A shared conversation
+calls <code>MemoryToolset.recall</code>. The test requires the launch
+and excludes sick leave. Returning an empty string fails
+(<code>backend/tests/integration/test_memory_runtime.py:569-598</code>).</p>
+<p>The consolidation test seeds 2 disputed rows directly with distinct
+run IDs. It checks that the later row wins and the older interval
+closes. The separate disagreement case writes through
+<code>remember</code> and checks that both claims are disputed. The
+cases cover successive decisions separately
+(<code>backend/tests/integration/test_memory_claims.py:133-146</code>,
+<code>:1130-1171</code>).</p>
+<p>The project's local smoke report describes a queued extraction,
+repeat delivery and replay after erasure
+(<code>evals/memory/LOCAL-SMOKE-2026-11-27.md:8-12</code>). The
+controlled LongMemEval harness calls the worker directly with note
+writes disabled and queries the resulting claims. It omits queue latency
+and the agent's choice of tools
+(<code>evals/memory/maintenance.py:137-150</code>,
+<code>:182-206</code>,
+<code>evals/memory/AGENTICOS-MEM0.md:22-34</code>).</p>
+<p>I found no AgenticOS memory paper in the publication search below. I
+read the code and committed results. I did not run AgenticOS, its tests
+or its benchmarks. The integration fixture skips an unreachable database
+locally and raises in CI
+(<code>backend/tests/integration/conftest.py:146-161</code>).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li>Test a correction by fixing the event date and moving only the
+knowledge cutoff. Include a gap between intervals.</li>
+<li>Store the most recent confirmation time even when a repeat would
+otherwise be a duplicate.</li>
+<li>Check the audience when constructing both the standing prompt and
+the tool's search scope.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<p>A run ID tells you where to investigate. Require evidence independent
+of the disputed assertion before letting recency decide a consequential
+fact.</p>
+<h3 id="fit">Fit</h3>
+<p>Study this design for a team product that already operates a
+transactional database and workers and needs to explain past decisions.
+A single-user notebook would carry the cost of audience resolution,
+approvals and background maintenance for little benefit.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How often does the next consolidation promote a disputed inference
+that a person later corrects?</li>
+<li>How much does enabling notes and agent-selected tools change the
+controlled replay's answer quality and latency?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Files under <code>backend/app/</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Models and history</td>
+<td><code>db/models/memory_claim.py</code>,
+<code>db/models/memory.py</code>,
+<code>repositories/memory_claim.py</code></td>
+</tr>
+<tr>
+<td>Writes and search</td>
+<td><code>services/memory/_claims.py</code>, <code>_runtime.py</code>,
+<code>_native.py</code>, <code>sources.py</code>,
+<code>repositories/memory.py</code></td>
+</tr>
+<tr>
+<td>Prompt and tools</td>
+<td><code>agents/memory_scope.py</code>,
+<code>agents/capabilities/memory_files/</code>,
+<code>agents/capabilities/approval/_capability.py</code></td>
+</tr>
+<tr>
+<td>Worker</td>
+<td><code>worker/tasks/memory_tasks.py</code>,
+<code>worker/jobs.py</code>,
+<code>services/memory/extraction.py</code></td>
+</tr>
+<tr>
+<td>Review and erasure</td>
+<td><code>services/approvals.py</code>,
+<code>services/memory/facade.py</code>,
+<code>repositories/audit_log.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="appendix-recorded-searches">Appendix: Recorded Searches</h2>
+<p>From the repository root at the pinned revision.</p>
+<pre class="sh"><code>git grep -niIE &#39;memvee?|predict.calibrate&#39; -- &#39;*.py&#39;
+git grep -niIE &#39;tombstone|rejected.value|rejection.key|suppression.key|consolidation_key|retracted&#39;
+git grep -niIE &#39;arxiv|bibtex|@article|@misc|citation.cff|doi.org|leaderboard&#39; -- &#39;README*&#39; &#39;docs/*&#39; &#39;evals/memory/*&#39;
+git grep -nE &#39;always_requires_approval|always_asks_when|full_chat_consent|key_internal&#39; -- &#39;*.py&#39;
+git grep -nE &#39;record_audit|MemoryClaimRevision|memory_erased_since|memory_snapshot&#39; -- &#39;*.py&#39;
+git grep -nE &#39;effective_from|confirmed_at|known_at|derived_from|consolidation_cursor&#39; -- &#39;*.py&#39;</code></pre>
+<p>The Python search found no memv integration. The tombstone hits
+include collection teardown and delivery IDs. The memory model
+comparison cites external model evaluations. The approval, audit and
+time searches lead to the producer and consumer paths above.</p>
+<h2 id="history">History</h2>
+<p><strong>2026-12-29</strong> — <a
+href="https://github.com/vstorm-co/agenticos/commit/c798ddf042b4e88325716a239f7e8da60c9d780a"><code class="commit-id" title="c798ddf042b4e88325716a239f7e8da60c9d780a">c798ddf0…</code></a>
+— First reading. I screened 3 automatic surfaces, the Claude marketplace
+and plugin manifests and a Stop hook checking documentation drift. The
+screen also flagged 7 build-time entries, 5 dependency files in cooldown
+and 2 manifests with floating ranges. I installed and ran nothing from
+the checkout. The <a href="#8-agent-integration">review gate</a> applies
+to wider publication and the <a
+href="#9-reliability-safety-and-trust">retraction key</a> depends on
+source IDs.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

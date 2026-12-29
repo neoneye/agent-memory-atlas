@@ -131,6 +131,8 @@ resolves conflicts at the keyboard.
 
 ### Every instance
 
+[AgenticOS](../../systems/agenticos/#7-write-mechanics) preserves a repeat that looks redundant. When a source reports A on days 1 and 10, the second report moves `confirmed_at` without creating another claim. A late B dated day 5 enters dispute and cannot close A. In the shared conflict editor, `resolve_shared_conflict` also locks the candidates and checks the submitted set of IDs before accepting a choice.
+
 [Memanto](../../systems/memanto/) types the finding and offers a non-binary
 disposition set. A scheduled local LLM pass writes a dated JSON report typed as
 `contradiction | update | duplicate | conflict` with old and new ids, and a

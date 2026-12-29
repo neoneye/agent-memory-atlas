@@ -78,6 +78,8 @@ able to move a memory between them is worse than one honest bucket.
 
 ### Every instance
 
+[AgenticOS](../../systems/agenticos/#7-write-mechanics) keeps disputed claims out of the private overview and labels them in explicit recall. The transition back to current deserves a separate test. For competing undated text claims, a later observation citing a run can win at consolidation. The run identifies a source without establishing independent agreement.
+
 [frugal-memory](../../systems/frugal-memory/) uses a literature category as a trust decision. Leads and rejected citations stay available for explicit inspection while default recall suppresses both. A different mode of the same server suppresses chronology instead. The meaning of the filter depends on which vocabulary the server loads.
 
 [Aura](../../systems/aura/) shows why a caller must use the result of a

@@ -96,6 +96,8 @@ Most personal preferences do not need as-of queries.
 
 ### Every instance
 
+[AgenticOS](../../systems/agenticos/#6-retrieval-mechanics) tests both clocks by holding the event date fixed. A correction empties the old interval and writes a replacement over its former extent. Searching with an earlier `known_at` selects the revision preserving the old end and status. The headcount fixture requires 20 before the correction, 22 after it and an empty answer in the gap before the next observation. An undated start qualifies for present recall but fails the dated predicate.
+
 The `bitemporal` mark asks only that validity time be tracked separately from
 record time; this pattern also asks that a read path query it, so a carrier of
 the mark is not necessarily an instance of the pattern.

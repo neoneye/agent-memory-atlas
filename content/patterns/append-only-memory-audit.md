@@ -84,6 +84,8 @@ audit trails that disagree are worse than one.
 
 ### Every instance
 
+[AgenticOS](../../systems/agenticos/#9-reliability-safety-and-trust) uses the audit on the next write. A forget operation records its transaction in the organization log. A resumed run compares that transaction with its admission snapshot, so an erasure that began before the run and committed after admission can block a stale write. Comparing start times alone would miss that ordering.
+
 **[Aura](../../systems/aura/) and [aimee](../../systems/aimee/) are tamper-evident,
 and between them they mark the upper bound of this pattern.** So is
 [Midas](../../systems/midas/), below, whose rows carry their own chain. Most other
