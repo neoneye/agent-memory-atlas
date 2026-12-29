@@ -78,6 +78,13 @@ able to move a memory between them is worse than one honest bucket.
 
 ### Every instance
 
+[Aura](../../systems/aura/) shows why a caller must use the result of a
+review. Matching the evidence count behind a trusted value reopens the
+dispute and keeps the incumbent. A fresh dispute can defer a related
+autonomous write. But `BeliefGraph.update_belief` discards the review
+result and compares edge weights. The graph can adopt the replacement
+that the durable ledger refused in the same call.
+
 [Portable Handoff](../../systems/portable-handoff/) contributes a narrow
 enforcement half without the filtering half. Its `Trust` enum is
 `verified · observed · claimed · inferred · untrusted`, its `Provenance` enum

@@ -1340,12 +1340,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 
 
 ### [`aura`](../systems/aura/)
-- Best idea: the receipt store keeps a SHA-256 hash chain beside it — `seq`, `content_hash`, `prev_hash`, `entry_hash` — so deletion shows up as a sequence gap and insertion as a broken link, and verification re-hashes the on-disk bodies. An audit that is append-only by file handle would read clean after being rewritten; this one would not. `tests/test_audit_chain.py` gave 16 passed when run at the first pin, `e8866f4`, including the modified-body, broken-link and deleted-entry cases; the file is unchanged at the current pin, and the module it tests has changed.
-- Biggest risk: the belief machine that would use all this is a plain dictionary. `tentative | active | trusted | contested`, a resolution API, a rule that a trusted belief cannot be contradicted, and a gate that defers the agent's own writes on a contested topic — none of it saved or loaded, so every trust state resets on restart. A second belief store in the same codebase does persist and has no status field. A persisted `contested` key on memory records is refused by one ingress and ignored by the facade's search, and the operator panel's contest and mark-false buttons resolve a service whose class defines neither method.
-- Most reusable component: `core/runtime/audit_chain.py`, and the write gateway's two fail-closed branches — no authority wired, and the authority call raising.
-- Maturity impression: 56,513 test functions across 5,583 files, among them paired must-not-admit cases for contested, expired, mis-scoped and quarantined records; a claims matrix pairing each claim with a reproduce command and a falsifier; and a `CLAIMS_NOT_SUPPORTED.md` that puts recursive self-improvement in the unsupported column while reporting its own capability curve going down, 0.667 to 0.625. Read the authorship table before the code: of 13,475 commits, sixteen carry the owner's name and the rest are `Claude`, `Codex`, `Zenflow` and `ChatGPT`.
-- Study when: you want tamper-evidence rather than append-only, or an admission-control layer that clusters near-duplicates before counting corroboration and refuses both sides when no rule separates them.
-- Do not copy when: literally — the licence is all rights reserved, with a grant to run the code only to reproduce the project's preprint, and no derivative works. Also when you need forgetting with a reason: retention is RAM-scaled keep-counts, so memories leave because the machine is small, never because they turned out to be wrong.
+- Best idea: the gateway issues a receipt for the exact bytes it is about to publish. A fresh index checks the id, family, length and digest against the receipt before admitting a schema 2 record. A valid file copied to a different address fails the check.
+- Biggest risk: the scope of a correction depends on which store accepts it. The panel can hide a vault copy while its SQLite episode remains searchable. The belief ledger can refuse a proposed replacement while the world graph accepts the same change by weight.
+- Most reusable component: the test that delivers 2 revisions of a chat exchange in both orders and checks which one consolidation strengthens.
+- Maturity impression: the regression cases reconstruct the constitutional ledger after a flush and use the panel routes with a real vault. The panel fixture omits the SQLite source of a projected episode.
+- Study when: a correction has to survive delayed delivery, a restart or an index rebuild.
+- Do not copy when: the operator needs a single decision to govern every copy. The research grant also excludes derivative works.
 
 
 ### [`memex-zero-rag`](../systems/memex-zero-rag/)

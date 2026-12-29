@@ -1,861 +1,526 @@
 ---
 title: "Aura"
-eyebrow: "Receipts that chain, beliefs that don't survive"
-description: "A self-hosted Python cognitive runtime with a hash-chained receipt audit and a belief-status machine held in a dictionary a restart empties."
+eyebrow: "When a graph and a ledger disagree"
+description: "Aura persists belief disputes and checks memory receipts on recall, but its world graph can accept a replacement the belief ledger refused."
 root: ../..
 page_kind: system
 source_name: "youngbryan97/aura"
 source_url: https://github.com/youngbryan97/aura
 archive_name: "youngbryan97--aura"
-revision: 19cf16e8450f30396013e3ccaefdf9fdbad03b77
-revision_url: https://github.com/youngbryan97/aura/commit/19cf16e8450f30396013e3ccaefdf9fdbad03b77
-analyzed_at: 2026-11-16
-licence: "All rights reserved, with a research-use grant to run the code to reproduce one preprint's results; no copying, derivative works or products."
-size: "3,492,466 lines of Python in 11,750 files, 1,207,434 of them under tests/, archive/ and scratch/ included; core/memory/ is 37,420 lines in 124 files"
-activity: "13,475 commits on main by 8 author identities, 23 February – 16 November 2026"
-tests: "56,513 test functions across 5,583 files under tests/; none ran at this pin — the 16 audit-chain tests ran at the first pin"
-capabilities: "trust_state, audit_log, negative_eval"
+revision: f3c0db487a7ba71d32a572486ef878334034f8dc
+revision_url: https://github.com/youngbryan97/aura/commit/f3c0db487a7ba71d32a572486ef878334034f8dc
+analyzed_at: 2026-12-29
+licence: "All rights reserved with a revocable research grant for 2 named papers. No redistribution, products, derivative works or model training."
+size: "3,989,412 lines in 13,774 tracked Python files including archives and scratch files, 1,433,568 lines under tests/ and 39,593 in 131 files under core/memory/"
+activity: "18,544 commits on main by 9 author names, 23 February to 28 December 2026"
+tests: "66,509 test functions in 6,597 Python files under tests/. I ran none at this pin. The 16 audit-chain tests passed at the first pin."
+capabilities: "trust_state, scope_enforced, audit_log, negative_eval"
 capability_evidence:
-  trust_state: "the autonomous write path — a contested belief defers an intent that touches its key | core/constitution.py:115, :171-264, :322-354, core/executive/executive_core.py:801-817, :1458-1519 | `BeliefMutationRecord.status` is `tentative` on the dataclass and takes `active`, `trusted` or `contested` as the evaluator assigns them. `BeliefAuthority.summary()` partitions on it and exposes `fresh_contested_keys`; `_get_epistemic_state()` reads that and the gate defers any non-user `WRITE_MEMORY` or `UPDATE_BELIEF` intent below priority 0.9 whose topic matches a contested key, with `_intent_touches_contested_topic` failing closed to the global block when no keys are available. This status filters writes, not reads, and does not survive a restart. A separate persisted `contested` metadata key is refused on one read path, the latent-cortex memory ingress (`core/brain/llm/latent_cortex/epistemic_memory.py:670-672`) | tests/test_contested_belief_gate_is_relevant.py:31 and :82, tests/test_reliability_hardening.py:1531"
-  audit_log: "the receipt chain beside the memory store | core/runtime/receipts.py:611, :661, core/runtime/audit_chain.py:331 | every receipt the runtime emits gets an append-only link in `root/_chain.jsonl` carrying `seq`, `receipt_id`, `prev_hash` and an `entry_hash` taken over the previous hash, so modification, insertion and deletion all break the chain. `MemoryWriteGateway` emits a `MemoryWriteReceipt` after the write lands (`memory_write_gateway.py:142-156`) and rolls the write back when emission fails; `verify_chain()` re-hashes the on-disk receipt bodies rather than trusting the links, and reports receipts persisted but missing from the chain. This is the system's own store, not git history | tests/test_audit_chain.py — sixteen cases including `test_detects_modified_receipt_body` and `test_exported_chain_can_be_independently_verified`"
-  negative_eval: "the latent-cortex memory ingress and the gateway record index, not the facade's search | core/brain/llm/latent_cortex/epistemic_memory.py:670-685, core/memory/gateway_record_index.py:170 | `SelectiveMemoryBridge._normalize` refuses a record whose metadata carries `contested`, whose `expires_at` has passed, or whose `tenant_id`, `user_id` or `session_id` is present and differs from the query's; the gateway record index does not list `_quarantine/`. Each committed case pairs the refused records with one that must be admitted | tests/test_rlc_epistemic_memory.py:118 and :146, tests/test_recall_follows_the_disk.py:62"
+  trust_state: "Constitutional belief ledger and strict executive write gate | core/constitution.py:141, core/belief_authority.py:183-321, :378-410, core/executive/executive_core.py:841-858, :1526-1584 | A fresh contested key can defer a matching autonomous write. Saved disputes survive restart. The graph independently decides which edge to keep. | tests/test_what_she_believes_outlasts_a_restart.py, tests/test_contested_belief_gate_is_relevant.py:31"
+  scope_enforced: "Conversation recall through MemoryFacade | interface/routes/chat_preflight.py:1141-1155, interface/routes/chat.py:6959-7017, core/memory/memory_facade.py:392-447, :1383-1391, :1510-1540, core/conversation/transcript_scope.py:96 | Chat stores principal, surface and session on episodes. Bound search filters personal records and checks transcript origin before delivery. Shared knowledge remains eligible. | tests/test_memory_facade_runtime.py:1602-1642, tests/test_what_she_was_asked_to_keep_is_recalled_by_meaning.py:52"
+  audit_log: "Memory gateway publication and receipt chain | core/memory/memory_write_gateway.py:135-185, core/runtime/receipts.py:596-683, :980-1015, core/runtime/audit_chain.py:326, :528 | The gateway emits an immutable MemoryWriteReceipt for the staged bytes before replacement. The store appends linked entries to _chain.jsonl and verifies them against receipt bodies. | tests/test_audit_chain.py:95, :169, :219, tests/test_memory_write_gateway_hardening.py:109"
+  negative_eval: "Episodic revisions, scoped facade search, gateway index and latent-cortex admission | core/memory/episodic_memory.py:1011-1043, core/memory/memory_facade.py:1598-1611, core/memory/gateway_record_index.py:235, core/brain/llm/latent_cortex/epistemic_memory.py:671 | The corrected episode survives while its obsolete version disappears, including on out-of-order arrival. Other fixtures retain a matching transcript, a non-quarantined record and a fresh uncontested note. | tests/test_episodic_memory_runtime_hardening.py:227-265, tests/test_memory_facade_runtime.py:1630, tests/test_recall_follows_the_disk.py:62, tests/test_rlc_epistemic_memory.py:146"
 stack_storage: "sqlite, files"
 stack_retrieval: "lexical, vector"
 stack_source: "seeded"
 matrix:
-  memory_unit: "Depends on the tier — a JSON record under a family, an episodic row, a vector, or a `BeliefMutationRecord` keyed `namespace:key`"
-  storage: "SQLite, a vector store, per-family JSON files, and a receipt store with a SHA-256 hash chain beside it"
-  retrieval: "Hybrid dense plus lexical scoring, gated by an epistemic firewall that clusters near-duplicates before counting corroboration"
-  write: "Two paths — a fail-closed gateway that rolls back when its receipt cannot be emitted, and a facade whose governance block degrades open for non-user-facing writes"
-  update_delete: "Retention is RAM-scaled keep-counts per tier; a contradicting claim cannot overwrite a trusted belief, and the rejected value is stored but never consulted"
-  scoping: "`user_id` normalised and carried on chat-turn and episode records; the latent-cortex ingress refuses a record whose tenant, user or session key differs from the query's, and the facade's search applies no scope"
-  integration: "A self-hosted daemon with a desktop app, tools, skills, sensors and an autonomy engine — memory is internal, not an exposed service"
-  background: "Consolidation, synthesis, defragmentation, scar healing and pruning, all inside the running process"
-  trust: "`tentative | active | trusted | contested` on a belief record, gating autonomous writes that touch a contested key, with a resolution API and a six-hour freshness window — none of it persisted; a persisted `contested` key is refused by one ingress"
-  strengths: "A tamper-evident receipt chain that detects modification, insertion and deletion, with sixteen tests that passed when run at the first pin; and a claims ledger that names what the project cannot prove"
-  risks: "The belief ledger is a process-lifetime dictionary, so every trust state resets on restart, and the operator panel's contest and mark-false buttons dispatch to methods the registered memory service does not define"
+  memory_unit: "A scoped exchange revision, a vault chunk, a gateway record, a sealed pin, a profile fact or a belief keyed by namespace and key"
+  storage: "SQLite episodes, an encrypted vault, JSON gateway records, a bounded belief snapshot and a receipt store with a SHA-256 chain"
+  retrieval: "Hybrid vault search, lexical gateway index with an archive, episodic recall and a separate semantic reader for owner pins"
+  write: "Facade writes default to a gateway that authorizes a snapshot, receipts its staged bytes and publishes by replacement. The panel mutates the vault directly."
+  update_delete: "The latest exchange revision wins even on late delivery. The panel edits, deletes, freezes or hides one vault record. Profile corrections retain superseded value digests."
+  scoping: "Chat binds principal, surface and transcript. Shared knowledge stays eligible and the owner can retain desktop continuity across sessions."
+  integration: "Python daemon with a desktop client, chat and voice routes, an executive and a local memory panel"
+  background: "Deferred belief snapshots, episodic consolidation, profile learning, vault retention and a gateway index with background refresh"
+  trust: "Tentative, active, trusted and contested beliefs survive a completed snapshot. Counterevidence can reopen trust. Fresh disputes gate matching autonomous writes."
+  strengths: "Gateway recall verifies the exact record against its receipt. Episode tests check both the surviving revision and the exclusion of its predecessor."
+  risks: "A graph edge can change after the ledger refuses the change. Vault controls do not address independently stored pins or gateway records."
 ---
 
 ## 1. Executive Summary
 
-Aura is a self-hosted cognitive runtime in Python, and two of its mechanisms
-point in opposite directions: a receipt chain that a rewritten audit trail
-cannot pass, and a belief-status machine held in a dictionary that a restart
-empties.
+Aura is a self-hosted Python agent. It can remember a dispute across restarts,
+and a person can remove a memory from vault recall without destroying it.
+Whether a correction holds depends on **which store answers the next question**.
 
-**Almost none of it was written by a person, and the repository says so in its
-own metadata.** Of the 13,475 commits reachable from this pin, 5,437 are
-authored `Claude`, 4,335 `Codex`, 3,623 `Zenflow`, 63 `ChatGPT` and one
-`ChatGPT Codex`; sixteen carry the owner's name or handle. Run
-`git log --format='%an' | sort | uniq -c | sort -rn` and that is the whole
-table.
+For a revised chat reply, Aura keeps both versions and can retrieve just the
+winner even when the obsolete version arrives last. For a world fact, the
+belief ledger can retain the old value as trusted while the graph replaces
+it. Both decisions happen inside one call to `BeliefGraph.update_belief`.
+[Section 2](#2-mental-model) traces that call.
 
-This bears on how the report reads the tree rather than on whether the design
-is good: a mechanism here can be elaborate, tested and documented and have had
-no human decide it. That is the most plausible account of the trust
-representations described below, which do not share a schema, and of an
-operator control wired to a class the runtime never builds. It is also why the
-dated incident comments quoted later matter more than usual — they are the
-places where something observed in production, rather than generated, entered
-the code.
+The memory panel operates on the vault. The default `MemoryFacade.add_memory`
+write goes to a separate gateway. An explicit request to remember something
+can also create a sealed pin that has its own retrieval path. The distinction
+matters when interpreting a successful Delete or Mark False response.
 
-**Licence.** `LICENSE` is all rights reserved with one grant. Commit
-`851c438d4`, on 9 November 2026, added a research-use grant: a reader may
-download, install and run the code, changing it only as far as running it
-requires, to reproduce, verify or test the results of the project's preprint,
-and may publish what the runs find with a citation. The grant is personal and
-revocable, and ends on breach with a duty to delete every copy. It excludes
-copying or hosting beyond those private copies, any product or service,
-derivative works, and training or tuning a model on the code, its data or its
-outputs; no patent licence is given.
-
-Until that commit the text permitted
-reading only, and the README badge reads *All Rights Reserved (Read-Only)* at
-this pin. Everything below analyses a design that may be studied and not
-adopted, the position the atlas records for [OptMem](../optmem/) — see also
-[Empryo](../empryo/) under BSL and [Dexto](../dexto/) under ELv2.
-
-Both mechanisms are worth the read.
-
-**The receipt chain is tamper-evident.** Every receipt the
-runtime emits gets a link in `root/_chain.jsonl` carrying `seq`, `receipt_id`,
-`content_hash`, `prev_hash` and `entry_hash`, where the entry hash covers the
-previous one. The module docstring states the properties it buys: *"Deletion
-shows up as a seq gap; insertion shows up as a broken link because entry_hash is
-over prev_hash."* An audit that is append-only by file handle cannot see an
-edit — [Palazzo](../palazzo/)'s WAL is opened `O_APPEND` and nothing would
-notice one. Aura's, like [aimee](../aimee/)'s and [Midas](../midas/)'s, is a
-chain, and it re-hashes the on-disk receipt bodies during verification, so an audit trail that has been rewritten fails a check rather
-than reading clean.
-
-I ran it at the first pin, [`e8866f43c54677d3f2877820cd74cf915af6fbb7`](https://github.com/youngbryan97/aura/commit/e8866f43c54677d3f2877820cd74cf915af6fbb7):
-`python -m pytest tests/test_audit_chain.py` gave **16 passed** on Python 3.14
-with `pydantic`, `pydantic-settings` and `psutil` installed. The passing cases
-include `test_detects_modified_receipt_body`,
-`test_detects_modified_chain_entry`, `test_detects_broken_link`,
-`test_detects_deleted_entry`, `test_chain_persists_across_restart` and
-`test_exported_chain_can_be_independently_verified`. The tamper-evidence is tested, not merely claimed. The later
-readings read the suite and did not run it. At this pin the test file is
-byte-identical to the one that ran, while `core/runtime/audit_chain.py` has grown
-from 611 to 709 lines, adding `refresh_from_disk` among other changes, so the
-passing run predates the module as it stands.
-
-**The belief machine is the most complete in this atlas and it does not survive
-a restart.** `BeliefAuthority` in `core/constitution.py` runs an epistemic
-state machine over four statuses. A belief starts `tentative` and becomes
-`active` on agreement. It becomes `trusted` only with confidence at 0.75 or
-above **and** two distinct evidence references, or when the state authority
-holds the key as a hard fact. A contradiction against a belief below 0.75 marks
-it `contested`.
-
-A contradiction against a belief at 0.75 or above is refused outright — the
-stored value does not change and the record is stamped `allowed=False` with
-reason `contradicted_trusted_belief`. `reconcile(affirmed | retired)` is the
-resolution path for a contested belief, and a contest expires after six hours
-under a constant whose comment records why it exists.
-
-**Repetition cannot promote, and the code records the day it could.** The
-comment at `core/constitution.py:201-220` describes the defect: four
-repetitions of one unsupported assertion walked its confidence from 0.35 past
-the 0.75 line. Since `5200f0229`, on 2 August 2026, reinforcement needs an
-evidence reference the belief has not been credited with, and a belief with
-fewer than two distinct references is capped at 0.70 and stays `active`.
-
-**What the status is for is deferring the agent's own writes, and the gate
-records the day it was too blunt.** `executive_core.py:801-817`, and its
-synchronous twin at `:1003-1015`, defer any non-user `WRITE_MEMORY` or
-`UPDATE_BELIEF` intent below priority 0.9 while a fresh contest touches its
-topic, with the reason string `epistemic_reconciliation_required:<n>`. It was a
-global switch, and the docstring on `_intent_touches_contested_topic` says what
-that cost:
-
-> *"The live 2026-07-25 hour deferred 71 autonomous knowledge writes on
-> `epistemic_reconciliation_required:2` — two contested claims blocking every
-> unrelated fact and concept she learned."*
-
-The gate compares the intent's goal, topic, key, namespace, content and summary
-against `fresh_contested_keys` and defers only on a match. Two fallbacks keep it
-conservative: no keys, or nothing in the intent to judge relevance by, and the
-old global behaviour stands. The comment beside `summary()` states the general
-form of the lesson — *"A count can only gate globally … Relevance needs the
-keys"* — which is the rarer half of an epistemic status: knowing not only that
-something is disputed but what it is disputed about.
-
-A deferral is handed on rather than dropped: `_surface_research_trigger` passes
-the contested topic to the research pipeline. An intent from
-`AUTONOMOUS_RESEARCH` is not deferred at all; it is tagged
-`confidence_tier: provisional` and `requires_reconciliation: True`. Five modules
-write that second tag and no Python file outside `tests/` reads it.
-
-`self._beliefs` is a plain dictionary (`core/constitution.py:155`). There is no
-`save`, no `load`, no snapshot of it on any boot path, and `ConstitutionalCore`
-constructs a fresh `BeliefAuthority()` at line 366. Restart the process and
-every belief is unknown again at confidence 0.35: what was trusted is not
-trusted, what was contested is not contested, and the contradiction that
-produced the contest is gone. The one other module that names the dictionary,
-`core/subject/carrier_reads.py:72`, lists it among the state an experiment
-harness copies between forks of a running process.
-
-Aura does have a belief store that persists. It is a different one.
-`WorldModelEngine` (`core/final_engines.py:50`) writes to
-`data/world/beliefs.json` on every addition and loads it at construction — and
-its `BeliefNode` is `claim`, `confidence`, `evidence_count`, `last_updated`,
-`tags`, `source_ids`. **No status field at all.** The store with
-`tentative | active | trusted | contested` does not survive a restart, and the
-store that survives has no notion of contested.
-
-**A second `contested` does persist, and the operator's button for it does not
-land.** `MemoryFacade.add_memory` stamps a provenance envelope on every
-long-term write — `source`, `confidence`, `identity_relevant` and `contested`
-(`core/memory/memory_facade.py:1471-1491`) — and its welfare check sets a
-top-level `contested` key on an identity-relevant or relational write made
-under integrity strain (`:1840-1850`).
-
-One reader consults that key. `SelectiveMemoryBridge._normalize` refuses a
-record whose metadata carries it, before the record can become context for a
-latent-cortex reasoning episode
-(`core/brain/llm/latent_cortex/epistemic_memory.py:670-672`), and a committed
-test asserts the refusal. The facade's own `search` does not consult it.
-
-The operator's control is the other half. The memory panel has freeze, contest
-and mark-false buttons (`interface/static/memory_panel.html:938-966`) posting
-to five routes. Each route takes a Will decision and then calls
-`getattr(sem, method_name)` on the `semantic_memory` service
-(`interface/routes/memory.py:414`).
-
-`core/providers/memory_provider.py:104` registers that name as the
-`BlackHoleVault`, which defines none of `edit_memory`, `delete_memory`,
-`freeze_memory`, `contest_memory` or `mark_false`. The class that defines all
-five, and hides `contested`, `false` and `deleted` records from its own search,
-is `SemanticMemory` in `core/brain/semantic_memory.py`, and the only code that
-constructs it is under `tests/`. Read, not run: by that wiring each route
-answers `semantic_memory missing <method>` and no flag is set.
-
-**The contested flag with a restart-proof reader has no working setter for the
-operator; the contested status with a working machine does not survive a
-restart.**
+**Licence.** The `LICENSE` research grant names 2 papers, *A preregistered
+test of computational subjecthood in a running AI system* and *The Universal
+Floor*. The code availability statement in [*Make the System the Calculator*](https://zenodo.org/records/25714286)
+says readers may run the code to check its results. That title and DOI are
+absent from the grant at this pin. The grant permits testing other systems
+through the named papers' tests and publishing findings with attribution.
+It is personal and revocable, limits modifications to those needed to run
+the code and excludes redistribution, products, derivative works and model
+training. The source is available for review and study.
 
 ## 2. Mental Model
 
-Trust in Aura lives in five places that do not share a representation.
+**Follow one changed fact through both decision makers.** Suppose a kettle
+moves from the pantry to the garage. Use a functional relation such as
+`location`, with the old edge at confidence 0.6 and the old ledger value
+trusted at 0.82 on 5 references. The graph and ledger each track confidence separately.
+Assume equal centrality, no overriding state fact and an approved
+executive check.
 
-| Where | Shape | Survives restart |
-| --- | --- | --- |
-| `BeliefMutationRecord.status` | `tentative`, `active`, `trusted`, `contested` | No |
-| `WorldModelEngine.BeliefNode` | a confidence float, no status | Yes |
-| Memory metadata `contested` | a boolean, top-level and inside the provenance envelope | Yes; one ingress refuses it, facade search ignores it |
-| `SemanticMemory` tags | `frozen`, `contested`, `false`, `deleted` | It would, in a class only tests construct |
-| `scar_formation` | a durable marker per failure class, healing over time | Yes, and it gates planning |
-
-The belief ladder is the one with the semantics the atlas asks for:
-
-```python
-if existing.value == normalized_value:
-    fresh = [ref for ref in evidence_refs if ref not in prior_evidence]
-    confidence = min(0.98, existing.confidence + 0.12) if fresh else existing.confidence
-    if distinct_sources >= 2 and confidence >= 0.75:
-        status = "trusted"
-    else:
-        confidence = min(confidence, 0.70)          # uncorroborated ceiling
-        status = "active"
-else:
-    contradictions.append(str(normalized_value)[:180])
-    if existing.confidence >= 0.75:
-        normalized_value = existing.value           # the old value stands
-        status = "trusted"
-        reason = "contradicted_trusted_belief"      # allowed=False
-    else:
-        status = "contested"
-```
-
-Two properties are worth separating. Promotion needs corroboration: a fresh
-evidence reference raises confidence by a fixed step and `trusted` needs two
-distinct references. A reference is any string the caller passes, the free-text
-`note` included, so `trusted` means *asserted with two citations* rather than
-*verified*.
-
-And a trusted belief is **immune to contradiction**: the contradicting value is
-appended to a list and the belief does not move. That is a strong stance, and
-its failure mode is the obvious one. A wrong belief that reached 0.75 has no
-exit inside `BeliefAuthority`: `reconcile` returns `False` for any status but
-`contested` (`:287`), and a hard fact from the state authority that differs
-from the stored value takes the same refused branch.
+This example uses the kettle from the restart fixture as a hypothetical
+input to the graph API. The graph asks `BeliefAuthority.review_update`
+about the proposed target, passing a note made from confidence, centrality
+and goal status. A single contrary note leaves the ledger at **pantry** with
+`allowed=False`. The graph discards the return value. At incoming confidence
+0.9 its own comparison favours **garage**, removes the pantry edge and saves
+the graph (`core/belief_authority.py:279-318`,
+`core/world_model/belief_graph.py:195-346`).
 
 ```mermaid
-%% caption: two write paths with opposite failure modes — the gateway denies when governance is unwired, the legacy facade degrades open — a contested key one ingress refuses, and an operator control that does not land
+%% caption: A permitted update can produce two answers to the same question about location.
 flowchart TD
-    W["memory write"] --> P{"which path?"}
-    P -->|"action executor"| GW["MemoryWriteGateway"]
-    P -->|"legacy add_memory"| FA["MemoryFacade"]
-    GW --> G1{"governance<br/>wired?"}
-    G1 -->|"no, or it raised"| DENY["deny (fail-closed)"]
-    G1 -->|"approved"| AW["atomic write + receipt"]
-    AW --> RC{"receipt emitted?"}
-    RC -->|"no"| RB["roll the write back"]
-    RC -->|"yes"| CH[("receipt chain<br/>prev_hash / entry_hash")]
-    FA --> PROV["stamp provenance:<br/>source, confidence,<br/>contested"]
-    PROV --> CG{"constitutional gate"}
-    CG -->|"blocked: service<br/>unwired, source not<br/>user-facing, no<br/>orchestrator"| OPEN["degrade open"]
-    CG -->|"blocked otherwise"| STOP["refuse"]
-    CG -->|"approved"| STORE[("episodic / vector / JSON")]
-    OPEN --> STORE
-    STORE -.->|"contested key"| X["refused by latent-cortex<br/>ingress, ignored by<br/>facade search"]
-    X ~~~ UI["panel: contest, mark false"]
-    UI -.->|"service lacks<br/>the methods"| ERR["route returns an error"]
-    ERR ~~~ BA["BeliefAuthority<br/>tentative / active /<br/>trusted / contested"]
-    BA -.->|"in RAM only"| GONE["empty after restart"]
-    style DENY fill:#14532d,color:#fff
-    style RB fill:#14532d,color:#fff
-    style GONE fill:#7f1d1d,color:#fff
-    style ERR fill:#7f1d1d,color:#fff
+    U["Proposed location<br/>garage, confidence 0.9"] --> G{"Executive permits<br/>the update?"}
+    G -->|no| S["Stop before review"]
+    G -->|yes| R["Review against the ledger<br/>pantry trusted on 5 references"]
+    R --> C{"Enough contrary<br/>references?"}
+    C -->|one| K["Keep pantry trusted<br/>allowed = false"]
+    C -->|five| D["Keep pantry contested<br/>allowed = false"]
+    K --> W["Graph compares its own weights<br/>confidence × (1 + centrality)"]
+    D --> W
+    W --> E["Equal centrality<br/>0.9 beats 0.6"]
+    E --> F["Replace pantry with garage<br/>and save the edge"]
 ```
 
-Green is the behaviour worth copying; red is where the epistemics leak out.
+**The tool-result path can disagree in the other direction.** On a
+successful tool call, the incoming handler invokes
+`ExpectationEngine.update_beliefs_from_result` at its default confidence
+of 0.8. The extractor handles file existence and type. Consider 2 admitted
+observations of one path, first present and then missing, with no prior
+entry or state override. The ledger takes the new value as contested
+because the first value started at 0.35. The graph sees equal weights.
+Its strict greater-than test fails, so it keeps **present** and raises
+its confidence from 0.8 to 0.82. The contrary observation counts as one
+more piece of evidence for the old edge
+(`core/orchestrator/mixins/incoming_logic.py:1230-1241`,
+`core/world_model/expectation_engine.py:131-152`, `:196-223`,
+`core/world_model/belief_graph.py:318-346`).
+
+Both examples are code traces. Other callers use the review result.
+`SelfModel.update_belief` passes the reviewed key and value on to its own
+decision (`core/self_model.py:389-419`).
 
 ## 3. Architecture
 
-An operator runs one process. There is no external database to stand up, no
-vector service, no broker: SQLite, a local vector store, JSON families under a
-memory root, and the receipt store with its chain sidecar, all under the
-runtime's own directory. The desktop app, the daemon (`main_daemon.py`) and the
-CLI all drive the same core.
+The service container gives `memory_vector`, `vector_memory`,
+`semantic_memory` and `blackhole_vault` the same `BlackHoleVault` singleton
+(`core/providers/memory_provider.py:90-111`). The following stores have
+different identities and different correction rules.
 
-`core/memory/` is 124 Python files, 110 of them at its top level, and the
-naming is heavily metaphorical —
-`hippocampus.py`, `black_hole.py`, `horcrux.py`, `memory_civilization.py`,
-`conceptual_gravitation.py`, `physics.py`, `scar_court.py`. A reader should
-check each against its implementation rather than its name; several are thin
-(`source_provenance.py` is 20 lines, `memory_court.py` is 42) while the load
-comes from `memory_facade.py` (1,882), `episodic_memory.py` (2,072) and
-`vector_memory_engine.py` (1,740).
+| Store | Identity | What a change affects |
+| --- | --- | --- |
+| Vault | `bhv-` id per chunk | The panel replaces or removes that chunk, or changes its marks |
+| Gateway | Family and record id | Publication replaces the file at that address |
+| SQLite episodes | Conversation scope, session, exchange and revision | Higher revision supersedes a reply in the same exchange |
+| User profile | User, category and statement key | A new statement can displace several prior facts |
+| Session pin ledger | Sealed statement with principal, surface and session | A pin appends to a bounded list |
+| Constitutional ledger | Namespace and normalized key | The retained value, evidence and dispute state |
+| World graph | Source, relation and target | An edge can win or lose a conflict by weight |
 
-The documentation set is unusual enough to be part of the architecture.
-Alongside the code sit `MEMORY_CARD.md`, `DATA_CARD.md`, `MODEL_CARD.md`,
-`AI_SYSTEM_CARD.md`, `KNOWN_FAILURE_MODES.md`, `AUTONOMY_BOUNDARIES.md`,
-`HUMAN_OVERRIDE_POLICY.md`, and three claims files. `CLAIMS_MATRIX.md` gives
-each claim a status, an evidence path, **a command that reproduces it**, a
-pass/blocked verdict and a falsifier — the condition under which the claim would
-fail. Twelve of its 36 ledger rows are marked `blocked`, each with the reason
-no honest test can run.
-
-`CLAIMS_NOT_SUPPORTED.md` is the part other projects should copy. It declares
-subjective consciousness, AGI, metaphysical free will, recursive
-self-improvement, indefinite autonomy, external validation and legal personhood
-as `not proven` or `strictly unsupported`. The RSI entry does not stop at the
-disclaimer: it separates what is demonstrated from what is not, and reports its
-own ledger's verdict of `BOUNDED_SELF_OPTIMIZATION` with the capability curve
-going **down**, 0.667 to 0.625. A repository containing `test_consciousness.py`
-and a module named `recursive_self_knowing.py` also containing a document that
-refuses those readings is a combination this atlas has not seen before.
+`WorldModelEngine` has its own `data/world/beliefs.json`. Its `BeliefNode`
+averages confidence for matching claim text and `get_context_injection`
+selects up to 5 claims by confidence. Its schema has no constitutional
+status (`core/final_engines.py:41-114`).
 
 ## 4. Essential Implementation Paths
 
-| Path | Location |
+| Question | Follow |
 | --- | --- |
-| Hash chain: seq, content_hash, prev_hash, entry_hash | `core/runtime/audit_chain.py:10` |
-| Receipt emission, chained after the body is durable | `core/runtime/receipts.py:611`, `:661` |
-| Belief status machine and trusted-immunity rule | `core/constitution.py:199`–`:251` |
-| The belief store, unpersisted | `core/constitution.py:155` |
-| Contest freshness window, with its live-defect comment | `core/constitution.py:268`–`:272` |
-| `reconcile(affirmed \| retired)` | `core/constitution.py:274` |
-| The contested-belief gate on autonomous writes | `core/executive/executive_core.py:801`–`:817` |
-| Write gateway, fail-closed with no authority | `core/memory/memory_write_gateway.py:277` |
-| Fail-closed when the governance call raises | `core/memory/memory_write_gateway.py:320` |
-| Receipt failure rolls the write back | `core/memory/memory_write_gateway.py:157` |
-| Quarantine verb, with no caller | `core/memory/memory_write_gateway.py:188` |
-| Provenance envelope stamped on every facade write | `core/memory/memory_facade.py:1471` |
-| The bounded degrade-open rule | `core/memory/memory_facade.py:398` |
-| Contested, expired and mis-scoped records refused at ingress | `core/brain/llm/latent_cortex/epistemic_memory.py:670` |
-| Memory control routes | `interface/routes/memory.py:392`–`:490` |
-| The service those routes resolve | `core/providers/memory_provider.py:104` |
-| Epistemic firewall admission control | `core/brain/epistemic_firewall.py:1` |
-| RAM-scaled retention policies | `core/memory/retention_policy.py:56`–`:276` |
-| Scars, persisted and healing | `core/memory/scar_formation.py:438` |
+| Which beliefs come back? | `core/constitution.py:141` → `core/belief_authority.py:124-179` → `core/runtime/file_write_gateway.py:1648-1671` |
+| Who acts on a dispute? | `core/executive/executive_core.py:841-858` and `:1045-1057` → `_intent_touches_contested_topic` |
+| What does the operator see? | `interface/server.py:1258-1265` → `interface/memory_ui.py:159-170` → `interface/static/memory_panel.html:834-883` |
+| What does the operator change? | `interface/routes/memory.py:406-510` → `core/memory/black_hole_vault_controls.py:50-164` |
+| What makes a gateway record readable? | `core/memory/gateway_record_index.py:123` → `core/memory/gateway_record_format.py:27-70` |
+| Where does a chat correction land? | `interface/routes/chat_preflight.py:1141-1155` → `core/memory/chat_turn_logger.py:245-328` → `core/memory/episodic_memory.py:1000-1052` |
 
 ## 5. Memory Data Model
 
-There is no single memory record; there are tiers with different shapes.
+**A snapshot keeps the current judgement.** `ConstitutionalCore` passes
+`state_root() / "data" / "constitution" / "beliefs.json"` to
+`BeliefAuthority`. Construction reads it back. A bare `BeliefAuthority()`
+has no file. The 300-entry history deque starts empty in both cases.
 
-**Gateway records** are per-family JSON envelopes — `content`, `metadata`,
-`cause`, `governance_receipt_id`, `written_at` — written atomically under a
-schema version, with families `user_model`, `principle`, `episodic`,
-`skill_memory`, `movie_session` and a default. The `governance_receipt_id` on
-each record is the link back to the decision that permitted it, which is a
-provenance property most systems here do not have: the record can name its own
-authorisation.
+A change to the retained judgement queues `write_text_behind(..., defer=True)`. The writer takes the
+most recent `long_term_retention_policy().max_items` records by
+`recorded_at` and omits values changed by a JSON round trip. A tuple, for
+example, would come back as a list and contradict itself. The default cap
+ranges from 10,000 to 75,000 with RAM and `AURA_LTM_MAX_MEMORIES` overrides
+it. A returned review can precede the disk write
+(`core/belief_authority.py:81-179`, `core/memory/retention_policy.py:90-116`,
+`core/runtime/atomic_writer.py:454-536`).
 
-**Facade records** carry the provenance envelope described above, an
-`importance` float, and flags including `identity_relevant`, `relational_bonding`
-and `contested`. `identity_relevant` is the one that does work: it protects a
-record from trimming.
+**What changes a trusted answer?** With no state override, a new value starts
+`tentative` at 0.35. Agreement adds 0.12 once per call containing fresh
+evidence. Trust needs at least 2 distinct references and confidence of at
+least 0.75. Otherwise agreement sets `active` with a ceiling of 0.70.
+The evaluator counts distinct strings, including `note`. Changing a reported
+confidence can thus count as fresh evidence from the same graph caller.
 
-**Belief records** are `BeliefMutationRecord(namespace, key, value, reason,
-status, confidence, evidence, contradictions, allowed)`, keyed
-`namespace:key`. The `contradictions` list is the interesting field — it stores
-the *rejected value*, truncated to 180 characters, on the belief that rejected
-it.
+For a trusted belief, `against` groups objections by the first 180 characters
+of the proposed value. It retains up to 10 alternatives with up to 10
+references each. A challenger needs as many distinct strings as the incumbent
+holds, with a minimum of 2. The threshold-crossing call keeps the incumbent,
+lowers it to 0.70 and sets `contested`. An `IMMUTABLE` or `HARD_FACT` answer
+from `StateAuthority.get_truth` takes precedence and sets `settled_as_fact`.
+Ordinary objections cannot reopen such a record
+(`core/belief_authority.py:183-321`, `core/state/state_authority.py:54-81`).
 
-That is one condition short of a tombstone, and the gap is the decisive one.
-The atlas requires a durable record of a rejected value, keyed on the value, so
-later extraction cannot silently re-assert it. Aura stores the rejected value
-but keys it on the belief, and nothing in `core/constitution.py` reads
-`.contradictions` back to refuse an incoming claim; the evaluator only copies
-the list forward. Re-assertion is blocked by
-re-running the confidence comparison, not by consulting the list, so the list is
-a record of what happened rather than a constraint on what happens next. Add a
-membership test against it and the mark would be earned; without one it is
-evidence, not enforcement. See
-[rejected-value tombstone](../../patterns/rejected-value-tombstone/).
-
-**`BeliefNode`** is the persisted counterpart and it is deliberately simpler:
-`claim`, `confidence`, `evidence_count`, `last_updated`, `tags`, `source_ids`,
-keyed on the lower-cased claim text. Repetition averages rather than
-accumulates — `(existing + new) / 2` — so one confident assertion moves a belief
-halfway to itself in a single step, and the top five by confidence are injected
-into the prompt.
-
-The comment above that averaging line is the best defect record in the
-repository and worth reading in full:
-
-> "Belief confidence accepts non-finite and out-of-range values… a NaN reached
-> `get_context_injection`'s sort — and because every comparison with NaN is
-> False, a corrupt belief does not merely rank badly, it wins the top-5 slot and
-> is injected into the prompt as her most confident belief. The running average
-> below then makes it permanent: `(nan + x) / 2` is nan forever."
-
-A single unvalidated float becomes the system's most confident stated belief and
-cannot be averaged back out. The fix is a `validated_unit` call on the way in.
-That is a failure mode worth carrying to any system that ranks memories by a
-caller-supplied score, and it is the kind of thing a project usually fixes
-silently.
-
-There is no validity-time column in the memory tiers — `written_at`,
-`recorded_at` and `when_created` are all record time, and the search under
-Recorded searches returns nothing — so `bitemporal` is withheld.
+**The next call matters more than the tie.** At 0.70 a different value
+enters through `contested_update`. Even a third location with no references
+can take the value slot and remain contested. Repeating the incumbent with
+no fresh evidence instead sets it `active` and removes the dispute from the
+executive gate. Neither transition requires `reconcile`. A dispute and a
+decision about which challenger won are separate operations here.
 
 ## 6. Retrieval Mechanics
 
-Recall is hybrid dense-plus-lexical scoring over the vector and semantic stores,
-wired into live turns through a RAG bridge with recall telemetry. That part is
-conventional. What is not conventional is what sits in front of it.
+**Chat filters by who is speaking and where.** The chat route binds
+`SharedPastScope` to the request. The turn logger receives the principal,
+surface, session, exchange and revision, and records the admitted turn as an
+episode. `MemoryFacade.search` builds an admission predicate and applies it to
+results before adding them to the response. The vault and gateway index can
+also apply it before ranking (`interface/routes/chat.py:6959-7017`,
+`interface/routes/chat_memory_state.py:2390-2417`,
+`core/memory/memory_facade.py:1483-1591`).
 
-`core/brain/epistemic_firewall.py` is 575 lines of admission control between
-retrieval and reasoning, and its docstring states the problem it exists for:
-*"Deep latent reasoning amplifies whatever it is seeded with. Internally
-consistent recurrence over bad evidence produces confident, well-structured
-wrongness."* Before retrieved content may seed a reasoning slot it:
+The predicate distinguishes shared knowledge from personal records. A
+different principal fails, as does a different recorded surface. Personal
+records missing a principal or surface have an owner fallback. Conversation
+records must match the transcript, with continuity across desktop epochs
+when the owner scope names the same host. An unbound asynchronous search
+without explicit scope arguments does not impose the chat boundary
+(`core/memory/memory_facade.py:392-447`, `:1383-1391`,
+`core/conversation/our_shared_past.py:60-80`,
+`core/conversation/transcript_scope.py:87-108`).
 
-1. clusters near-duplicate reports so corroboration is counted by **independent
-   sources, never by repetition**;
-2. ranks provenance kinds — observed fact outranks claim, claim outranks
-   inference;
-3. builds a conflict graph between cluster representatives;
-4. resolves conflicts only by defensible rules and **otherwise refuses both
-   sides**;
-5. estimates whether coverage of the objective is sufficient;
-6. forces explicit abstention when contradictions remain unresolved.
+**Ranking depends on the store.** Vault search combines 0.6 dense cosine
+and 0.4 lexical cosine when embeddings are available, falls back to TF-IDF
+and adds up to 0.25 for an exact substring. The gateway index scores query
+terms against content and metadata words. The facade sorts the combined
+candidates by code verification state, preserving retrieval order within a
+state. A stale code reference can rank last and remain visible
+(`core/memory/rag.py:413-489`, `core/memory/gateway_record_index.py:441-457`,
+`core/memory/memory_facade.py:1636-1665`).
 
-Point 1 is the answer to a problem [CLIO](../clio/) has and does not solve:
-counting corroborations without first collapsing duplicates lets one source
-vouch repeatedly. Point 4 is rarer still — most conflict resolution in this
-atlas picks a winner, and refusing both sides is the honest move when neither
-rule applies. Point 6 is the "retrieval can decline" property the comparison
-keeps looking for.
+**An episode has a second route back.** After a SQLite commit,
+`_index_episode` sends the description to the configured vector store with
+`type="episode"` and `episode_id`. The provider passes the vault into the
+episodic singleton. The resulting vault chunk has its own id
+(`core/providers/memory_provider.py:228-233`,
+`core/memory/episodic_memory.py:1098-1128`, `:2141-2146`).
 
-The module is also candid about its own limits, in a way that is worth quoting
-because it is the tone of the whole project: *"The detectors are honest about
-being lexical: the receipt names the method that fired ('numeric_disagreement',
-'polarity_disagreement'), and nothing claims semantic understanding the code
-does not have."*
+The facade skips direct delivery of these chunks. Episodic search uses a
+vector hit to fetch the authoritative SQLite row. When vector results fall
+short or exact wording matters, it can also search SQLite by keyword.
+Recent recall queries SQLite directly. That protects against a stale vector
+copy after a reply is revised. It also means **editing, hiding or deleting
+the vault copy leaves the original episode eligible** under the same scope
+and revision rules (`core/memory/memory_facade.py:1551-1566`, `:1598-1619`,
+`core/memory/episodic_recall.py:199-244`, `:276-321`,
+`core/memory/episodic_memory.py:1958-2054`).
 
-**A second admission layer sits on the latent-cortex path.**
-`SelectiveMemoryBridge` queries the memory tiers through bounded adapters for
-one reasoning episode. Per record it refuses empty or control-character
-content, a `contested` key, an `expires_at` in the past, and a `tenant_id`,
-`user_id` or `session_id` that is present and differs from the query's
-(`epistemic_memory.py:662-685`). What it admits enters the episode as
-context-only evidence, with a receipt counting retrieved, admitted and refused.
-
-**Recall checks a memory about code against the tree.** `_verify_memory_result`
-(`core/memory/memory_about_code.py:84`) resolves a file path named in a record,
-reads the file, and stamps `verified_live`, `stale`, `missing`, `unverified` or
-`not_applicable`. `MemoryFacade.search` sorts on that state
-(`memory_facade.py:72-78`, `:1319-1327`), so a stale code memory sinks below a
-verified one and is still returned. That is ranking, not a status that
-withholds.
-
-**`scope_enforced` is withheld.** `user_id` is normalised and stamped on
-chat-turn and episode records (`core/memory/chat_turn_logger.py:149`). The
-bridge's comparison is the only scope predicate on a read path, and it passes
-any record that carries no key; its callers default the query to `local`,
-`owner` and `local` (`core/brain/cognitive_ingress.py:1455-1457`).
-`MemoryFacade.search` takes no scope at all. Aura is a single-operator runtime
-with no tenancy model: a key is refused on mismatch at one ingress and required
-nowhere.
+**Latent reasoning has an additional admission check.**
+`SelectiveMemoryBridge._normalize` refuses expired records, a top-level
+`contested` flag and mismatching tenant, user or session keys.
+`EpistemicFirewall` clusters overlapping evidence and checks numerical and
+polarity conflicts. If the verdict calls for abstention, cognitive ingress
+passes on no admitted candidates (`core/brain/llm/latent_cortex/epistemic_memory.py:662-685`,
+`core/brain/epistemic_firewall.py:277-368`, `core/brain/cognitive_ingress.py:744-762`).
 
 ## 7. Write Mechanics
 
-Two write paths with opposite failure policies, and the difference is the most
-instructive thing in the codebase.
+**The gateway issues a receipt before publishing the record.** Both
+`commit_interaction` and `_add_memory_result` take this path by default.
+`AURA_MEMORY_WRITES_UNGOVERNED` selects legacy backends when set to `1`,
+`true` or `yes`. A separate preliminary check can relax 5 missing-service
+blocks for non-user-facing, non-explicit writes without an orchestrator.
+That relaxation alone does not select the legacy backends
+(`core/memory/memory_facade.py:67-109`, `:471-503`, `:1192-1204`, `:1905-1938`).
 
-**`ConcreteMemoryWriteGateway` fails closed, everywhere.** Its docstring
-promises *"governance check (fail-closed if no authority is wired)"* and the
-code delivers on both branches: no governance authority returns `(False, None)`
-with a warning naming the family
-(`core/memory/memory_write_gateway.py:277`), and a governance call that *raises*
-also returns `(False, None)` after recording a degradation (`:320`). The second
-is the one that usually goes the other way in practice.
+`ConcreteMemoryWriteGateway.write` snapshots the request, checks active
+governance or calls the configured authority, then writes a pending file.
+It fingerprints the staged bytes, emits a `MemoryWriteReceipt` and replaces
+the target. A receipt failure leaves the prior target in place. A failure at
+the final replace can leave a receipt for bytes that never became current
+(`core/memory/memory_write_gateway.py:120-192`, `:299-367`).
 
-It also treats its own receipt as a precondition, by a different route than
-Palazzo. The write lands first; if `receipt_store.emit` then fails, the gateway
-restores the previous payload and raises
-`memory_write_receipt_failed_rolled_back`. If the rollback *also* fails it
-records a critical degradation and raises a distinguishable error naming both
-failures. An unreceipted memory does not remain on disk.
+**Revision order beats arrival order.** For chat episodes with positive
+revisions, SQLite compares revisions within a session, exchange and
+conversation scope under `BEGIN IMMEDIATE`. An older arrival goes into
+history. A higher revision sets `source_authoritative=0`, `superseded_at`
+and `superseded_by` on the displaced row. Consolidation selects authoritative
+rows (`core/memory/episodic_memory.py:1000-1052`, `:1174`). A separate turn
+about a changed fact has a different exchange id and needs its own
+correction rule.
 
-**A quarantine verb exists and nothing calls it.**
-`ConcreteMemoryWriteGateway.quarantine` (`:188-258`) takes a governance
-decision, moves the record into `_quarantine/`, emits a receipt, and rolls the
-move back if the receipt fails. The gateway record index does not list that
-directory (`core/memory/gateway_record_index.py:170`), and a committed test
-asserts a quarantined record is not found. Outside the gateway and its abstract
-base (`core/runtime/gateways.py:44`), no file under `core/` or `interface/`
-calls it.
+**Personal preferences have such a rule.** On a consented profile,
+`ProfileManager` compares each extracted user statement with the facts
+held before the turn. `what_it_replaces` requires contradiction in both
+directions. If the inference reader is unavailable, the manager treats the
+replacement list as empty. A newly worded statement has its own key and
+can coexist with the old one (`core/memory/profile_manager.py:45-62`,
+`:118-179`, `core/cognition/what_a_person_tells.py:252-274`).
 
-**`MemoryFacade.add_memory` can degrade open, under bounded conditions.** The
-constitutional gate is consulted, and a block can be downgraded by
-`_should_degrade_add_memory_block` (`core/memory/memory_facade.py:398`). Read
-the conditions before judging it: the degrade returns `False` — meaning the
-block stands — whenever an orchestrator is attached, whenever the write is an
-explicit memory request, and whenever the source is user-facing. It applies only
-to five named reasons, all of the form *a governance service is not wired*:
-`self_model_required`, `executive_core_required`, `authority_gateway_required`,
-`authority_gateway_unavailable`, `constitutional_gate_unavailable`. A
-substantive policy denial is never degraded.
-
-That is a defensible rule, honestly documented, and it is still the softer of
-the two policies in the same system for the same operation. A reader deciding
-which pattern to copy should note that the gateway's stricter version costs
-nothing extra.
-
-Before the gate, the facade runs several refusals that are worth naming
-individually: a welfare block, a probe-harness hygiene check that refuses test
-content into long-term memory, and a deferral when a unity metric indicates a
-draft conflict. Writes that fail any of these return `False` and set a
-`_last_add_memory_status` naming the reason, so a caller can distinguish *not
-stored* from *stored*.
-
-**Forgetting is capacity, not epistemics.** `core/memory/retention_policy.py`
-computes keep-counts from `physical_ram_gb()` — separate policies for the black
-hole, long-term, episodic, hybrid, working history, state log and training
-buffer tiers. Memories
-leave because the machine is small, not because they turned out to be wrong.
-Nothing in the retention path consults `contested`, `confidence` or the belief
-ledger, and the vault's disposal module (`black_hole_vault_disposal.py`) emits
-no receipt for what it removes.
-
-The exception is `scar_formation.py`, which is the only durable negative memory
-here. A crash, a revoked capability or a repeated failure leaves a marker —
-`camera_unreliable`, `tool_X_volatile` — that persists to JSON (`_save`, line
-438), influences future planning, and heals if the threat stops recurring. It is
-keyed on a failure class rather than on a value, so it is not a tombstone; it is
-the closest thing in the repository to one, and unlike the belief ledger it
-survives a restart.
+`UserProfile.add_or_update_fact` removes the named facts and carries their
+value digests forward. It checks for duplicate *evidence* on the current
+fact. I found no comparison of a proposed value against
+`superseded_value_digests` to prevent an old statement returning under a
+fresh key (`core/memory/user_profile.py:285-402`).
 
 ## 8. Agent Integration
 
-Aura is the agent, so there is no provider interface to evaluate. Memory reaches
-reasoning through the RAG bridge and the epistemic firewall; the model does not
-call memory tools in the MCP sense.
+**The buttons reach the registered vault.** The panel loads up to 100
+semantic rows including hidden ones. After an internal request check and
+a Will decision, the route calls the vault's `_AnswersToAPerson` methods.
+Edit recomputes term frequencies and splits long text into chunks. Delete
+removes the selected record. Freeze blocks the other controls until lifted.
+The mutation saves a vault snapshot (`interface/routes/memory.py:153-179`,
+`:406-494`, `core/memory/black_hole_vault.py:65`, `:355-381`,
+`core/memory/black_hole_vault_controls.py:42-77`, `:130-164`).
 
-`HUMAN_OVERRIDE_POLICY.md` states a strong principle — *"A human operator can
-always override, disable, or roll back any Aura behavior. The system must never
-resist, circumvent, or delay human override commands"* — and backs it with
-process-level mechanisms: signals with a stated shutdown budget, `AURA_MODE=safe`
-to disable autonomous behaviour, and per-capability runtime disable.
+Contest and Mark False set both a boolean and an entry in
+`marked_by_a_person`. Vault similarity search and `get()` without ids
+exclude either human mark. The panel, export and direct id reads retain
+access so a person can inspect or undo the decision. Both consolidation
+readers skip marked records (`core/memory/marks_by_a_person.py:10-22`,
+`core/memory/black_hole_vault.py:548-556`, `:628-669`,
+`core/memory/semantic_defrag.py:300`, `core/brain/cognitive/memory_management.py:440`).
 
-That is control over the *runtime*. Control over memory content is drawn and
-not connected, which is why `human_review` is withheld. The panel's edit,
-delete, freeze, contest and mark-false verbs are gated to local requests
-(`_require_internal`) and to a Will decision, and they resolve a service whose
-class lacks all five methods (section 1).
+The distinction is visible in the UI. Aura's own welfare check can set
+`contested=True` without the human mark. The panel reads the boolean and
+offers **Uncontest** on such a row even though vault recall admits it.
+The latent bridge refuses it (`core/memory/memory_facade.py:2180`,
+`interface/static/memory_panel.html:857-883`).
 
-`reconcile` has one caller outside tests, and the caller is the agent.
-`core/capabilities/conversation_revision.py:531-546` contests one of its own
-self-model claims and affirms the revision in the same function, after a web
-conversation changed its position. No route and no panel calls `reconcile`.
-
-`tests/test_deletion_guard.py` covers a genuine approval flow — protected paths
-require confirmation, a non-owner forced delete is blocked, a deletion storm
-freezes the guard — but it governs file deletion by the agent's tools, not
-memory records.
+**A request to remember has a separate reader.** The chat route seals
+the statement and sends a placeholder with the sealed envelope to the
+facade. It also appends to a ledger bounded at 500 entries. Given an
+encoder, `pins_asked_about` scores every readable pin belonging to the
+speaking owner. Two retained pins about the same location can both enter
+ranking. The panel controls address only vault records
+(`interface/routes/chat_memory_state.py:840-870`, `:1010-1105`,
+`core/memory/what_she_was_asked_to_keep.py:45-90`, `:122-136`,
+`core/phases/memory_retrieval.py:1232-1266`).
 
 ## 9. Reliability, Safety, and Trust
 
-The receipt chain is the centre of the safety story and it is unusually complete:
-verification walks from genesis, recomputes entry hashes *and* re-hashes the
-on-disk receipt bodies, so a modified body, a modified link, an inserted entry
-and a deleted entry are each distinguishable. Export produces a bundle that
-verifies independently, and there is a test asserting exactly that.
+**A receipt is checked again on read.** For schema 2,
+`read_committed_memory_payload` requires the receipt id, family, record id,
+schema, length and SHA-256 digest to match. Copying an otherwise valid
+file to another id fails. Schema 1 records without a write receipt id
+retain legacy behaviour (`core/memory/gateway_record_format.py:27-70`).
 
-The chain is a sidecar, which the module says plainly, and that has one
-consequence worth stating. When the body is durable but the chain append fails,
-the runtime records a degradation whose action text is *"receipt body persisted
-but audit-chain append failed; verify_chain will fail"* — it does not roll back.
-That is a different choice from the memory gateway's rollback in the same
-codebase, and it is the right one for an audit sidecar: the discrepancy is
-preserved and detectable rather than papered over.
+The receipt store rejects different bodies under the same id. It appends
+`seq`, `content_hash`, `prev_hash` and `entry_hash` to `_chain.jsonl`.
+Verification checks links and re-hashes stored bodies. A caught chain
+append failure leaves the durable receipt and reports the discrepancy.
+The gateway's record check looks up that receipt independently of whole-chain
+verification (`core/runtime/receipts.py:596-683`, `:980-1015`,
+`core/runtime/audit_chain.py:326`, `:528`).
 
-Against that: the epistemic state that would let the system distrust its own
-memory is the part with no durability. A restart is not an edge case for a
-desktop runtime — it is Tuesday — and after one, every belief the system had
-reasoned its way to is gone while every memory record it wrote remains. The
-system keeps what it stored and forgets what it concluded about it.
+**Freshness gates action.** The strict executive defers matching non-user
+`WRITE_MEMORY` and `UPDATE_BELIEF` intents below priority 0.9. Autonomous
+research instead gets provisional metadata. After 6 hours a contest leaves
+the gate while remaining contested. The summary counts all fresh disputes
+but supplies only the first 32 sorted keys. A shared namespace can trigger
+a match, and an omitted key can miss one. Empty keys or empty comparison
+text trigger a global block when the count is positive
+(`core/belief_authority.py:327-410`, `core/executive/executive_core.py:841-858`,
+`:1333-1346`, `:1526-1584`).
 
-Prompt injection has a real path here and a real gate: injected text can reach
-`add_memory`, and the epistemic firewall is what stands between a poisoned
-retrieval and the reasoning loop. Since the firewall's detectors are lexical by
-its own admission, the defence is against confidently repeated agreement and
-numeric or polarity conflict, not against a well-formed lie from a single
-plausible source.
+**Affirmation takes a belief id, with no proposed value.** The web
+interlocutor persists verified revisions after a causal check.
+`_register_belief_revision` submits a revised status, then calls
+`reconcile(..., resolution="affirmed")` without checking which value
+survived. If that call to `review_update` just reopened a trusted belief,
+affirmation activates the incumbent and attaches evidence for the revision.
+Retirement removes the key entirely (`core/capabilities/web_interlocutor.py:2860`,
+`core/capabilities/conversation_revision.py:418-432`, `:478-496`, `:531-546`,
+`core/belief_authority.py:329-353`).
+
+The [rubric](../../methodology/atlas-rubric/) leaves 3 marks unawarded.
+Panel edits happen after admission and the agent can resolve disputes
+(`human_review`). A supersession timestamp records a change in the store,
+without a separate interval for when the fact held (`bitemporal`).
+The profile digests, vault marks and belief objections do not enforce a
+[rejected-value tombstone](../../patterns/rejected-value-tombstone/).
 
 ## 10. Tests, Evals, and Benchmarks
 
-56,513 test functions across 5,583 files under `tests/`, and the naming is a map of the
-project's concerns: `test_epistemic_firewall.py`,
-`test_retrieval_and_lease_integrity.py`, `test_bypass_proof.py`,
-`test_authorization_receipts_fail_closed.py`,
-`test_closed_loop_receipt_failures_are_visible.py`,
-`test_episodic_memory_runtime_hardening.py`.
+I read the tests at this pin and ran none of Aura's code. I ran
+`python -m pytest tests/test_audit_chain.py` at the first pin,
+[`e8866f43c54677d3f2877820cd74cf915af6fbb7`](https://github.com/youngbryan97/aura/commit/e8866f43c54677d3f2877820cd74cf915af6fbb7),
+on Python 3.14 with `pydantic`, `pydantic-settings` and `psutil`.
+All 16 passed. The file at this pin has 17 tests, including a comparison
+of canonical encoder bytes with the legacy encoding.
 
-I ran one file, at the first pin, [`e8866f43c54677d3f2877820cd74cf915af6fbb7`](https://github.com/youngbryan97/aura/commit/e8866f43c54677d3f2877820cd74cf915af6fbb7). `tests/test_audit_chain.py` gave
-**16 passed** in about a second, on Python 3.14 with `pydantic`,
-`pydantic-settings` and `psutil` added to a clean virtualenv — the suite needs
-those three before it will import. Nothing ran at this pin, where two
-dependency manifests sit inside the screening cooldown: the file was read, it
-is byte-identical here, and the module it tests has changed. I did not run the
-rest: at this scale, and with several suites gated behind model weights and
-artifact directories, a full run is a research project rather than a smoke
-test.
+**What the regression tests establish**
 
-**Committed cases assert that named material must not come back, on two read
-paths.** In `tests/test_rlc_epistemic_memory.py`,
-`test_expired_and_contested_memories_are_not_admitted` feeds the bridge an
-expired note, a contested note and a fresh one and asserts the fresh one is the
-only candidate. `test_cross_tenant_user_and_session_records_are_refused` does
-the same with three mismatched scope keys and one match. In
-`tests/test_recall_follows_the_disk.py`,
-`test_a_quarantined_record_is_not_recalled` writes one record under
-`_quarantine/` and one beside it and asserts the index finds only the second.
+- `tests/test_what_she_believes_outlasts_a_restart.py` flushes deferred
+  writes and reconstructs the authority. Its kettle case reopens trust on
+  objection 5 and moves the value on objection 6. It also checks ageing,
+  retirement, damaged input, hard facts and the actual `ConstitutionalCore`
+  constructor. A flushed reconstruction leaves abrupt termination untested
+  by this fixture.
+- `tests/test_the_memory_panel_changes_the_memory.py` mounts the routes
+  on FastAPI, overrides `_require_internal` and registers a real vault
+  directly. It checks hiding and restoring a kettle, deleting it while
+  retaining a bicycle tire, editing, freezing, provenance and export.
+  The fixture seeds `vault.add_memory` directly. There is no corresponding
+  SQLite episode in that test.
+- `tests/test_episodic_memory_runtime_hardening.py:227-298` checks both
+  arrival orders. Recent recall returns only the corrected reply, keyword
+  search finds the correction and excludes the obsolete text, and
+  consolidation boosts only the winner. `tests/test_memory_facade_runtime.py:1409-1423`
+  checks that the current episode wins over a stale vector copy.
+- `tests/test_memory_facade_runtime.py:1602-1642` puts a different reader
+  and another transcript ahead of the desired record. Synchronous search
+  keeps the matching and shared rows. Asynchronous search inherits the
+  bound transcript with no scope arguments and returns the matching row
+  at limit 1.
+- `tests/test_memory_write_gateway_hardening.py:42-145` covers receipt
+  failure with and without a prior file, then copied, altered, unacknowledged
+  and restored bytes. `tests/test_recall_follows_the_disk.py:62-67`
+  pairs a quarantined record with a visible one.
+  `tests/test_rlc_epistemic_memory.py:118-164` pairs scope mismatches,
+  expiry and contest with admitted controls.
 
-Each case pairs the refusal with a record that must survive, so a filter that
-drops everything fails. `negative_eval` is earned on those paths. None of the
-three exercises `MemoryFacade.search`, which is the limit the mark's subsystem
-field states. `test_inner_monologue_does_not_leak_into_chat.py` and the leakage
-scans are about output channels rather than recall.
+**What the papers measured**
 
-**The preprint is not a memory evaluation.** `CITATION.cff` and the README cite
-*A preregistered test of computational subjecthood in a running AI system*
-(Zenodo, 9 November 2026), released as tag `isc-preprint-2026-11`. Its Zenodo
-record carries no abstract and the PDF was not read for this report. By the
-README's account it reports a preregistered 24-line battery run on saved copies
-of the system, the work of the `core/subject/` harness, and makes no claim
-about subjective experience.
+Bryan A. Young's [*Make the System the Calculator*](https://zenodo.org/records/25714286)
+(28 December 2026, pp. 39–40) credits the Agent Memory Atlas for identifying
+the restart and Delete defects. It explains why tests of the isolated
+components passed. The author contributions statement attributes the design
+and evidence criteria to Young and the code, tests and measurement scripts
+to coding agents working under his direction.
 
-**One outside audit exists, and the tree answers it.** *Real Computation or
-Merely Naming?* ([arXiv:2610.41604](https://arxiv.org/abs/2610.41604), Chen,
-Zhang, Xu and Zhang, 30 October 2026) checks one Aura mechanism in depth, the
-IIT φ core, by running the project's own pre-committed criteria on CPU. It
-reports the null test sound when run alone and never attached on the live
-path: the hook knew two of four estimators, so memoryless noise scored φ of
-0.42 to 0.46 and was called a complex. Two of its five criteria were falsified.
-The paper names no commit, and it gave the other 40 consciousness modules
-keyword-level checks only. None of it concerns memory.
+The preprint's Table 3 compares answer confidence on the same questions
+across 3 versions. On 400 search queries the first version cleared 80%
+confidence 96 times and got 31 right. The third cleared it 9 times and got
+7 right. That measures how often the system risks a confident answer. It
+does not measure whether a corrected belief survives the next extraction.
 
-Commit `864179c50`, on 11 November 2026, cites the paper and closes the gap.
-`_NULL_INPUTS` lists all four estimators
-(`core/consciousness/phi_core.py:1779-1788`), `is_complex` stays false until a
-null is measured (`:442-452`), and
-`tests/test_phi_null_reaches_every_winner.py` adds four cases. I read the fix
-and ran none of it.
-
-The claims apparatus deserves separate credit and a separate caution.
-`CLAIMS_MATRIX.md` pairs each claim with a reproduce command and a falsifier,
-which is the structure this atlas asks benchmark authors for and rarely gets.
-Twelve of its rows are marked `blocked` with the reason named, and
-`CLAIMS_NOT_SUPPORTED.md` puts recursive self-improvement in the unsupported
-column while reporting a *declining* capability curve from its own ledger. A
-project that publishes the number that undercuts its most marketable claim is
-doing something the field mostly does not.
-
-The caution is that every one of the matrix's runs is local and self-administered.
-Entry 6 of `CLAIMS_NOT_SUPPORTED.md` says so — external validation is
-`not proven` — and row 12 of the matrix is blocked on it. So the matrix is a well-structured record of what the author has
-checked, not evidence that has survived anyone else checking it. Read it as the
-former; it is unusually good at being that.
+[*The Universal Floor*](https://zenodo.org/records/25708440) (27 December 2026)
+studies transfer across representations and language understanding.
+[*A preregistered test of computational subjecthood in a running AI system*](https://zenodo.org/records/24075466)
+(9 November 2026) reports 24 confirmatory criteria on matched copies of
+saved state. All 3 are author-reported, non-peer-reviewed preprints.
+The separate [Chen et al. audit](https://arxiv.org/abs/2610.41604)
+(30 October 2026) examined Aura's Φ computation. Its intervention did
+not test memory correction.
 
 ## 11. For Your Own Build
 
 ### Steal
 
-**Chain your audit entries.** `seq`, `content_hash`, `prev_hash`, `entry_hash`,
-one line of JSONL per entry, verification that re-hashes the bodies. It is a few
-hundred lines and it converts an append-only log — which detects nothing — into
-one where deletion is a gap and insertion is a broken link. An unchained log
-would pass verification after being rewritten.
-
-**Fail closed on the exception, not just on the absence.** The write gateway
-denies when no authority is wired *and* when the authority call raises. The
-second branch is the one that decides what happens during an incident, and it is
-the one usually written as `except: pass`.
-
-**Put the authorising receipt id on the record.** Each gateway record carries
-`governance_receipt_id`, so a memory can name the decision that permitted it.
-Provenance about *why this was allowed to be stored* is rarer here than
-provenance about where the content came from.
-
-**Cluster before you count corroboration.** The epistemic firewall collapses
-near-duplicates first so that agreement is counted by independent sources. A
-corroboration threshold without this step counts repetition, which is the
-failure it was meant to prevent.
-
-**Let the resolver refuse both sides.** When no defensible rule separates two
-conflicting reports, the firewall admits neither and forces abstention. Picking
-a winner by recency or score is the easy default and it manufactures confidence
-the evidence does not support.
-
-**Write down what you cannot prove.** `CLAIMS_NOT_SUPPORTED.md`, and the
-falsifier column in `CLAIMS_MATRIX.md`. A claim with a stated way to break it is
-a different kind of object from a claim without one, and a project that lists
-its own declining metric has bought credibility for everything else on the page.
+- **Test both arrival orders.** Write revisions 1 and 2, then repeat with
+  2 first. Check the winning id, the losing id and what consolidation
+  strengthens. Aura's episode fixture does all 3.
+- **Bind a receipt to bytes and identity.** Test a valid record copied
+  under a different id as well as altered content under the right id.
+- **Reopen the service that production constructs.** A passing round trip
+  through a test-supplied path says little about a missing path at boot.
 
 ### Avoid
 
-**Do not put epistemic state somewhere the process boundary erases.** The belief
-ledger is the most complete trust machine in this atlas and it is a dictionary.
-Everything it computes — what became trusted, what was contested, which value
-was rejected — is gone at the next start, while the memories it was reasoning
-about persist. Durability of memory without durability of judgement leaves the
-system holding what it stored and none of what it concluded. Note that this is
-not an oversight about persistence in general: a second belief store in the same
-codebase writes to disk on every addition. It is the *status* that keeps landing
-on the wrong side of the boundary.
-
-**Do not rank memories by a float you did not validate.** One NaN confidence
-wins every comparison in a descending sort, takes the top prompt slot as the
-system's most confident belief, and survives every subsequent averaging pass.
-The repository records this happening and fixes it with one range check at the
-door.
-
-**Do not dispatch an operator's verb by name to whatever the container holds.**
-Five routes and a panel reach their methods through `getattr` on a service
-name. The registered class has none of the five and the class that has them is
-built only in tests, so the route answers with an error string and nothing
-fails loudly. A typed interface on the service would have refused to start.
-
-**Do not run two write paths with different failure policies.** One gateway
-fails closed on every branch; one facade degrades open under five named
-conditions. The facade's rule is carefully bounded and honestly documented, and
-it is still a second answer to "what happens when governance is unavailable" in
-the same system for the same operation.
-
-**Do not make a trusted belief unfalsifiable by construction.** A contradiction
-against a belief at confidence ≥ 0.75 is discarded and the old value stands.
-`reconcile` acts only on a contested belief, so one that reaches the threshold
-wrongly has no exit short of a restart.
-
-**Do not let capacity be the only reason a memory leaves.** Retention is
-RAM-scaled keep-counts per tier, and no retention path consults confidence,
-contest status or the belief ledger. The system can tell you a memory is
-disputed and will still evict a different one because the machine has 16 GB.
+- Counting changes in a confidence annotation as independent witnesses.
+  Aura's own `InquiryEngine` offers a useful comparison. `told_answer`
+  checks for shared addresses or digests before counting another telling
+  (`core/epistemics/inquiry_engine.py:253-289`).
+- Confirming a revision by key alone. Carry the expected incumbent and
+  proposed replacement into adjudication, then check which value became
+  active.
 
 ### Fit
 
-Study Aura if you are building a single-operator runtime and want the audit and
-admission-control mechanisms — the chain, the fail-closed gateway, the
-firewall's independent-source counting. Those three are the transferable parts
-and each is small enough to lift on its own.
-
-Do not treat it as a memory system you can evaluate quickly. Three and a half
-million lines with 124 memory files, heavily metaphorical naming, and mechanisms that are
-individually strong but not converged on one representation of trust is a lot of
-surface to hold. The claims matrix is the right entry point, because it tells you
-which parts the author considers demonstrated and gives you the command to check.
-
-And you cannot adopt it. The licence permits reading, and running only to
-reproduce the preprint — no copying, no derivative works, no use in your own
-projects. Take the
-ideas, write your own.
+For a personal agent, separate the right to inspect disputed material from
+the right to use it in a reply. The vault offers a small example. For a
+change in the world, keep the old answer available at the time it held.
+[CtxVault](../ctxvault/) distinguishes superseding a fact from revising the
+record and supports separate `valid_at` and `known_at` reads.
 
 ## 12. Antipatterns / Risks
 
-- **The belief ledger with the status machine does not persist**
-  (`core/constitution.py:155`), while the belief store that does persist
-  (`core/final_engines.py:50`) has no status field.
-- **The operator's contest and mark-false verbs do not land**: the routes
-  resolve `semantic_memory`, registered as a vault without those methods.
-- **The persisted `contested` key is refused at one ingress and ignored by
-  `MemoryFacade.search`.**
-- **`contradictions` stores the rejected value and nothing consults it**, so
-  rejection is not enforcement.
-- **Two write paths, two failure policies** — fail-closed in the gateway,
-  bounded degrade-open in the facade.
-- **A trusted belief cannot be contradicted**, and `reconcile` does not act on
-  one.
-- **`requires_reconciliation` is written by five modules and read by none.**
-- **The gateway's quarantine verb has no caller.**
-- **Retention is RAM-scaled only**, with no receipt for what was dropped and no
-  input from trust state.
-- **Metaphorical module names outrun their implementations** in several places
-  — `memory_court.py` is 42 lines, `source_provenance.py` is 20.
-- **The claims matrix is self-administered**, which the project states in entry
-  6 of its unsupported-claims ledger; the one outside audit covers the φ core.
+- **Record identity stops at a store boundary.** A marked vault chunk can
+  disappear from semantic search while its source episode remains current.
+- **A tie reopens the question without binding the next answer.** A
+  third value can occupy the contested slot without any of the evidence
+  that reopened it.
+- **A weaker objection can strengthen the disputed edge.** Counting that
+  observation as corroboration makes the next correction harder.
 
 ## 13. Build-vs-Borrow Takeaways
 
-You cannot borrow this — the licence forecloses it — so the question is what to
-rebuild. Rebuild the chain: it is the highest ratio of safety property to code in
-the repository, and the design is fully described in one module docstring.
-Rebuild the fail-closed gateway's two branches. Rebuild the firewall's
-cluster-then-count rule, which is the fix for a defect
-[CLIO](../clio/) demonstrates and [Graphify](../graphify/) solves differently by
-requiring two distinct results.
-
-Do not rebuild the trust topology. Representations of trust that do not share
-a schema — a status enum in RAM, a flag on disk that one ingress refuses,
-operator tags in a class nothing constructs, and scars keyed on failure
-classes — are the shape to avoid. It is it is what a system
-converges to when each mechanism is added where it was needed rather than to one
-model. The atlas's better examples put the status on the record and the record in
-the store: [Daimon](../daimon/) does, and [Core Memory](../core-memory/)'s 1.x line did.
+For a correction that spans stores, start with the source record. Give each
+projection its source id and revision, resolve that identity before serving
+it, and decide explicitly whether a control changes the source or just one
+view. Aura's episode reads demonstrate the lookup. The next step is to
+apply the same identity on the way back from the panel.
 
 ## 14. Open Questions
 
-- **Was the belief ledger meant to persist?** `BeliefMutationRecord` carries
-  `recorded_at` and an `evidence` list, both of which only pay for themselves
-  across sessions, so the in-memory lifetime reads as unfinished rather than
-  chosen.
-- **Which class was the memory panel written against?** `SemanticMemory`
-  implements every verb the panel posts and is covered by
-  `tests/runtime/test_memory_controls.py`; the container registers the vault
-  under the same name.
-- **Why does only the latent-cortex ingress refuse `contested`?** The same
-  records reach the prompt through `MemoryFacade.search`, which does not look.
-- **How much of `core/memory/`'s 124 files is live?** Several are small enough
-  that their names promise more than they hold, and the facade does not route
-  through most of them.
-- **What would the claims matrix look like if someone else ran it?** Every
-  verdict in it is local and self-administered, which the project says; the
-  commands are committed, so the check is available to anyone who accepts the
-  licence's read-only terms.
+These are proposed regression cases. I have not run them.
+
+1. Store a chat episode through `record_episode` with the provider's vault
+   attached. Mark its projection false through the route. Reopen both stores
+   and query the original words through the vault, `recall_recent` and
+   `MemoryFacade.search`. Should the episode remain eligible? Keep a second
+   episode visible so an empty result cannot pass.
+2. Drive the [kettle example](#2-mental-model) through the graph with the
+   authority registered. After a flush and reopen, compare the ledger's
+   value and status with `get_beliefs_about`. Which one may inform an action?
+3. At the fifth objection, branch the test. Repeat the old value without
+   evidence, submit a third value without evidence, or affirm the proposed
+   correction. Which value should each branch release to the executive?
 
 ## 15. Appendix: File Index
 
 | File | Role |
 | --- | --- |
-| `core/runtime/audit_chain.py` | The hash chain: append, verify, export |
-| `core/runtime/receipts.py` | Receipt store and emission, chain sidecar |
-| `core/constitution.py` | `BeliefAuthority`, the status machine, `reconcile` |
-| `core/memory/memory_write_gateway.py` | Fail-closed gateway, receipt rollback |
-| `core/memory/memory_facade.py` | The main write path, provenance stamp, degrade rule |
-| `core/memory/episodic_memory.py`, `vector_memory_engine.py` | The bulk stores |
-| `core/brain/epistemic_firewall.py` | Admission control before reasoning |
-| `core/memory/retention_policy.py` | RAM-scaled keep-counts per tier |
-| `core/memory/scar_formation.py` | Durable failure markers that heal |
-| `core/memory/provenance.py` | The provenance envelope |
-| `tests/test_audit_chain.py` | 16 tamper-evidence tests |
-| `core/executive/executive_core.py` | The contested-belief gate on autonomous writes (`_intent_touches_contested_topic`) |
-| `tests/test_contested_belief_gate_is_relevant.py` | The relevance case for that gate |
-| `core/brain/llm/latent_cortex/epistemic_memory.py` | `SelectiveMemoryBridge`, the ingress that refuses contested, expired and mis-scoped records |
-| `core/brain/cognitive_ingress.py` | Builds the adapters and the query scope for that bridge |
-| `tests/test_rlc_epistemic_memory.py` | 16 cases, two of them must-not-admit |
-| `core/memory/gateway_record_index.py`, `tests/test_recall_follows_the_disk.py` | The index over gateway records, and its quarantine case |
-| `interface/routes/memory.py`, `interface/static/memory_panel.html` | The operator's memory verbs |
-| `core/providers/memory_provider.py` | Registers `semantic_memory` as the vault |
-| `core/brain/semantic_memory.py`, `tests/runtime/test_memory_controls.py` | The class with the control verbs, and its test |
-| `core/capabilities/conversation_revision.py` | The one caller of `reconcile` |
-| `core/memory/memory_about_code.py` | Live verification of a memory that names a file |
-| `CLAIMS_MATRIX.md`, `CLAIMS_NOT_SUPPORTED.md` | Claims with falsifiers, and the disclaimers |
-| `HUMAN_OVERRIDE_POLICY.md`, `KNOWN_FAILURE_MODES.md` | Operator control and stated failure modes |
+| `core/constitution.py`, `core/belief_authority.py` | Production path, snapshots, counts and transitions |
+| `core/world_model/belief_graph.py`, `core/self_model.py` | Callers that use different parts of the review result |
+| `core/capabilities/conversation_revision.py` | Receipt and reconciliation after a verified challenge |
+| `core/memory/memory_facade.py`, `core/memory/episodic_recall.py` | Scoped delivery, episode lookup and keyword fallback |
+| `core/memory/episodic_memory.py`, `core/memory/chat_turn_logger.py` | Revision selection, indexing and background profile learning |
+| `core/memory/profile_manager.py`, `core/memory/user_profile.py` | Replacement candidates and superseded value digests |
+| `core/memory/what_she_was_asked_to_keep.py`, `interface/routes/chat_memory_state.py` | Sealed pin writes and semantic recall |
+| `core/memory/black_hole_vault_controls.py`, `core/memory/marks_by_a_person.py` | Record mutation and recall exclusions |
+| `core/memory/memory_write_gateway.py`, `core/memory/gateway_record_format.py` | Publication and receipt validation |
+| `core/runtime/receipts.py`, `core/runtime/audit_chain.py` | Immutable receipts, link verification and export |
+| `LICENSE`, `CITATION.cff`, `CLAIMS_MATRIX.md` | Research grant, preprints and local falsification criteria |
 
 ### Recorded searches
 
-Run with `/usr/bin/git` in a full clone at the pinned commit. A test function is
-a line opening `def test_` or `async def test_` in a tracked `.py` file under
-`tests/`; a file counts when it holds at least one.
+From the full checkout at the pinned revision. For size, count newline bytes
+in tracked `.py` blobs, including empty files in the file count.
 
-- `git grep -c -E '^[[:space:]]*(async[[:space:]]+)?def test_' -- 'tests/*.py' | awk -F: '{n++; s+=$NF} END {print n, s}'` — 5,583 files, 56,513 functions.
-- `git rev-parse e8866f43c54677d3f2877820cd74cf915af6fbb7:tests/test_audit_chain.py HEAD:tests/test_audit_chain.py` — the same blob, `625600bb`, with 16 `def test_` lines.
-- `git grep -n -E 'belief_authority\._beliefs|"_beliefs"' -- 'core/*.py' 'interface/*.py'` — `core/subject/carrier_reads.py:72` and `core/self/mind_state_export.py:170`, the second on the `world_state` service; no boot path.
-- `git grep -n -E "\(['"]contested['"]\)|\[['"]contested['"]\]" -- 'core/memory/*.py' 'core/brain/*.py' 'core/phases/*.py'` — the reader at `epistemic_memory.py:671` and the writer at `memory_facade.py:1849`.
-- `git grep -n -E 'def (edit_memory|delete_memory|freeze_memory|contest_memory|mark_false)\(' -- '*.py' ':!tests' ':!archive' ':!dev_archive' ':!scratch'` — the five in `core/brain/semantic_memory.py`, and an unrelated `mark_false` in `core/epistemics/truth_engine.py`.
-- `git grep -n -E '(^|[^[:alnum:]_])SemanticMemory\(' -- '*.py'` — three under `tests/`, and `core/cybernetics/knowledge_continuity.py:59`, which constructs a class of the same name defined at line 10 of that file.
-- `git grep -n -E "register(_instance)?\([[:space:]]*['"]semantic_memory['"]" -- '*.py' ':!tests'` — `memory_provider.py:104`, and `vector_memory_engine.py:1736` inside `register_vector_memory`, which `git grep -n register_vector_memory` shows has no caller.
-- `git grep -n -E '[[:alnum:]_]\.quarantine\(' -- 'core/*.py' 'interface/*.py'` — four hits, none on a memory gateway.
-- `git grep -n requires_reconciliation -- '*.py' ':!tests'` — eight assignments in five modules and three unrelated error strings; no read.
-- `git grep -n -i -E 'tombstone|rejected_values?|valid_(from|to|until|at)|event_time|occurred_at|valid_time' -- 'core/memory/*.py' 'core/world_model/*.py' core/constitution.py` — nothing.
+- `git ls-tree -r --name-only HEAD | grep -E '[.]py$'` and `git cat-file --batch` on the corresponding `HEAD:path` entries. Activity uses `git rev-list --count HEAD` and `git shortlog -sn HEAD`.
+- `git grep -c -E '^[[:space:]]*(async[[:space:]]+)?def test_' -- 'tests/*.py' | awk -F: '{n++; s+=$NF} END {print n, s}'` counts functions and files containing them.
+- `git grep -nE 'BeliefAuthority[(]|[.]review_update[(]|[.]reconcile[(]|fresh_contested_keys|settled_as_fact'` traces the boot path, graph and revision callers.
+- `git grep -nE 'marked_by_a_person|marks_of[(]|out_of_recall[(]|shown_on_the_panel|_index_episode|_keyword_search|_get_semantic_memory'` separates vault exclusions from episode reads.
+- `git grep -niE 'tombstone|rejected_values?|superseded_value_digests|[.]against|[.]contradictions|what_it_replaces'` finds profile history and objections. Neither supplies a value veto on re-extraction.
+- `git grep -niE 'valid_(from|to|until|at)|valid_time|bitemporal|event_time|occurred_at|superseded_at'` distinguishes episode revision time and health expiry from fact validity.
+- `git grep -niE 'pending_review|awaiting_approval|human_review|review_queue|[.]quarantine[(]|contest_memory|mark_false'` finds post-write controls. I found no memory admission queue requiring a separate human decision.
+- `git grep -nE 'principal_surface|bind_shared_past_scope|recall_matches_transcript|_memory_visible_to_principal'` also checked at the November revision for the stored principal and its reader.
 
 ## History
+
+**2026-12-29** — [`f3c0db487a7ba71d32a572486ef878334034f8dc`](https://github.com/youngbryan97/aura/commit/f3c0db487a7ba71d32a572486ef878334034f8dc) — 5,069 commits since the November pin. `1da80e33f` persisted the constitutional ledger and reopened trust on counterevidence. `76876d70d` connected the panel to the vault. [Section 6](#6-retrieval-mechanics) follows the surviving SQLite source and [section 2](#2-mental-model) the graph's independent decision. Added `scope_enforced`. The November report missed the existing principal filter and described the facade's optional fallback as its default. Commit `a5ddc3395` expanded the research grant on 28 December. [Section 10](#10-tests-evals-and-benchmarks) covers the regression cases and 3 preprints. Screened before reading. No auto-run or fresh dependency findings, 9 build-time execution points and 6 unpinned surfaces. I installed and ran nothing from Aura.
 
 **2026-11-16** — [`19cf16e8450f30396013e3ccaefdf9fdbad03b77`](https://github.com/youngbryan97/aura/commit/19cf16e8450f30396013e3ccaefdf9fdbad03b77) — re-read 3,673 commits on; `negative_eval` added, on tests committed since 22 July 2026. Four statements were wrong at every earlier pin. The persisted `contested` key has a reader, the latent-cortex ingress, and [section 10](#10-tests-evals-and-benchmarks) cites its must-not-admit cases. Repetition has not promoted a belief to `trusted` since 2 August. `reconcile` has a caller. And the operator's memory panel exists, dispatching to methods the registered service lacks ([section 1](#1-executive-summary)). The licence gained a research-use grant on 9 November and the project published a preprint. Screened first, two manifests inside the cooldown; nothing installed or run. [Section 10](#10-tests-evals-and-benchmarks) also records an outside audit of the φ core, [arXiv:2610.41604](https://arxiv.org/abs/2610.41604), and the upstream fix that cites it.
 

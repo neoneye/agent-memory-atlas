@@ -96,31 +96,27 @@ chain beside its receipt store, one JSONL line per receipt:
 seq:           monotonically increasing per-store
 content_hash:  SHA-256 of the canonical JSON of the receipt body
 prev_hash:     entry_hash of the previous entry (genesis is all zeros)
-entry_hash:    SHA-256 over the canonical concatenation of the above
+entry_hash:    SHA-256 over canonical JSON of seq, receipt_id, kind,
+               content_hash, timestamp and prev_hash
 ```
 
 Verification walks from genesis, recomputes the entry hashes *and* re-hashes the
 receipt bodies on disk. The module states what that buys: deletion shows up as a
 sequence gap, insertion as a broken link, because `entry_hash` covers
 `prev_hash`. A modified body fails because the recomputed `content_hash` no
-longer matches. `tests/test_audit_chain.py` asserts each of those cases
-separately — 16 tests, which passed when run at the report's first pin and were
-read, not run, at its current one.
+longer matches. `tests/test_audit_chain.py` covers those changes. The 16 tests at
+the first pin passed. The file at the report's pin adds an encoder
+compatibility case. I read it without running it.
 
-Two design choices go with it and both are worth copying. The chain is a
-**sidecar**: only `emit` is extended, and existing callers see nothing, so
-tamper-evidence can be added to an audit log that already exists. And when the
-receipt body is durable but the chain append fails, the runtime records a
-degradation reading *"receipt body persisted but audit-chain append failed;
-verify_chain will fail"* — it does not roll back. For a sidecar that is correct:
-the discrepancy stays detectable instead of being papered over, which is the
-opposite of the right answer for Palazzo's inline WAL below.
+The receipt and the link have different failure policies. A handled link
+append failure leaves the receipt intact and `verify_chain` reports the
+discrepancy. A failure to emit the receipt itself stops the memory gateway
+before it replaces the previous file.
 
-The pattern's ceiling is worth stating plainly. A hash chain proves the log has
-not been edited; it does not prove the log is complete, because a writer that
-never emitted a receipt leaves nothing to break. Aura closes that on its
-strictest path — the memory write gateway rolls the write back when the receipt
-cannot be emitted — and not on the others.
+The gateway also checks the receipt on recall. For schema 2 the reader
+requires the family, record id, byte count and SHA-256 digest to match.
+That check catches a valid record copied under another id. The chain alone
+could not see that copy because it changes none of the receipts.
 
 **[aimee](../../systems/aimee/) enforces the same property twice by independent
 means, and says which of the two an attacker can remove.** Its `audit_event`
@@ -134,8 +130,9 @@ that is the hash-chain…"* Naming the threat model is the part to copy: a trigg
 stops a bug and a hash chain stops an editor, and a page that lists both without
 distinguishing them has told a reader less than it appears to.
 
-Two construction details go with it, both addressing gaps the Aura entry above
-leaves open. The chain is guarded by a **single-writer mutex**, so `seq` is
+Aura serializes appends under a lock and attempts a process file lock
+(`core/runtime/audit_chain.py:270-286`, `:340-364`). In aimee, a
+**single-writer mutex** guards the chain, so `seq` is
 gap-free by construction rather than by convention — which matters because the
 sequence gap is what a deletion is supposed to show up as. And `row_hash` is an
 HMAC-SHA256 over a **length-prefixed injective encoding** of the fields, which

@@ -103,6 +103,13 @@ painful, so be honest about whether that is true.
 
 ### Every instance
 
+[Aura](../../systems/aura/) binds the principal, surface and transcript to
+the chat request. The facade uses the bound scope even when a caller omits
+the search arguments. It lets shared knowledge through, checks the origin
+of conversation records and allows owner continuity across desktop epochs
+on the same host. The test in `tests/test_memory_facade_runtime.py` puts a
+foreign transcript first and demands the matching result at limit 1.
+
 [Outworked](../../systems/outworked/) is the cheapest possible instance of the
 key and a clean demonstration of what the key alone does not buy. Every read is
 `WHERE scope = ?` against a `UNIQUE(scope, key)` table, and the three scopes —

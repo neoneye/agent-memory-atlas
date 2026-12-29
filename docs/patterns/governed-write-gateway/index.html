@@ -190,9 +190,9 @@ it.</li>
 instance, and the lesson that the policy inside the gate matters more
 than the gate: every check after the model's proposal is
 deterministic.</li>
-<li><a href="../../systems/aura/">Aura</a> — a gateway that fails closed
-on both an unwired and a raising governance call, beside a legacy second
-write path that can degrade open.</li>
+<li><a href="../../systems/aura/">Aura</a> — authorize the snapshot,
+issue a receipt for staged bytes, then publish. Check the receipt again
+on read.</li>
 <li><a href="../../systems/osiris/">Osiris</a> — exclusivity stated as
 the contract, and the system's own housekeeping writing around it.</li>
 <li><a href="../../systems/ruflo/">ruflo</a> — the read-side half of the
@@ -207,19 +207,18 @@ detection, and actor-based trust in one transaction, with
 <p>Several systems reach the same shape with a narrower policy inside
 the gate.</p>
 <p><a href="../../systems/aura/">Aura</a>'s
-<code>ConcreteMemoryWriteGateway</code> fails closed on both branches
-that usually differ: with no governance authority wired it denies the
-write with a warning naming the family, and a governance call that
-<em>raises</em> is denied too, after recording a degradation. Its
-receipt is a precondition by another route — the write lands, and if the
-receipt cannot be emitted the gateway restores the previous payload and
-raises. What it does not have is exclusivity. The legacy
-<code>MemoryFacade.add_memory</code> is a second write path whose
-constitutional gate can degrade open, for five named <em>service not
-wired</em> reasons and only on non-user-facing writes, so one codebase
-carries the stricter and the softer policy for the same operation. That
-is the problem this page opens with, in a codebase that has the gateway
-to solve it.</p>
+<code>ConcreteMemoryWriteGateway</code> checks active governance or
+consults the configured authority. Without either it denies the write.
+It also denies on a handled authority failure. It stages the authorized
+snapshot, emits a receipt for its bytes, then replaces the target. A
+failed receipt leaves the old target alone. A failed replacement can
+leave a receipt without a published record.</p>
+<p><code>MemoryFacade.add_memory</code> uses this gateway by default. A
+preliminary constitutional check can relax 5 missing-service blocks for
+internal, non-explicit writes without an orchestrator. That leaves the
+gateway check in place. Selecting legacy storage takes a separate
+setting, <code>AURA_MEMORY_WRITES_UNGOVERNED</code>. The panel's
+governed edits target the vault directly.</p>
 <p><a href="../../systems/osiris/">Osiris</a> states exclusivity as the
 contract of its actions layer — <em>"the only mutation path into the
 ontology"</em>, with the domain write, its <code>audit_log</code> row

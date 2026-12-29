@@ -73,7 +73,7 @@ caller is ceremony.
 
 - [RainBox](../../systems/rainbox/) — the reference: one locked path running dedupe, tombstone checks, conflict detection and actor trust in a single transaction, with an atomic correction beside it.
 - [OpenSRE](../../systems/opensre/) — a small complete instance, and the lesson that the policy inside the gate matters more than the gate: every check after the model's proposal is deterministic.
-- [Aura](../../systems/aura/) — a gateway that fails closed on both an unwired and a raising governance call, beside a legacy second write path that can degrade open.
+- [Aura](../../systems/aura/) — authorize the snapshot, issue a receipt for staged bytes, then publish. Check the receipt again on read.
 - [Osiris](../../systems/osiris/) — exclusivity stated as the contract, and the system's own housekeeping writing around it.
 - [ruflo](../../systems/ruflo/) — the read-side half of the threat a write gateway answers.
 
@@ -86,17 +86,19 @@ transaction, with `correct_belief` as its atomic correction counterpart.
 
 Several systems reach the same shape with a narrower policy inside the gate.
 
-[Aura](../../systems/aura/)'s `ConcreteMemoryWriteGateway` fails closed on both
-branches that usually differ: with no governance authority wired it denies the
-write with a warning naming the family, and a governance call that *raises* is
-denied too, after recording a degradation. Its receipt is a precondition by
-another route — the write lands, and if the receipt cannot be emitted the gateway
-restores the previous payload and raises. What it does not have is exclusivity.
-The legacy `MemoryFacade.add_memory` is a second write path whose constitutional
-gate can degrade open, for five named *service not wired* reasons and only on
-non-user-facing writes, so one codebase carries the stricter and the softer policy
-for the same operation. That is the problem this page opens with, in a codebase
-that has the gateway to solve it.
+[Aura](../../systems/aura/)'s `ConcreteMemoryWriteGateway` checks active
+governance or consults the configured authority. Without either it denies
+the write. It also denies on a handled authority failure. It stages the
+authorized snapshot, emits a receipt for its bytes, then replaces the target.
+A failed receipt leaves the old target alone. A failed replacement can
+leave a receipt without a published record.
+
+`MemoryFacade.add_memory` uses this gateway by default. A preliminary
+constitutional check can relax 5 missing-service blocks for internal,
+non-explicit writes without an orchestrator. That leaves the gateway check
+in place. Selecting legacy storage takes a separate setting,
+`AURA_MEMORY_WRITES_UNGOVERNED`. The panel's governed edits target the vault
+directly.
 
 [Osiris](../../systems/osiris/) states exclusivity as the contract of its actions
 layer — *"the only mutation path into the ontology"*, with the domain write, its
