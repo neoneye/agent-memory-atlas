@@ -141,6 +141,8 @@ enough.
 
 ### Every instance
 
+[Hippo](../../systems/hippo-memory/) makes the order of writes explicit. `hippo reject --value` commits the tenant's digest before scanning for live and dormant copies. If the scan stops, the next matching write is blocked but an old copy may remain. Retrying the rejection runs cleanup again. `hippo quarantine reject` decides one queued item and leaves the digest list alone.
+
 [Mirabase](../../systems/mirabase/) checks two kinds of fingerprints at the commit of a distillation. A rejected statement can block the same statement elsewhere in the Space. A quote blocks another reading of that quote within its entry. Its concurrency fixture pauses extraction, rejects the candidate, then requires an unrelated statement to survive the resumed write.
 
 **PLACEHOLDER_PATTERN_TOMBSTONE_COUNT systems of PLACEHOLDER_TOTAL_COUNT in the atlas carry the mark.** The entries

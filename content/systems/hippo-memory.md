@@ -1,429 +1,227 @@
 ---
 title: "Hippo"
-eyebrow: "Physics-model decay memory"
-description: "A TypeScript memory layer that gives every entry mass, charge and temperature, and whose scope boundary is enforced in the query and suspended on purpose for consolidation."
+eyebrow: "Shared memory for coding agents"
+description: "Hippo separates rejecting a queued note from blocking its text across a tenant, and checks who wrote a note before releasing it."
 root: ../..
 page_kind: system
 source_name: "kitfunso/hippo-memory"
 source_url: https://github.com/kitfunso/hippo-memory
 archive_name: "kitfunso--hippo-memory"
-revision: f774b2db885d7f7c87dccb38b7f0ae919b14dc36
-revision_url: https://github.com/kitfunso/hippo-memory/commit/f774b2db885d7f7c87dccb38b7f0ae919b14dc36
-analyzed_at: 2026-09-19
-capabilities: "trust_state, bitemporal, scope_enforced, audit_log, tombstone, negative_eval"
+revision: 5c7cb9b73843eb5d50d631ce75f97067928406da
+revision_url: https://github.com/kitfunso/hippo-memory/commit/5c7cb9b73843eb5d50d631ce75f97067928406da
+analyzed_at: 2026-12-29
+licence: "MIT"
+size: "157,448 lines in 1,024 TypeScript files under src/"
+activity: "2,275 commits from 15 March to 29 December 2026"
+tests: "390 *.test.ts files under tests/ (read only)"
+capabilities: "tombstone, trust_state, bitemporal, scope_enforced, audit_log, human_review, negative_eval"
 capability_evidence:
-  trust_state: "the memory row — a stored epistemic tier beside a derived age-out, kept as two fields rather than one collapsed value | src/memory.ts:23, :444-448, :456-458, :475-477, src/replay.ts:105, src/invalidation.ts:138 | `ConfidenceLevel` is verified / observed / inferred / stale in a NOT NULL column (`src/db.ts:65`). `isAgedOut` exempts `pinned` and a `verified` tier, then ages a row out after thirty days of disuse; `confidenceFacets` returns the stored tier and that boolean separately, and `resolveConfidence` is the one-line shim that collapses them for the single caller that filters. `stale` is stored as well as computed — `invalidateMatching` writes it onto every matching row, halves the half-life and tags the row `invalidated`, and the supersession path writes it at `src/cli.ts:5195`. The state filters rather than ranks: `sampleForReplay` drops anything resolving to stale from consolidation rehearsal, while no scoring path reads confidence at all | tests/confidence-display-facets.test.ts:156 and tests/confidence-tier-preserved.test.ts:78 pin the pinned and verified exemption; tests/confidence-tier-preserved.test.ts:68 pins the replay filter on both an aged-out survivor and a deliberately marked one"
-  bitemporal: "two axes in two shapes — an explicit interval on policies, a successor-derived one on memories | src/policies.ts, src/search.ts | policies carry a required `valid_from` and a nullable `valid_to` read by the as-of query; memories carry `valid_from` and `superseded_by` with no `valid_to`, and `--as-of` recall derives expiry from the successor's `valid_from` at src/search.ts:429 and :1113, dropping later entries at :433 and :1117 | tests/ — the policy as-of path carries a committed fix note and test; the memory as-of derivation was read rather than run"
-  scope_enforced: "recall — `tenant_id` carried on the row and applied in the search pipeline | src/search.ts | tenant scoping threaded through the recall path, with the sleep-time quality audit the known exception because `auditMemories` and `deleteEntry` run host-wide | tests/l9-tenant-scoping.test.ts"
-  audit_log: "the store — an append-only mutation trail carrying tenant from the first migration | src/db.ts | `audit_log` created at :424, in the same migration block whose comment states both it and `memories` carry `tenant_id` from day one | tests/ — committed cases assert audit rows on mutation"
-  tombstone: "the write path — a rejection digest checked before an entry is written | src/store.ts | the AT1 tombstone, shipped 2026-08-15 in PR #142: merged content's rejection digest is checked against the tenant's tombstones before the write, and a matching entry is skipped rather than stored (:1229, :1242) | tests/ — AT1 probes run under BEGIN IMMEDIATE, noted at src/store.ts:2027"
-  negative_eval: "recall, as committed cases rather than as an eval-suite field | tests/l9-tenant-scoping.test.ts | `expect(result.targets).not.toContain(bId)` at :101, plus assertions that a second tenant's entry never acquires the first's `invalidated` tag at :106 and :495; `src/eval-suite.ts`'s `FeatureTestCase` still has no must-not-appear field, so the suite cannot express these and the tests carry them | tests/l9-tenant-scoping.test.ts"
-stack_storage: "sqlite"
-stack_retrieval: "lexical, vector"
+  tombstone: "Tenant-wide value rejection | src/store/sqlite/review/rejections.ts:232-265, src/base/records/rejection-digest.ts, src/store/sqlite/entries/entry-row.ts:44, src/store/sqlite/review/rejection.ts:136-155 | `hippo reject` commits a normalized digest before scanning for copies. The upsert guard refuses an introduction of the value. A queue rejection has a separate effect on one row. | tests/cli/cli-curate-through-api.test.ts:35-45, tests/entry/entry-writes-conformance.test.ts:212-237"
+  trust_state: "Invalidation and consolidation | src/domain/learn/invalidation.ts:264-284, src/base/memory/stale-mark.ts, src/base/memory/merged-row.ts:10, src/domain/consolidate/merge.ts:155, src/domain/consolidate/replay.ts:91 | Invalidation writes `stale` and an `invalidated` tag. That pair excludes the source from a merge. Replay also excludes rows aged out through disuse. | tests/core/sleep-drops-decided-text.test.ts:36-62"
+  bitemporal: "Policies and memory versions | src/db/migrations/v33.ts:5-22, src/store/sqlite/records/objects.ts:115-136, src/api/recall/rank-search.ts:141-154, src/domain/search/as-of.ts | Policy creation and supersession times coexist with validity intervals. Recall loads successors by id to determine when a memory stopped applying. | tests/db/policies-store.test.ts:88-115, tests/core/recall-superseded-window.test.ts:71-80"
+  scope_enforced: "Recall candidate selection | src/api/recall/rank-search.ts:157-193, src/store/sqlite/recall/search-rows.ts:187-210, src/base/scope/recall-scope.ts | The caller's tenant, scope grants and project feed the search predicates. Default recall excludes the quarantine scope. | tests/core/review-mode-holds-junk.test.ts:71-90, tests/api/recall-named-scope.test.ts"
+  audit_log: "SQLite mutation events | src/store/sqlite/connectors/quarantine.ts:149-165 and 301-354, src/store/sqlite/audit/audit.ts:26-33 and 182-199 | Holding and releasing a note append distinct events with tenant, actor and target. A retention prune logs its deletion count in the same transaction. | tests/core/review-mode-holds-junk.test.ts:85-86, tests/entry/entry-writes-conformance.test.ts:212-237"
+  human_review: "Flagged shared notes from ordinary member credentials | src/api/memories/remember.ts:154-159 and 368-381, src/api/memories/write-screen.ts:73-105, src/api/auth/quarantine.ts:94-132 and 237-275, src/surface/server/route-table.ts:222-253 | The server holds the note outside its original scope. A member without review grants cannot decide it. Even a delegated member reviewer cannot approve or edit their own flagged instruction. An admin can release it. | tests/api/review-queue-reach.server.test.ts:132-159, tests/api/scope-review.server.test.ts:210-234 and 267-271"
+  negative_eval: "Default retrieval after a sleep audit | tests/core/review-mode-holds-junk.test.ts:71-90 | The same query must return the build cache fact and exclude the id of the captured note held for review. | tests/core/review-mode-holds-junk.test.ts:87-89"
+stack_storage: "sqlite, files"
+stack_retrieval: "lexical, vector, graph"
 stack_source: "reviewed"
 matrix:
-  memory_unit: "A memory row carrying strength, half-life, layer, emotional valence, schema fit, outcome score and a confidence level"
-  storage: "SQLite with FTS5 and a 25-plus-step migration ladder; separate tables for conflicts, goals, policies, decisions, processes and audit"
-  retrieval: "Hybrid BM25 plus vector with RRF, MMR rerank, a temporal-direction boost, and a physics pass over mass, charge and temperature"
-  write: "`capture` extracts items from transcript text; CLI, HTTP and MCP writes; auto-learn from a repository"
-  update_delete: "Record-keyed supersession honoured on read, a hard `forget`, and a digest-keyed rejected-value tombstone (`rejected_values`) whose guard refuses re-asserting a rejected value at the single write choke point — exact normalized value, not semantic"
-  scoping: "`tenant_id` as a read-path predicate on the API; the CLI is single-tenant-per-process by design and `sleep` is host-wide behind a loopback and admin gate"
-  integration: "31 HTTP routes, an MCP server, and a large CLI"
-  background: "A six-phase `sleep`: consolidation, dedup, quality audit that hard-deletes, auto-share, ambient state, graph extraction drain"
-  trust: "A stored epistemic tier — verified, observed, inferred or stale — beside a derived age-out boolean that exempts pinned and verified rows and fires at 30 days of disuse"
-  strengths: "A scope boundary enforced in the query and deliberately suspended for consolidation, fenced at the transport layer instead; a retention prune that records its own execution"
-  risks: "Staleness is computed from retrieval recency rather than from evidence; the quality audit deletes host-wide; the rejected-value tombstone is keyed on the exact normalized value, so a paraphrase of a rejected value still evades it"
+  memory_unit: "A note, rule, fact, summary or action trace with a confidence tier, scope, provenance, validity and strength"
+  storage: "SQLite, FTS5, vector index and Markdown mirrors"
+  retrieval: "BM25, optional cosine blend, MMR, local graph fusion via RRF and an optional physics ranker"
+  write: "Direct remember, transcript capture and connector imports. Flagged shared writes enter quarantine."
+  update_delete: "Supersession, dormant retention, forget with derived-copy cleanup, quarantine decisions and a separate tenant-wide value rejection"
+  scoping: "Tenant, project, personal and granted scopes on reads. Whole-store HTTP sleep requires a local host admin."
+  integration: "CLI, TypeScript API, HTTP, MCP over stdio or HTTP, dashboard and agent hooks"
+  background: "Sleep consolidates, deduplicates and audits. Opt-in review holds proposed merges and eligible junk. Dormant retention defaults to 180 days."
+  trust: "Stored verified, observed, inferred or stale tier, separate age flag and owner checks on the review queue"
+  strengths: "A member cannot approve or edit their own flagged instruction. Approval of a proposed promotion rechecks its source."
+  risks: "A queue rejection leaves future writes possible. The value guard matches normalized text. A failure during cleanup can leave copies after the guard commits."
 ---
 
 ## 1. Executive Summary
 
-Hippo is a **memory layer for coding agents** in ~50,000 lines of TypeScript,
-MIT (release v1.31.0), with hundreds of test files and a migration ladder past
-forty steps. Its
-README leads with a thesis this atlas agrees with — *"The secret to good memory
-isn't remembering more. It's knowing what to forget"* — and the gap between that
-sentence and the mechanism behind it is the most useful thing in the report.
+Hippo 3.41.1 lets coding agents share project memory through a local folder or a team server. A team can give a member review rights while preventing them from approving their own flagged instructions. The main operational risk is choosing the wrong **reject** command.
 
-**The design idea is a physics model.** Every entry gets a `mass` computed from
-strength and retrieval count, a `charge` mapped from emotional valence, and a
-`temperature` that decays with age (`src/physics.ts`). Retrieval is then a
-hybrid of BM25 and vector similarity fused and MMR-reranked
-(`src/search.ts:344`, `:801`), with an optional `physicsSearch` (`:861`) ranking
-by those derived quantities instead. Whether the metaphor earns its keep is an
-open question below; what it demonstrably buys is a single place where recency,
-frequency and affect combine into one number.
+Suppose an import says the release runs on Tuesday. If this particular source is unreliable, `hippo quarantine reject` keeps the item out of ordinary recall. If the rule itself is wrong wherever it appears in the tenant, `hippo reject --value` can block the same text on future writes. A paraphrase has a different key.
 
-**The strongest thing here is not the physics — it is the scope architecture.**
-`tenant_id` is a real read-path predicate, and every place it is *omitted* is
-deliberate and documented. The API recall path passes it. The CLI omits it at
-fifteen-plus sites under a comment stating that `cli.ts` is
-single-tenant-per-process. And `sleep` omits it and hard-deletes host-wide,
-which would be a cross-tenant delete except that `/v1/sleep` is **loopback-only
-and admin-gated**, with the 403 naming the reason. The boundary is enforced in
-the query on the read path and deliberately suspended for consolidation, with
-the suspension fenced at the transport layer instead. That is a position, not an
-oversight, and the version reference in the error string says the project met
-the hazard in production.
-
-**The mechanism has caught up with the tagline.** Until release v1.31.0 the
-promise — knowing what to forget — outran what the code did: `forget` was a hard
-`DELETE FROM memories`, correction was record-keyed supersession, and the word
-*tombstone* appeared nowhere in `src/`. That release closed the gap with a
-purpose-built rejected-value tombstone (`src/rejection.ts`, migration v41). A
-`rejected_values` table is keyed on `(tenant_id, digest)` where the digest is a
-SHA-256 of the NFC-normalized, lowercased, whitespace-collapsed content — the
-value, not the row — and it stores no content (only a human `reason`), with no
-foreign key so the tombstone outlives the memory it came from. A guard
-(`checkRejectionGuard`) sits at the single write choke point (`src/store.ts:1172`,
-and inline in the consolidation batch path at `:1986`) and refuses to write a
-value that has been rejected, across capture, import, sync and the markdown-mirror
-rebuild — so a later extraction that rediscovers a rejected claim is turned away
-rather than silently re-asserting it. `reject`/`unreject`/`rejections` exist on
-the CLI, HTTP and MCP surfaces, and a refused write is itself audited
-(`reject_refusal`). The honest limitation is that the match is exact-normalized-value
-only: a paraphrase of a rejected value still evades it (`src/rejection.ts:5-8`).
-That earns `tombstone`.
-
-Second weakness, and subtler: **the one place the confidence state filters, it
-filters on disuse rather than on evidence.** See section 2.
+The distinction also matters for automatic housekeeping. With `review.enabled`, a proposed merge waits while its source notes remain in use. By default, sleep makes that decision automatically.
 
 ## 2. Mental Model
 
-A memory is a **row in SQLite** carrying `strength`, `half_life_days`, `layer`,
-`tags_json`, `emotional_valence`, `schema_fit`, `outcome_score`,
-`conflicts_with_json`, `pinned` and `confidence` (`src/db.ts:47`).
+**Visibility, belief and reuse are separate decisions.** A held note has a confidence tier just like a live note. Hippo keeps it out of default recall by changing its scope. Approval restores the original scope. The reviewer can also edit the text and release a successor.
 
-`confidence` is the epistemic axis and it is a discrete state, not a score:
-`ConfidenceLevel = 'verified' | 'observed' | 'inferred' | 'stale'`
-(`src/memory.ts:23`), a `NOT NULL` column (`src/db.ts:65`). All four values are
-stored. `stale` is written by `invalidateMatching` (`src/invalidation.ts:138`),
-which also halves the half-life and tags the row `invalidated`, and again by the
-supersession path (`src/cli.ts:5195`).
+A stored tier of `verified`, `observed`, `inferred` or `stale` describes the claim. Invalidation skips pinned notes and marks matches `stale` with the `invalidated` tag. The first such change halves their half-life, with a floor of 1 day. The pair keeps that text out of automatic sharing and new merges (`src/base/memory/stale-mark.ts`, `src/domain/sharing/share.ts:361-375`).
 
-Disuse is a **second, separate** axis. `isAgedOut` (`src/memory.ts:444-448`)
-exempts a `pinned` row and a `verified` tier, then returns true when
-`last_retrieved` is more than thirty days old; `confidenceFacets` (`:456-458`)
-hands back `{ tier, agedOut }` — the stored belief and the derived disuse as two
-fields, not one. `resolveConfidence` (`:475-477`) is the one-line shim that
-collapses the pair back into a single value, and it survives for the single
-caller that needs a scalar.
-
-That split is the point, and it is worth stating plainly because the collapsed
-form is the design's quiet substitution: a memory that reads `stale` **because
-nobody looked at it** has had nothing said about whether it stopped being true.
-Keeping the two facets apart means a correct and unfashionable `observed` memory
-is reported as `observed, aged` rather than demoted — the conflation
-[decay and reinforcement](../../patterns/decay-and-reinforcement/) exists to
-separate, handled here at the display and audit surfaces (`src/cli.ts:2087`,
-`src/mcp/server.ts:226`, `src/dashboard.ts:96`).
-
-The state gates one read path and no ranking. `sampleForReplay`
-(`src/replay.ts:105`) drops every survivor whose resolved confidence is `stale`
-from consolidation rehearsal; nothing in `src/rrf.ts`, `src/salience.ts`,
-`src/memory-value.ts` or `src/recall-scope.ts` reads `confidence` at all. Recall
-carries the tier as a label, not as a filter.
-
-Strength itself is separate and richer: `calculateStrength` (`src/memory.ts:309`)
-with `deriveHalfLife` (`:390`), an `applyOutcome` that moves the score on a
-good or bad result (`:424`), and a `calculateRewardFactor` (`:274`) carrying a
-loss-aversion ratio — outcomes that went badly count for more than outcomes that
-went well.
-
-### How a thing becomes a belief, and how it stops being one
+A correct but rarely used note can miss rehearsal. After more than 30 days without retrieval, `confidenceFacets` reports `agedOut` alongside the stored tier, exempting pinned and verified notes. The replay sampler collapses both reasons into `stale` and skips them before weighting survivors (`src/base/memory/strength.ts:206-237`, `src/domain/consolidate/replay.ts:76-94`).
 
 ```mermaid
-%% caption: rejection deletes the row and writes a SHA-256 digest of the normalized value that the write path then refuses — an exact-match tombstone, not a semantic one
+%% caption: A reviewer decides whether a held note can return to its scope. The separate value check runs on each new write.
 flowchart TD
-    C["capture / CLI / HTTP / MCP write"] --> S["stored with confidence:<br/>verified, observed or inferred"]
-    S --> R{"read"}
-    R -->|"pinned or verified"| K["returned as stored"]
-    R -->|"last_retrieved older<br/>than 30 days"| ST["reported tier, aged<br/>(derived, beside the tier)"]
-    R -->|"otherwise"| K
-    S -->|"a newer claim arrives"| SU["superseded_by set<br/>— row hidden on read"]
-    S -->|"forget() / reject"| D[["DELETE FROM memories"]]
-    D -->|"reject writes a digest"| T[("rejected_values<br/>digest = sha256(normalized)")]
-    T -.->|"write-path guard refuses<br/>a rejected value (exact, not semantic)"| C
-    S -->|"sleep phase 3<br/>quality audit grades error"| D
-
-    style D fill:#f4e2bd,stroke:#b8860b
+    W["Screen a member’s<br/>shared note"] --> G{"Tenant digest<br/>matches?"}
+    G -->|Yes| B["Refuse the write"]
+    G -->|No| S{"Did the screen<br/>flag it?"}
+    S -->|Yes| Q["Pending in quarantine<br/>outside default recall"]
+    Q --> D{"Review decision"}
+    D -->|Reject| H["Row stays hidden<br/>Digest list unchanged"]
+    D -->|Approve| A["Restore original scope"]
+    A --> L["Eligible for recall"]
+    S -->|No| L
 ```
-
-The edges into the deletion box are one half of the finding. One is a user asking
-to forget; the other is a background quality audit deciding a memory is junk, and
-it runs host-wide. The other half is what closed the former gap: `reject` writes a
-digest into `rejected_values`, and the dashed edge is the write-path guard that
-refuses re-asserting a rejected value — so supersession only changes
-what is *shown*, but rejection changes what may be *written*.
 
 ## 3. Architecture
 
-A Node/TypeScript package with three front doors over one SQLite file. There is
-no separate database process, no vector service, and no external dependency for
-retrieval — BM25 is implemented in-repo (`src/search.ts:57`) and the vector arm
-sits behind an embedding provider abstraction (`src/embedding-provider.ts`).
+The Node package requires Node 22.16.0 or later. `hippo init` prepares a project store. The SQLite implementation uses `node:sqlite`, FTS5 and Markdown mirrors. The CLI and stdio MCP server can work directly against local files. A team can run `hippo serve` and give each caller a key (`package.json`, `src/db/sqlite.ts`, `src/server.ts`).
 
-Operationally the interesting artefact is `src/db.ts`: a migration ladder past
-version twenty-five, with self-healing `CREATE TABLE IF NOT EXISTS` re-runs for
-stores that were initialised partway and comments naming the incident behind
-each repair. An operator inherits one file to back up and a schema that has been
-evolved rather than reset.
-
-### Deployment and ergonomics
-
-`/v1/sleep` being loopback-only is the deployment fact that matters most: the
-consolidation pass cannot be triggered by a tenant over the network, so a
-multi-tenant install must schedule it on the host. Anything that assumes
-per-tenant consolidation will find it is not reachable that way, by design.
+Lexical retrieval works offline. Embeddings default to `auto` with a local provider, and an operator can configure an API provider. A project backup can miss copies shared to the global store. Include both locations when restoring a developer’s working context.
 
 ## 4. Essential Implementation Paths
 
-- **Schema and migrations:** `src/db.ts` — `memories`, `memory_conflicts`,
-  `audit_log`, `goal_stack`, `retrieval_policy`, plus connector tables.
-- **Epistemics:** `src/memory.ts` — `ConfidenceLevel` (`:23`),
-  `calculateStrength` (`:309`), `applyOutcome` (`:424`), `resolveConfidence`
-  (`:447`).
-- **Physics:** `src/physics.ts` — `computeMass` (`:124`), `computeCharge`
-  (`:134`), `computeTemperature` (`:138`).
-- **Retrieval:** `src/search.ts` — `hybridSearch` (`:344`), `mmrRerank` (`:801`),
-  `physicsSearch` (`:861`), `temporalBoost` (`:150`).
-- **Write and capture:** `src/capture.ts` — `extractFromText` (`:159`),
-  `summariseTranscript` (`:259`), `cmdCapture` (`:398`).
-- **Scope:** `src/tenant.ts` `resolveTenantId`; predicates at
-  `src/store.ts:719-721`.
-- **Background:** `sleep` phases in `src/api.ts:2752` onward.
-- **Audit:** `src/audit.ts:195`; retention in `src/audit-prune.ts`.
-- **Validity time:** `src/policies.ts`.
+| Operation | Follow the state change |
+| --- | --- |
+| Save from MCP | `runRememberTool` in `src/surface/mcp/memory-tools.ts` calls the API. `writeRemembered` in `src/api/memories/remember.ts` selects the ordinary write or a write with a review record. |
+| Learn from a correction | `extractFromTexts` in `src/surface/capture/extract.ts` identifies rules. `settleRules` in `src/store/sqlite/capture/captures.ts` links displaced rules to successors. |
+| Retrieve | `loadRecallPool` in `src/api/recall/rank-search.ts` collects local and global candidates. `searchByEngine` in `src/domain/search/engine.ts` dispatches ranking. |
+| Assemble context | `src/surface/cli/context.ts` passes the rendering cost to `contextGet`. `src/api/context/context-render.ts` prices the lines the hook prints. |
+| Consolidate | `src/api/sleep/sleep-run.ts` runs the quality audit. `src/domain/consolidate/merge.ts` builds or holds merges. |
+| Decide a held item | `src/api/auth/quarantine.ts` checks the reviewer. `src/store/sqlite/connectors/quarantine.ts` changes the queue record and appends the event. |
+| Reject a value | `src/surface/cli/rejections.ts` calls `rejectOnHost`. `applyRejection` in `src/store/sqlite/review/rejections.ts` commits the digest before removing copies. |
 
 ## 5. Memory Data Model
 
-The `memories` table is the core, and two other entity types carry their own
-lifecycle: **policies**, **decisions** and **processes** each have a
-`supersedes` link and their own audit op (`decision_supersede`,
-`process_supersede`, `policy_supersede`).
+A `MemoryEntry` belongs to the buffer, episodic, semantic or trace layer. It carries a tenant, owner, scope and origin project. The optional `leadIn` supplies context for a short response. Parent ids link a merge to the notes it combines (`src/base/memory/entry.ts`).
 
-Policies are where **bi-temporal validity** lives, and it is not decorative.
-`src/policies.ts` makes `valid_from` required with a default of creation time
-and `valid_to` nullable meaning open-ended, calls the pair "the queryable axis",
-normalises dates to fixed width so they sort lexically, enforces
-`valid_to > valid_from` with its own error, and carries a fix note for a
-read-path bug where a datetime `valid_from` "otherwise made a same-day policy
-invisible" — which is only possible in a system whose reads filter on it.
+**A replacement can end a note's validity without matching the query.** Search for RabbitMQ after a switch to Kafka. A lexical search can find the RabbitMQ note alone. For `--as-of`, `currentRows` fetches its successor by id from the available stores before comparing `validFrom`. Once Kafka takes effect the old note drops out (`src/api/recall/rank-search.ts:141-154`, `src/domain/search/as-of.ts`).
 
-Memories carry the same axis in a thinner form. Migration 11 adds **`valid_from`
-and `superseded_by`** to `memories` — and no `valid_to`, which is the point:
-expiry is derived from the successor rather than stored. `--as-of` recall reads
-it in both pipelines, mapping each entry to its successor's `valid_from`
-(`src/search.ts:429`, `:1113`) and dropping anything whose own `valid_from` is
-later than the requested instant (`:433`, `:1117`). So policies get an explicit
-half-open interval and memories get a successor-chain derivation of the same
-thing; `valid_to` exists on `policies` alone (`src/db.ts:1344`).
+Policies store a half-open interval `[valid_from, valid_to)` alongside `created_at`, `superseded_at` and `closed_at`. The in-force query checks later versions recursively and excludes closed policies. Closing a policy can therefore remove it from a query about a date before closure (`src/db/migrations/v33.ts`, `src/store/sqlite/records/objects.ts:115-139`, `tests/db/policies-store.test.ts:88-115`).
 
 ## 6. Retrieval Mechanics
 
-`hybridSearch` runs BM25 over an in-repo corpus and a vector arm, fuses them,
-then `mmrRerank` trades relevance against diversity. `temporalBoost` reads a
-direction out of the query — `detectTemporalDirection` looks for "recent" versus
-"oldest" phrasing (`src/search.ts:130`) — and reweights accordingly, which is a
-cheap way to answer "what did we decide first" without a temporal index.
+The CLI passes a tenant into its API context. SQLite builds tenant, scope and project predicates for the candidate window. The caller's own personal scope and grants can expand the default set. Hippo also requests project matches separately when public rows could crowd them out (`src/surface/cli/recall.ts:48-54`, `src/store/sqlite/recall/search-rows.ts:187-210`, `src/api/recall/rank-search.ts:171-193`).
 
-`physicsSearch` is the alternative ranker, ordering by the derived mass, charge
-and temperature rather than by similarity. The `assemble` path
-(`src/api.ts:1198`) is DAG-aware, substituting summary nodes when entries
-overflow a budget.
+Hybrid search blends BM25 with cosine similarity when embeddings are available. MMR can diversify the head of the result list. With embeddings, `--graph-stream` adds a graph proximity ranking to local reciprocal rank fusion (`src/domain/search/hybrid.ts`, `src/domain/search/rerank.ts`, `src/api/recall/rank-search.ts:236-274`).
 
-Scope reaches this path as a predicate: `tenant_id = ?` composed into the query
-(`src/store.ts:719-721`) rather than filtered afterwards, so `LIMIT` means the
-same thing for every caller.
+Physics ranking is off by default. It uses gravity, momentum and cluster amplification. Historical queries fall back to hybrid search because the particle table stores current positions and masses (`src/base/rank/physics-config.ts:41`, `src/domain/search/physics-search.ts:100-128`).
 
 ## 7. Write Mechanics
 
-`capture` is the automatic path: `extractFromText` pulls candidate items out of
-transcript text and `summariseTranscript` compresses a JSONL session. Writes
-also arrive from the CLI, from 31 HTTP routes, and from an MCP server, and
-`autolearn.ts` can learn from a repository directly.
+Direct `remember` waits for the write. An ordinary note can enter lexical search on commit. The API awaits indexing for eligible writes and checks whether background consolidation is due. A held note must first pass review to enter its requested scope (`src/api/memories/remember.ts:323-383`, `src/api/sleep/auto-sleep.ts`).
 
-Writes do not block on a model in the common path — extraction is a separate
-command rather than an inline call on every turn.
+**Turn order matters when a user changes a rule twice in one session.** The labelled correction parser looks for a reason introduced by “because” in a user's follow-up. Capture can pin the resulting rule. A separate model pass can select rules from the user's sentences (`src/surface/capture/extract.ts:545-568`, `src/surface/capture/command.ts:645-650`, `src/surface/capture/follow-up.ts`).
 
-**A background pass does rewrite the store, and it deletes.** `sleep` runs six
-phases (`src/api.ts:2752` onward): consolidation, near-duplicate dedup, a
-quality audit, auto-share to a global scope, an ambient-state summary, and a
-graph-extraction drain. Phase 3 is the one to know about — it loads entries
-host-wide and calls `deleteEntry` on every issue the audit grades `error`. The
-lag between writing a memory and it being reachable is short; the lag before a
-background pass may delete it is however long the operator waits between sleeps.
+When turn positions are available, `saidRanks` orders the batch by when the user spoke, placing reversals after plain rules within a turn. A reversal can retire a matching project rule while preserving a later restatement. With a missing position, batch order decides (`src/store/sqlite/capture/captures.ts:143-199`).
+
+Whole-store sleep pages through all tenants for deduplication and the quality audit. Before comparing merge candidates, Hippo groups them by tenant, scope and origin project (`src/domain/consolidate/merge.ts:148-166`, `src/base/scope/recall-scope.ts:449-457`).
+
+**Sleep review defaults off.** The audit can remove eligible errors automatically. With `review.enabled`, sleep holds eligible junk and proposed non-personal merges. A held merge leaves its sources in use and defers shortening their half-lives until acceptance (`src/api/sleep/sleep-run.ts:316-349`, `tests/core/review-mode-holds-merges.test.ts:84-110,129-148`).
+
+**An explicit replacement has a different waiting period.** When a member's `supersede` triggers quarantine, SQLite links the old note to its successor immediately. Default recall can therefore return neither version while review is pending. Approval releases the successor with its instruction warning intact (`src/store/sqlite/connectors/connector-writes.ts:88-101`, `tests/api/member-instruction-frame.test.ts:157-174`).
+
+Decay has a separate recovery path. Faded notes normally go dormant, with 180 days of retention by default. The operator can restore them. A faded note flagged as a secret goes directly to deletion (`src/base/config/config.ts:311-317`, `src/domain/consolidate/decay.ts:45-62`, `src/api/sleep/dormant.ts`).
 
 ## 8. Agent Integration
 
-Three surfaces: a CLI (`src/cli.ts`, the largest file), an HTTP server with 31
-routes under `/v1`, and an MCP server (`src/mcp/`). API keys are validated
-(`src/auth.ts`) and resolve to a tenant, with role gating on the destructive
-routes.
+The Claude Code plugin asks for pinned context and 5 recent items on prompt submission, captures state before compaction and requests it on resume. The CLI context budget defaults to 1,500 estimated tokens and reserves space for the rendered headings (`extensions/claude-code-plugin/hooks/hooks.json`, `src/base/util/limits.ts:72`, `src/surface/cli/context.ts:125,289`).
 
-The division of labour between them is the thing to copy: the CLI is explicitly
-single-tenant-per-process, the HTTP surface is the multi-tenant one, and the
-host-wide operations are reachable only over loopback with an admin role.
-Different trust models for different transports, stated in code rather than
-inferred.
+**Choose the transport to match the actor.** Stdio MCP runs as the local operator. HTTP MCP carries the authenticated role and owner. The review protection below applies to member writes on the server. An agent with the local operator's powers sits outside that boundary (`src/surface/mcp/protocol.ts:152-165`).
+
+The HTTP route for whole-store sleep requires a loopback caller and host administrator authority. An admin key for another tenant fails the second check (`src/surface/server/route-table.ts:185-188,332-344`, `src/surface/server/auth.ts:380-389,543-546`).
 
 ## 9. Reliability, Safety, and Trust
 
-**The audit log is the cleanest mechanism here.** A dedicated table with
-`ts, tenant_id, actor, op, target_id, metadata_json`, one INSERT site
-(`src/audit.ts:195`), and a typed op union covering `recall`, `write`,
-`outcome`, `sleep`, `supersede`, `promote`, `forget`, `archive_raw`,
-`auth_revoke` and `auth_create`. No `UPDATE audit_log` exists anywhere.
+### Who can release a flagged note?
 
-The single `DELETE` is retention pruning (`src/audit-prune.ts`), and it is
-better than most: opt-in per tenant, dry-run capable, and it **emits its own
-`audit_prune` row carrying cutoff, count and dryRun** so, in its own words,
-operators investigating "where did old rows go" have one row left to find
-regardless of retention floor. A retention policy that records its own execution
-in the log it truncates is worth copying directly.
+A member can submit a note through `hippo_remember` or `POST /v1/memories`. For a non-personal write with an ordinary member key, `screenWrite` checks for instruction-like text across content, lead-in and tags. On the SQLite review path it puts a match under `quarantine:private:…`. The same transaction records the original scope, a `pending` decision and a `quarantine` event (`src/api/memories/write-screen.ts`, `src/store/sqlite/connectors/connector-writes.ts:35-52`).
 
-**Correction has two layers, and only one of them is keyed on the value.**
-Supersession hides a row on read; `reject` writes the rejected value's digest
-into `rejected_values`, and a guard at the single write choke point
-(`src/store.ts:1172`) refuses a later extraction that rediscovers the same claim —
-so the system knows a value was judged wrong and turns it away, across capture,
-import, sync and the markdown-mirror rebuild, with the refusal itself audited
-(`reject_refusal`). The audit op union covers it —
-`reject_value`, `reject_refusal`, `unreject_value` and, closing a separate gap,
-`conflict_resolve`. The residual limit is that the guard matches the exact
-normalized value, so a paraphrase of a rejected claim still evades it; semantic
-rejection is out of scope by the module's own statement.
+A member with ordinary write access cannot decide the item. The dashboard, CLI and HTTP handlers reach the review API. I found no quarantine decision verb in the MCP registry (`src/surface/mcp/request.ts`, `src/surface/server/routes/admin.ts`, `src/surface/dashboard/dashboard-actions.ts`).
 
-**Conflict resolution is automatic, not human.** `memory_conflicts` carries a
-`status`, and it moves — but by code, from inside detection and merge
-(`src/store.ts:2380`, `:2497`). That is
-[resolve, don't just detect](../../patterns/resolve-not-just-detect/) with a
-machine adjudicator, and it is why the human-review mark is withheld: there is
-no surface where a person decides.
+**The check survives giving the writer review rights.** A delegated member needs both read and review access to the restricted scope. For a flagged instruction, `refuseOwnFlagged` bars approval and editing when the writer matches the reviewer or ownership is missing. A writer with that review grant may reject their own item. Admins bypass this owner check (`src/api/auth/quarantine.ts:94-132`).
 
-**Scope, in full**, because a boolean mark cannot express it. `resolveTenantId`
-(`src/tenant.ts`) derives the tenant from a validated API key or `HIPPO_TENANT`,
-defaulting to `default`, and carries a fix note for the case where
-`HIPPO_TENANT=""` fell through as the empty string and "broke every downstream
-tenant filter". The API passes it; the CLI deliberately does not; `sleep`
-deliberately does not and is fenced by transport and role instead.
+This earns [human review](../../methodology/atlas-rubric/#human-review-surface) for the member path. It establishes a separate authority for admission. It cannot establish who operates an administrator credential.
+
+**Approval also checks what the reviewer is accepting.** A proposed promotion names its source. If that source disappears, changes text, moves project or scope, or gains a successor, approval returns HTTP 409. Rejection remains available (`src/api/auth/review-source.ts`, `tests/api/promotion-needs-a-yes.server.test.ts:305-320`).
+
+### What survives rejection?
+
+| Operation | Effect on the stored note | Effect on another write |
+| --- | --- | --- |
+| `hippo forget` | Removes the eligible row and follows derived facts, merges and shared copies. A person's promoted copy can remain and is reported. | The text can be learned again. |
+| `hippo quarantine reject` | Marks the queue record rejected and leaves the note in its quarantine scope. | The decision applies to this item. |
+| `hippo reject` | Records a tenant-wide value key and removes matching copies in reach, including dormant copies. | A matching introduction fails until the key is lifted. |
+
+The distinction is visible in the writers. `rejectQuarantined` changes `memory_quarantine` and appends `quarantine_reject`. `applyRejection` inserts into `rejected_values`. An id rejection of a row with a lead-in keys the answer together with its context. Rejecting `--value` keys the answer across lead-ins (`src/store/sqlite/connectors/quarantine.ts:339-355`, `src/store/sqlite/review/rejections.ts:232-265`, `src/api/memories/forget.ts`).
+
+The guard hashes NFC-normalized, lowercased text with whitespace collapsed and trimmed. It checks both relevant identities on a new write. Refreshing the same content under the same id and tenant is allowed (`src/base/records/rejection-digest.ts`, `src/store/sqlite/review/rejection.ts:136-179`).
+
+**Blocking a new copy and removing existing copies commit separately.** Hippo commits the digest, scans the tenant in pages, rechecks holders under a write lock, then removes them. If cleanup fails, the guard can be active while old copies remain. Repeating the rejection retries cleanup (`src/store/sqlite/review/rejections.ts:195-265`).
+
+### What the audit proves
+
+A quarantine approval restores scope and appends `quarantine_approve` inside one write transaction. A retention prune deletes old events for one tenant and records its own cutoff and count together. A dry run counts rows. For value rejection, `audit` catches a logging failure and reports it, so a missing event cannot rule out a committed change (`src/store/sqlite/audit/audit.ts:182-199`, `src/store/sqlite/audit/audit-event.ts:17-34`).
 
 ## 10. Tests, Evals, and Benchmarks
 
-376 test files, and the project convention stated inside them is "always use
-real DB for tests" rather than mocking the store — visible in
-`tests/api-recall-suppression-summary.test.ts`, which builds a real database and
-exercises the actual recall pipeline. I did not run the suite.
+I read the committed tests and result files. I did not install Hippo, run its tests or repeat the benchmarks.
 
-`src/eval-suite.ts` defines `FeatureTestCase` as `id`, `category`, `query`,
-`expectedIds`, `description`. **There is no must-not-appear field**, so that
-suite can assert what recall should return and has no way to express what it
-must not. The mark is carried anyway, because the rubric asks for committed
-evaluation cases rather than for a fixture schema, and the cases exist beside
-the suite: `tests/l9-tenant-scoping.test.ts` asserts
-`expect(result.targets).not.toContain(bId)` (`:101`) and that a second tenant's
-entry never acquires the first's `invalidated` tag (`:106`, `:495`). Those are
-boundary assertions rather than content ones — the narrower half of what this
-mark covers, and the half most of the corpus does not have either. `src/ablation.ts`
-and `src/compare.ts` suggest ablation runs, and no results are committed.
+- **Review authority.** `tests/api/scope-review.server.test.ts:210-234` submits flagged notes over HTTP and MCP. It expects HTTP 403 on self-approval and self-edit, checks that the item remains pending and lets a different reviewer act.
+- **Negative retrieval.** `tests/core/review-mode-holds-junk.test.ts:71-90` stores a short capture and a build cache fact. After sleep, the query `nope build cache` must return the fact and exclude the held id. The case at lines 176–188 approves a held row and checks it after 2 more sleeps.
+- **Reintroduction.** `tests/entry/entry-writes-conformance.test.ts:212-237` requires a refusal event and an empty readback for the banned write, then checks the successful write event for identical text in another tenant.
+- **Validity.** `tests/core/recall-superseded-window.test.ts:71-80` searches for RabbitMQ before and after the Kafka replacement using the same as-of date.
 
-The near-miss worth more than the mark: `RecallResult.suppressionSummary`
-carries **six counters describing what recall excluded and why**, asserted by a
-committed test. Telling a caller what retrieval silently dropped is a mechanism
-this atlas asks for repeatedly and rarely finds, and it is a different thing
-from asserting that a particular memory must not surface.
+**Does a correction change what the agent does?** Kit Fun So's [AI-PsychosisBench paper](https://kitfunso.github.io/AI-PsychosisBench/paper.pdf) measures the first later opportunity to repeat a mistake. In round 3, the Opus control with saving disabled matched Hippo. An empty store changed the instructions the agent saw. Round 6 seeded both arms with the same 4 unrelated lessons.
+
+With Claude Code's own memory enabled, the [round 6 output](https://github.com/kitfunso/hippo-memory/blob/5c7cb9b73843eb5d50d631ce75f97067928406da/docs/evals/z0-r6/memory-on.txt) gives 22 repeats in 152 opportunities with saving on and 43 in 152 with saving off. The paired estimate across 29 repositories was a reduction of 14.1 percentage points (95% interval 7.6 to 20.6). The [published rates](https://hippo-memory.com/benchmarks/) of 15.5% and 28.4% are fitted means. Subtracting them answers a different statistical question.
+
+The [experiment record](https://github.com/kitfunso/hippo-memory/blob/5c7cb9b73843eb5d50d631ce75f97067928406da/docs/evals/2026-12-24-z0-round6-result.md) identifies a frozen build with package version 1.71.0. Saving includes session-end learning and imports. The experiment estimates the combined effect of saving in that build. It does not isolate the effect of human review in 3.41.1.
 
 ## 11. For Your Own Build
 
 ### Steal
 
-- **A retention prune that logs its own execution.** Twenty lines, and it turns
-  "the audit trail has a hole" into "the audit trail explains its hole".
-- **Different trust models per transport.** Host-wide operations reachable only
-  over loopback with an admin role, with the 403 naming the reason and the
-  version that introduced it.
-- **A suppression summary on the recall result.** Six counters for what was
-  excluded and why, so a caller can tell an empty answer from a filtered one.
-- **Loss-aversion weighting on outcomes.** `calculateRewardFactor` counts a bad
-  outcome for more than a good one, which is a defensible prior for memory that
-  guides action.
+- Check authorship again on **edit**. A reviewer who can rewrite a held note into an active successor has an admission path.
+- Fetch successors by id for historical reads. A correction that replaces every keyword should end the old claim just as reliably as one that shares its vocabulary.
+- Give both arms of a saving experiment the same initial store. An empty-state prompt can change the agent's behavior on its own.
 
 ### Avoid
 
-- **Collapsing retrieval recency into an epistemic state.** A single value that
-  can mean either "we checked this" or "nobody asked for this in a month"
-  invites a reader to treat disuse as evidence about truth. This project reached
-  the separation the hard way and keeps the decay axis and the belief axis in
-  two fields; copy the pair, not the scalar shim that still collapses them.
-- **A quality audit that deletes host-wide.** It is fenced here; if you copy the
-  phase without the fence you have built a cross-tenant delete.
-- **Supersession as your *only* correction.** Hiding a row does not stop the next
-  extraction from writing it again — which is why Hippo added a digest-keyed
-  rejected-value tombstone on top of supersession. Steal that pairing, and note
-  its limit: an exact-value guard does not catch a paraphrase.
+- Avoid a single “Reject” button for both declining a source and forbidding a value. Name the affected scope in each control.
+- Avoid reporting deletion as complete when the digest commits. Show whether the scan for existing copies finished.
 
 ### Fit
 
-This suits a team that wants a **self-contained memory service with real
-multi-tenancy** and is willing to own 42,000 lines of it. The migration ladder
-and the incident comments say it has been run in anger, and the transport-level
-fencing says someone thought about a hostile caller. It is a poor fit if you
-want a small dependency — the physics model, the DAG assembler, the graph layer,
-the connectors and the goal stack all arrive together — and a weaker fit if
-semantic correction durability is your requirement, since the new rejected-value
-tombstone catches an exact repeat but not a reworded one, which is the axis where the
-design stops at hiding rows.
+Hippo suits teams that want several coding agents to share project conventions and can operate a server for delegated review. A developer using local hooks can keep the storage simple. A team requiring independent approval for every write would need to govern local operator access and the paths that admit ordinary notes automatically.
 
 ## 12. Open Questions
 
-- **Does the physics metaphor beat the hybrid ranker?** `physicsSearch` and
-  `hybridSearch` are alternatives, `ablation.ts` exists, and no committed result
-  compares them. It is the one experiment the repository is already shaped to
-  run.
-- **Why is validity time first-class for policies and unused on memories?** The
-  columns exist on both. Only one has a read path.
-- **What happens to a memory the quality audit deletes that a tenant still
-  wants?** Phase 3 hard-deletes on an `error` grade with no quarantine tier and
-  no undo, and the audit row records that it happened rather than what was lost.
-- **How often does the replay filter drop a memory that is still true?**
-  `sampleForReplay` excludes anything resolving to `stale`, which includes a row
-  aged out on a fixed thirty days of disuse. Display was taught to keep the two
-  facets apart; this filter still reads the collapsed value, and nothing measures
-  how much of what it drops was merely unused.
+- How many useful corrections miss replay solely because a project sat idle for more than 30 days?
+- With the same seeded control, how much of the reduction in repeat mistakes survives if session-end imports and Git learning are disabled separately?
+- For how long do teams lose access to a rule while a flagged replacement awaits review?
 
 ## Appendix: File Index
 
-**Storage and schema**
-- `src/db.ts` — every table and a 25-plus-step migration ladder
-- `src/store.ts` — read and write paths, tenant predicates, conflict resolution
+| Concern | Files |
+| --- | --- |
+| Schema and mirrors | `src/db/migrations/v11.ts`, `src/db/migrations/v33.ts`, `src/db/migrations/v41.ts`, `src/base/memory/markdown.ts` |
+| Capture and correction | `src/surface/capture/extract.ts`, `src/store/sqlite/capture/captures.ts`, `src/api/memories/forget.ts` |
+| Recall and context | `src/store/sqlite/recall/search-rows.ts`, `src/api/recall/rank-search.ts`, `src/api/context/context-render.ts` |
+| Maintenance | `src/api/sleep/sleep-run.ts`, `src/domain/consolidate/decay.ts`, `src/store/sqlite/audit/hold-junk.ts` |
+| Review and tools | `src/api/auth/quarantine.ts`, `src/surface/mcp/request.ts`, `src/surface/server/route-table.ts` |
+| Tests and results | `tests/api/scope-review.server.test.ts`, `tests/core/review-mode-holds-junk.test.ts`, `docs/evals/z0-r6/memory-on.txt` |
 
-**Epistemics and scoring**
-- `src/memory.ts` — confidence levels, strength, half-life, outcomes
-- `src/physics.ts`, `src/physics-state.ts`, `src/physics-config.ts` — mass,
-  charge, temperature
-- `src/salience.ts`, `src/rrf.ts`, `src/rerankers/` — ranking components
+### Recorded searches
 
-**Retrieval**
-- `src/search.ts` — BM25, hybrid search, MMR, temporal boost, physics search
-- `src/recall-scope.ts`, `src/recall-history.ts`, `src/recall-trace.ts`
-- `src/graph-recall.ts`, `src/multihop.ts`, `src/dag.ts`
-
-**Write path**
-- `src/capture.ts` — extraction and transcript summarisation
-- `src/autolearn.ts`, `src/importers.ts`, `src/connectors/`
-
-**Scope, audit and policy**
-- `src/tenant.ts`, `src/auth.ts`, `src/scope.ts`, `src/owner-validation.ts`
-- `src/audit.ts`, `src/audit-prune.ts`
-- `src/policies.ts` — bi-temporal validity, half-open intervals
-
-**Integration**
-- `src/server.ts` — 31 `/v1` routes; `src/mcp/` — MCP server; `src/cli.ts` — CLI
-
-**Tests and evals**
-- `tests/` — 376 files, real-database convention
-- `src/eval-suite.ts`, `src/eval.ts`, `src/ablation.ts`, `src/compare.ts`
+```sh
+git grep -inE 'quarantine(Approve|Reject)|approveQuarantined|reviewScopes|quarantine_approve|hippo_approve|hippo_quarantine'
+git grep -inE 'quarantine[_ ]reject|rejectQuarantined|quarantineReject[(]|insert into rejected_values'
+git grep -inE 'UPDATE[[:space:]]+audit_log|DELETE FROM audit_log|INSERT INTO audit_log'
+git grep -nE 'sampleForReplay|isOutOfDate|rejectionDigest|currentEntries[(]|review[.]enabled'
+git grep -inE 'arxiv|bibtex|@article|@misc|citation|doi[.:]|paper.pdf' -- README.md docs
+```
 
 ## History
+
+**2026-12-29** — [`5c7cb9b73843eb5d50d631ce75f97067928406da`](https://github.com/kitfunso/hippo-memory/commit/5c7cb9b73843eb5d50d631ce75f97067928406da) — 1,538 commits on, package 3.41.1. The [member approval gate](#9-reliability-safety-and-trust) earns `human_review`. The other 6 marks stand. The previous summary said 1.31.0 at a 1.41.0 pin and the overview denied a value guard that existed. The cited negative case tested invalidation. A separate recall test supported the mark at that pin. The [sleep audit](#7-write-mechanics) can hold junk and merges for review. [Section 10](#10-tests-evals-and-benchmarks) separates the saving experiment from the release. I screened 6 plugin and server launch surfaces, 10 recent dependency files, 4 build or test hooks and 5 unpinned surfaces. I installed and ran nothing from Hippo.
 
 **2026-09-19** — [`f774b2db885d7f7c87dccb38b7f0ae919b14dc36`](https://github.com/kitfunso/hippo-memory/commit/f774b2db885d7f7c87dccb38b7f0ae919b14dc36) — `trust_state` re-tested against the narrowed line: a state answers whether a memory may be acted on and gets used for filtering, where a confidence number answers how sure and gets used for ranking. The mark stands, and the record that carried it was wrong in both directions. It said `stale` is computed and never stored; `invalidateMatching` writes it onto every matching row (`src/invalidation.ts:138`), halving the half-life and tagging the row `invalidated`, and the supersession path writes it at `src/cli.ts:5195` — the 14 September entry below describes that writer in its own words while the record beside it denied one existed. It also said no test pins the pinned-and-verified exemption; `tests/confidence-display-facets.test.ts:156` and `tests/confidence-tier-preserved.test.ts:78` both do, and both predate the pin that reading used. What the mark actually rests on is narrower and better than what was written down: the stored tier and the derived age-out are two fields, not one (`confidenceFacets`, `src/memory.ts:456-458`), `resolveConfidence` (`:475-477`) is a one-line shim kept for the single caller that needs a scalar, and that caller is the only filter — `sampleForReplay` (`src/replay.ts:105`) drops a stale survivor from consolidation rehearsal. No ranking path reads `confidence` at all: `src/rrf.ts`, `src/salience.ts`, `src/memory-value.ts` and `src/recall-scope.ts` never mention it. That is the passing shape — a state that filters one read path and never enters a score. Section 2, the matrix row, the diagram and the Avoid bullet were rewritten to match. Screened again first: eleven freshness findings are shallow-clone artefacts dating every file to the tip, the three exec findings are the two npm lifecycle hooks and a pytest `conftest.py`, and the licence is unchanged MIT. Nothing was installed and no suite was run.
 

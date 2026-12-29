@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 532 |
+| Repositories with an auto-run surface (`RUNS`) | 533 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 482 |
 | Repositories with build-time execution (`EXEC`) | 774 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 12 |
@@ -240,6 +240,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`hermes-fleet-memory`](../../content/systems/hermes-fleet-memory.md) | `.cursorrules` |
 | [`hindsight`](../../content/systems/hindsight.md) | `.claude-plugin/`, `.githooks/`, `hindsight-integrations/claude-code/.claude-plugin/plugin.json`, `hindsight-integrations/claude-code/.mcp.json`, `hindsight-integrations/claude-code/hooks/`, `hindsight-integrations/claude-code/hooks/hooks.json`, `hindsight-integrations/zcode/.claude-plugin/plugin.json`, `hindsight-integrations/zcode/hooks/` |
 | [`hipocampus`](../../content/systems/hipocampus.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
+| [`hippo-memory`](../../content/systems/hippo-memory.md) | `.claude-plugin/`, `extensions/claude-code-plugin/.claude-plugin/plugin.json`, `extensions/claude-code-plugin/.mcp.json`, `extensions/claude-code-plugin/hooks/`, `extensions/claude-code-plugin/hooks/hooks.json`, `server.json` |
 | [`hivemind-activeloop`](../../content/systems/hivemind-activeloop.md) | `.claude-plugin/`, `harnesses/claude-code/.claude-plugin/plugin.json`, `harnesses/claude-code/hooks/`, `harnesses/claude-code/hooks/hooks.json` |
 | [`holographic`](../../content/systems/holographic.md) | `.envrc` |
 | [`honcho`](../../content/systems/honcho.md) | `.vscode/settings.json`, `.vscode/tasks.json` |

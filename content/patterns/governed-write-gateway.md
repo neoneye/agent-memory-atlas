@@ -243,6 +243,8 @@ The gateway exists, and only the untrusted caller is routed through it.
 
 [Mímir (sandro1123)](../../systems/mimir-memory/) builds a candidate queue with a model in front of it and leaves two doors around it. Agent remembers, corrections and hook captures enter `candidate_facts` as `review_required`, and governance applies deterministic rules and an LLM to route each to `auto_reject`, `provisional` or `human_review` (`mimir_v8/governance.py:225-288`). The review route needs the `review` scope and the right to act as the candidate's owner, which makes the proposing agent an eligible reviewer (`mimir_v8/api.py:1898-1918`). The MCP server registers `mimir_review_candidate` and `mimir_commit_candidate` for agents, and `mimir_write`, which creates an active fact with no candidate (`mimir_v8/mcp.py:103-104`, `:187-201`). Its Hermes plugin offers propose without approve. **A reviewer check that accepts the owner admits the producer.**
 
+[Hippo](../../systems/hippo-memory/) checks who wrote the note even after checking the review grant. On the shared server, a flagged instruction from a member waits in a quarantine scope. `refuseOwnFlagged` bars that member from both approving the note and editing it into an active successor. The owner can decline it. An admin can release it. The distinction matters when the same team members contribute and review.
+
 ### Gates on something other than a write
 
 These are analogies rather than instances. Each puts one gate, or one stated

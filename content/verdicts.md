@@ -725,12 +725,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Do not copy when: anything needs a scope boundary — topic is a ranking boost and never a filter, by design, because cross-project recall is the goal.
 
 ### [`hippo-memory`](../systems/hippo-memory/)
-- Best idea: the scope boundary is enforced in the query on the read path and *deliberately suspended* for consolidation, with the suspension fenced at the transport layer instead — `/v1/sleep` is loopback-only and admin-gated, and the 403 names the reason and the version that introduced it.
-- Biggest risk: the one place the confidence state filters, it filters on disuse. Display was taught to keep the two facets apart — the stored tier and a derived age-out are separate fields — but consolidation rehearsal still reads the collapsed value and drops anything resolving to `stale`, so a correct and unfashionable memory is excluded from replay for not having been asked about in a month.
-- Most reusable component: the retention prune in `audit-prune.ts`, which emits its own `audit_prune` row carrying cutoff, count and dryRun so the audit trail explains its own hole.
-- Maturity impression: ~50,000 lines (release v1.31.0) with a real-database test convention, a migration ladder past forty steps, and incident comments naming what each repair was for. The tagline about forgetting is backed by the code: v1.31.0 added a digest-keyed rejected-value tombstone in `src/rejection.ts`, keyed on the normalized value rather than the row, storing no content, and carrying no foreign key so it outlives the memory it came from.
-- Study when: you need multi-tenant memory where different transports carry different trust models, or you want a worked example of ranking that fuses lexical, vector and derived-quantity arms.
-- Do not copy when: correction has to survive a *paraphrase* — the new tombstone refuses an exact repeat of a rejected value but not a reworded one — or when you want a small dependency.
+- **Best idea.** Recheck the source of a proposed promotion at approval. A changed text, scope or project forces a fresh decision.
+- **Biggest risk.** A reviewer can reject a queued note while leaving its text eligible for a future write. The tenant-wide value guard takes a separate command.
+- **Most reusable component.** `refuseOwnFlagged` checks the writer on both approval and editing. A member reviewer cannot release their own flagged instruction through either action.
+- **Maturity impression.** The server tests exercise the same decision through HTTP and MCP writes. The saving experiment uses a seeded control to separate the effect of saved lessons from empty-store instructions.
+- **Study when** multiple agents share project conventions and a proposed merge must preserve its sources until someone accepts it.
+- **Do not copy when** every write requires independent admission. Local operators and administrators have broader authority than ordinary members.
 
 ### [`7layermem`](../systems/7layermem/)
 - Best idea: seven memory types separated by store rather than by a type column, each annotated with the cognitive category it stands for — episodic turns are a SQLite table read by key while semantic knowledge is a Chroma collection read by similarity, which is the right answer for both.

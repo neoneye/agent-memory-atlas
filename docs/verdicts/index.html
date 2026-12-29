@@ -2329,34 +2329,26 @@ recall is the goal.</li>
 <h3 id="hippo-memory"><a
 href="../systems/hippo-memory/"><code>hippo-memory</code></a></h3>
 <ul>
-<li>Best idea: the scope boundary is enforced in the query on the read
-path and <em>deliberately suspended</em> for consolidation, with the
-suspension fenced at the transport layer instead —
-<code>/v1/sleep</code> is loopback-only and admin-gated, and the 403
-names the reason and the version that introduced it.</li>
-<li>Biggest risk: the one place the confidence state filters, it filters
-on disuse. Display was taught to keep the two facets apart — the stored
-tier and a derived age-out are separate fields — but consolidation
-rehearsal still reads the collapsed value and drops anything resolving
-to <code>stale</code>, so a correct and unfashionable memory is excluded
-from replay for not having been asked about in a month.</li>
-<li>Most reusable component: the retention prune in
-<code>audit-prune.ts</code>, which emits its own
-<code>audit_prune</code> row carrying cutoff, count and dryRun so the
-audit trail explains its own hole.</li>
-<li>Maturity impression: ~50,000 lines (release v1.31.0) with a
-real-database test convention, a migration ladder past forty steps, and
-incident comments naming what each repair was for. The tagline about
-forgetting is backed by the code: v1.31.0 added a digest-keyed
-rejected-value tombstone in <code>src/rejection.ts</code>, keyed on the
-normalized value rather than the row, storing no content, and carrying
-no foreign key so it outlives the memory it came from.</li>
-<li>Study when: you need multi-tenant memory where different transports
-carry different trust models, or you want a worked example of ranking
-that fuses lexical, vector and derived-quantity arms.</li>
-<li>Do not copy when: correction has to survive a <em>paraphrase</em> —
-the new tombstone refuses an exact repeat of a rejected value but not a
-reworded one — or when you want a small dependency.</li>
+<li><strong>Best idea.</strong> Recheck the source of a proposed
+promotion at approval. A changed text, scope or project forces a fresh
+decision.</li>
+<li><strong>Biggest risk.</strong> A reviewer can reject a queued note
+while leaving its text eligible for a future write. The tenant-wide
+value guard takes a separate command.</li>
+<li><strong>Most reusable component.</strong>
+<code>refuseOwnFlagged</code> checks the writer on both approval and
+editing. A member reviewer cannot release their own flagged instruction
+through either action.</li>
+<li><strong>Maturity impression.</strong> The server tests exercise the
+same decision through HTTP and MCP writes. The saving experiment uses a
+seeded control to separate the effect of saved lessons from empty-store
+instructions.</li>
+<li><strong>Study when</strong> multiple agents share project
+conventions and a proposed merge must preserve its sources until someone
+accepts it.</li>
+<li><strong>Do not copy when</strong> every write requires independent
+admission. Local operators and administrators have broader authority
+than ordinary members.</li>
 </ul>
 <h3 id="7layermem"><a
 href="../systems/7layermem/"><code>7layermem</code></a></h3>
