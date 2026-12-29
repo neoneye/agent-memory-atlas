@@ -1,7 +1,7 @@
 ---
 title: "memv"
 eyebrow: "Store only what you failed to predict"
-description: "A Python memory library that extracts only what a model failed to predict, into a bitemporal SQLite or Postgres store searched by vector and BM25."
+description: "A Python library asks a model what it failed to predict about a conversation and stores the answers as bitemporal statements."
 root: ../..
 page_kind: system
 source_name: "vstorm-co/memv"
@@ -9,77 +9,51 @@ source_url: https://github.com/vstorm-co/memv
 archive_name: "vstorm-co--memv"
 revision: 21891376f0bf58c8523895c1bebe29df49125677
 revision_url: https://github.com/vstorm-co/memv/commit/21891376f0bf58c8523895c1bebe29df49125677
-analyzed_at: 2026-09-30
+analyzed_at: 2026-12-29
 licence: "MIT"
 size: "11,950 lines of Python in 84 files: 6,008 under src/memv, 3,759 in tests, 1,040 in the LongMemEval harness and 1,143 in examples; package memvee 0.1.2"
 activity: "62 commits on main by five author names, 6 January – 1 September 2026; the last change under src/ merged on 21 July 2026, and the pinned commit edits three documentation files"
-tests: "244 test functions in 15 files; CI runs them against SQLite and Postgres on Python 3.10 to 3.13, and the retriever and end-to-end suites skip without sqlite-vec; not run here"
+tests: "244 test functions in 15 files. CI requests SQLite and Postgres on Python 3.10 to 3.13. The retriever fixture skips without sqlite-vec. End-to-end tests use SQLite. I did not run them."
 capabilities: "bitemporal, negative_eval, scope_enforced"
 capability_evidence:
   bitemporal: "knowledge retrieval — event time and transaction time stored in separate columns and filtered separately | src/memv/retrieval/retriever.py:118 and :125-140 `_passes_temporal_filter`, src/memv/storage/sqlite/_knowledge.py:16-35, src/memv/memory/_pipeline.py:168-176 and :201-209 | `semantic_knowledge` stores `valid_at` and `invalid_at` for when a statement is true, written by the extraction pipeline from the model's output or parsed from its `temporal_info`, and `created_at` and `expired_at` for when the store recorded and stopped believing it, written by supersession and `invalidate_knowledge`. `retrieve(..., at_time=…, include_expired=…)` threads both to the retriever, which drops a candidate unless it `is_current()` — skipped under `include_expired` — and, when `at_time` is given, `is_valid_at(at_time)`. The filter runs in Python after the `top_k * 3` candidate cut, so an as-of query over mostly-invalid material can return fewer than `top_k`; the SQL as-of methods `get_valid_at` and `get_current` have no caller outside `tests/`, and no parameter queries the transaction axis as of a date | tests/test_retriever.py:108-158, tests/test_memory_e2e.py:405-435 and :524-543"
-  negative_eval: "knowledge retrieval — committed cases assert that another user's statement, an expired statement and a statement outside its interval are not retrieved | tests/test_retriever.py:84-96, :108-158; tests/test_memory_e2e.py:111-146, :405-435, :524-543 | `test_user_isolation` stores one statement for each of two users and queries user B with user A's exact statement, asserting it absent beside the positive control on user A; with the `user_id` predicates removed, BM25 would return it and the case would fail. `test_expired_excluded_by_default` is paired with `test_include_expired`, and `test_temporal_at_time` with a query inside the interval. The end-to-end file repeats the isolation and the invalidation pair through `Memory.retrieve` after extraction | tests/test_retriever.py:84-96 and :130-158, tests/test_memory_e2e.py:111-146 and :405-435"
-  scope_enforced: "hybrid retrieval — the user id is a required argument applied inside both index searches | src/memv/retrieval/retriever.py:96-101, src/memv/storage/sqlite/_vector_index.py:79-92, src/memv/storage/sqlite/_text_index.py:70-81, src/memv/storage/postgres/_vector_index.py:30-35 | `retrieve` takes `user_id: str` with no default and passes it to `vector_index.search(…, user_id=user_id)` and `text_index.search(…, user_id=user_id)` before fusion; BM25 and both Postgres arms apply the predicate before the `LIMIT`, and the SQLite vector arm applies it on the joined mapping table over a `top_k * 10` nearest-neighbour scan, which costs recall rather than isolation. The knowledge store's `get_current()` and `get_valid_at()` carry no `user_id` predicate and have no caller outside `tests/`; on the MCP surface the key is a tool argument the model may override | tests/test_retriever.py:84-96, tests/test_memory_e2e.py:111-146, tests/test_vector_index.py:47-55"
+  negative_eval: "knowledge retrieval — each user gets their own statement and excludes the other | tests/test_memory_e2e.py:111-146, tests/test_text_index.py:33-41 | `test_user_isolation_e2e` processes cats for user1 and dogs for user2 through Memory, then requires each statement in its own result and forbids the other. An empty retriever fails both positive controls. The text-index fixture gives both users the same search terms and checks both ids in one result | tests/test_memory_e2e.py:111-146, tests/test_text_index.py:33-41"
+  scope_enforced: "hybrid retrieval — the user id is a required argument applied inside both index searches | src/memv/retrieval/retriever.py:96-101, src/memv/storage/sqlite/_vector_index.py:79-92, src/memv/storage/sqlite/_text_index.py:70-81, src/memv/storage/postgres/_vector_index.py:30-35 | `retrieve` takes `user_id: str` with no default and passes it to `vector_index.search(…, user_id=user_id)` and `text_index.search(…, user_id=user_id)` before fusion; SQLite FTS5 and both Postgres arms apply the predicate before the `LIMIT`, and the SQLite vector arm applies it on the joined mapping table over a `top_k * 10` nearest-neighbour scan, which costs recall rather than isolation. The knowledge store's `get_current()` and `get_valid_at()` carry no `user_id` predicate and have no caller outside `tests/`; on the MCP surface the key is a tool argument the model may override | tests/test_retriever.py:84-96, tests/test_memory_e2e.py:111-146, tests/test_vector_index.py:47-55"
 stack_storage: "sqlite, postgres"
 stack_retrieval: "lexical, vector"
 stack_source: "reviewed"
 matrix:
   memory_unit: "A semantic knowledge statement with valid_at, invalid_at and expired_at"
-  storage: "SQLite or Postgres behind one storage layer, with vector and BM25 indexes"
-  retrieval: "Vector similarity plus BM25 fused by reciprocal rank; expiry and an optional event time filtered after fusion"
+  storage: "SQLite or Postgres behind one storage layer, with vector and full-text indexes"
+  retrieval: "Reciprocal rank fusion of vector and text results (FTS5 rank or Postgres ts_rank), then time filters"
   write: "Predict what the episode should contain, then extract only the prediction's gaps"
   update_delete: "Supersession sets expired_at and, when the model names the old entry, superseded_by; delete is a hard DELETE"
   scoping: "user_id is a predicate inside both index searches; the MCP tools take it as an optional argument"
   integration: "A Python library with an MCP server, a terminal dashboard, and pluggable LLM and embedding adapters"
   background: "Extraction on process or flush, or as a background task at a message threshold; a LongMemEval harness with checkpointing and ablation presets"
   trust: "No status field; validity and expiry carry the epistemic weight instead"
-  strengths: "Extraction gated by prediction error, sourced only from the original messages"
-  risks: "The prediction criterion is unmeasured; the one committed benchmark is a 30-question default-configuration baseline with no ablation run"
+  strengths: "Calibration against the transcript, with separate validity and expiry checks"
+  risks: "Episode time advances before extraction succeeds. Expired vectors can suppress learning the same fact again"
 ---
 
 ## 1. Executive Summary
 
-memv is an MIT-licensed Python memory library whose write path stores only what a
-model failed to predict: given what it already knows about a user, the model
-guesses what an episode contains, and only the gap against the original messages
-is extracted. That criterion is the design's whole bet, and nothing in the tree
-measures it — no extraction rate, no discard count — while the one committed
-benchmark result is a 30-question baseline run without the ablation the harness
-carries a preset for.
+memv is a Python memory library that asks a model to predict an episode from
+prior knowledge and extract what the prediction missed. Comparing the guess
+with the transcript gives the model a reference point. A failed extraction
+can leave a saved episode that the next processing pass skips.
 
-The README states the idea in its first line:
+The extractor credits Nemori ([arXiv:2508.03341](https://arxiv.org/abs/2508.03341),
+submitted 5 August 2025). The ablations in [table 5](https://arxiv.org/pdf/2508.03341#page=8)
+evaluate Nemori. The memv benchmark records a baseline for its own implementation
+([section 10](#10-tests-evals-and-benchmarks)).
 
-> "Most memory systems extract everything and rely on retrieval to filter it.
-> memv extracts only what the model **failed to predict** — importance emerges
-> from prediction error, not upfront scoring."
-
-An importance prompt gives a model nothing to compare against, so it flags
-everything or flags what sounds dramatic. `PredictCalibrateExtractor` gives it a
-reference point. The loop, from the docstring:
-
-> "1. Predict what the episode should contain (given existing knowledge)
-> 2. Compare prediction vs actual episode
-> 3. Extract only what we FAILED to predict"
-
-If the model, knowing what it already knows, can guess what the conversation
-said, that content adds nothing. What survives is the surprise. The module
-docstring credits the idea to Nemori, and the README links the paper,
-[arXiv:2508.03341](https://arxiv.org/abs/2508.03341).
-
-Prediction error is not the only gate. The extraction prompts exclude general
-knowledge and assistant-supplied material, the pipeline drops anything the model
-rates below 0.7 confidence, and a near-duplicate check at similarity 0.8 skips
-repeats (`src/memv/memory/_pipeline.py:179`, `:193-199`, `:221-227`).
-
-The extractor carries a discipline note beside the mechanism:
-
-> "Episode content is for RETRIEVAL (narrative is fine)
-> Extraction source is ONLY original messages (ground truth)"
-
-The narrative is read as the query that fetches existing knowledge for the
-prediction and in episode-merge decisions; the extractor reads only
-`original_messages` (`src/memv/memory/_pipeline.py:156-160`,
-`src/memv/processing/extraction.py:117-130`). A summarisation error can degrade
-recall and cannot become a stored fact.
+Both extraction prompts include original messages. The generated narrative
+helps retrieve prior knowledge and select episodes to merge. A generated
+title also reaches the cold-start prompt directly and shapes the prediction
+on subsequent calls. The model can therefore act on a mistaken summary
+even though the transcript is available (`src/memv/memory/_pipeline.py:156-160`,
+`src/memv/processing/extraction.py:67-73`, `:117-134`).
 
 The store is bitemporal: `valid_at` and `invalid_at` for when a statement was
 true, `expired_at` for when the store stopped believing it, filtered separately
@@ -97,30 +71,23 @@ true in the world at `invalid_at`, which only an as-of query consults. No field
 records why belief ended.
 
 ```mermaid
-%% caption: the write path predicts from the episode title, calibrates against the original messages, gates on confidence and near-duplicates, then supersedes; the read path filters by user inside each index and by time after fusion
+%% caption: saving the episode advances the next processing pass past these messages before extraction and indexing complete
 flowchart TD
-    EX["add_exchange(user_id, user, assistant)"] --> PR["process(user_id) or flush,<br/>or a background task at batch_threshold"]
-    PR --> EP["episode: title, narrative, original_messages"]
-    EP -->|"title + narrative as the query"| EK["retrieve this user's existing knowledge,<br/>top max_statements_for_prediction"]
-    EK --> P["predict what the episode contains,<br/>from the title and existing knowledge"]
-    EK -->|"none found"| CS["cold-start prompt:<br/>title + original messages"]
-    P --> C["calibrate against the ORIGINAL MESSAGES:<br/>extract only what the prediction missed"]
-    C --> G["drop confidence below 0.7"]
-    CS --> G
-    G --> D{"near-duplicate in the vector index<br/>at similarity 0.8, expired rows included?"}
-    D -->|"yes"| X["skipped, not stored"]
-    D -->|"no"| S{"typed update or contradiction?"}
-    S -->|"model named the old entry"| IW["old row: expired_at + superseded_by"]
-    S -->|"no valid index"| VF["nearest vector at 0.7:<br/>expired_at only"]
-    S -->|"new"| K["semantic_knowledge row<br/>+ vector entry + BM25 entry"]
-    IW --> K
-    VF --> K
-    Q["retrieve(query, user_id, at_time, include_expired)"] --> V["vector kNN with a user_id predicate"]
-    Q --> T["BM25 with a user_id predicate"]
-    V --> F["reciprocal rank fusion"]
-    T --> F
-    F --> TF["per candidate id: drop expired unless include_expired;<br/>drop outside valid_at to invalid_at when at_time is given"]
-    TF --> R["up to top_k statements, result.to_prompt()"]
+    A["add_exchange<br/>save both messages"] --> B["process selects messages<br/>after the latest episode"]
+    B --> C["Save episode and end time"]
+    C --> D["Find prior statements<br/>by title and narrative"]
+    D -->|matches| E["Predict from title<br/>and prior statements"]
+    D -->|empty| F["Cold start<br/>title and transcript"]
+    E --> G["Compare prediction<br/>with transcript"]
+    F --> H{"Confidence at least 0.7?"}
+    G --> H
+    H -->|yes| I{"Near duplicate?<br/>Includes expired vectors"}
+    H -->|no| J["Skip statement"]
+    I -->|yes| J
+    I -->|no| K["For updates, expire<br/>the matched predecessor"]
+    K --> L["Save statement, then<br/>vector and text entries"]
+    L --> M["Search each index by user<br/>and fuse by rank"]
+    M --> N["Filter expiry and optional<br/>event time, then take top k"]
 ```
 
 ## 3. Architecture
@@ -201,14 +168,18 @@ but not whether it was superseded or refuted.
 
 ## 6. Retrieval Mechanics
 
-Vector similarity and BM25 are each searched with the caller's `user_id` inside
-the query, then fused by reciprocal rank with `k = 60` and `vector_weight` 0.5
-(`src/memv/retrieval/retriever.py:96-104`, `:142-170`). That is the
-`scope_enforced` mark. BM25 and both Postgres arms apply the predicate before the
-`LIMIT`. The SQLite vector arm bounds its sqlite-vec scan with `k = top_k * 10`
-and applies `user_id` on the joined mapping table, so in a store another user
-dominates, a user's own statements can fall outside the candidate pool — a recall
-loss, not a leak (`src/memv/storage/sqlite/_vector_index.py:79-92`).
+The two indexes apply `user_id` before returning matches. SQLite orders FTS5
+hits by `rank`. Postgres uses English `plainto_tsquery` and orders by `ts_rank`
+(`src/memv/storage/sqlite/_text_index.py:64-81`,
+`src/memv/storage/postgres/_text_index.py:25-38`). The retriever combines
+the lists by reciprocal rank with `k = 60` and default vector weight 0.5
+(`src/memv/retrieval/retriever.py:96-104`, `:142-170`).
+
+SQLite's vector search asks sqlite-vec for 10 times the requested arm size
+and filters on the joined user mapping. Other users' nearer vectors can crowd
+out a user's own statements before that filter. Postgres puts the user predicate
+in the nearest-neighbour query (`src/memv/storage/sqlite/_vector_index.py:79-92`,
+`src/memv/storage/postgres/_vector_index.py:30-35`).
 
 Time is filtered after ranking, in Python. Each fused candidate from the
 `top_k * 3` per arm is fetched by id and dropped unless it is current — skipped
@@ -228,36 +199,53 @@ list, which stops every caller inventing a serialisation
 
 ## 7. Write Mechanics
 
-`add_exchange` writes two message rows and returns. Extraction runs on
-`process(user_id)` or `flush`, or as a background task once `auto_process` is on
-and `batch_threshold` messages are buffered (`src/memv/memory/_api.py:31-73`);
-nothing is retrievable before it runs. Episodes in one batch are processed
-concurrently, up to ten, against the knowledge base as it stood before the batch,
-so a repeat within a batch is caught by dedup rather than by prediction
-(`src/memv/memory/_pipeline.py:61-70`).
+`add_exchange` waits for 2 message writes. Knowledge becomes searchable after
+`process` or `flush` runs extraction and writes the indexes. Automatic processing
+defaults off. When enabled it schedules work at 10 buffered messages by default
+(`src/memv/memory/_api.py:31-73`, `src/memv/config.py:27-32`).
+
+**The episode doubles as a completion marker.** Each pass loads the user's
+messages and episodes and selects `sent_at > max(end_time)`. SQLite commits
+the episode before retrieval, extraction or indexing. If extraction raises,
+both a retry and startup buffer recovery skip the saved episode's messages.
+The transcript survives. A caller with the messages can submit them explicitly
+through `Memory.process_messages` (`src/memv/memory/_pipeline.py:45-53`, `:152-166`,
+`src/memv/storage/sqlite/_episodes.py:16-30`,
+`src/memv/memory/_task_manager.py:24-37`, `src/memv/memory/memory.py:263-276`).
+
+Up to 10 episodes run concurrently. Each retrieves independently, so 2 can
+read the same knowledge before either writes. With merging enabled by default,
+candidate selection embeds the existing episodes for each incoming episode
+(`src/memv/memory/_pipeline.py:61-70`, `:143-159`,
+`src/memv/processing/episode_merger.py:75-86`).
 
 With no existing knowledge the prediction is empty, and a separate prompt
 extracts from the episode title and the original messages
 (`src/memv/processing/extraction.py:87-90`, `:117-124`). The empty case is
 handled by name rather than by comparing against an empty prediction.
 
-An extraction typed `update` or `contradiction` expires one existing row before
+After deduplication, an `update` or `contradiction` attempts to expire a row before
 the new one is stored. When the model names the superseded entry by its index in
 the numbered list it was shown, `invalidate_with_successor` sets `expired_at` and
 `superseded_by`. Otherwise the user's nearest vector at similarity 0.7 or above is
-expired with no successor recorded (`src/memv/memory/_pipeline.py:229-265`). That
-index still holds expired rows; when one is nearest, the `AND expired_at IS NULL`
+expired with no successor recorded (`src/memv/memory/_pipeline.py:229-265`). The
+index retains expired rows. When one is nearest, the `AND expired_at IS NULL`
 guard turns the update into a no-op and the current row stays current.
 
 The near-duplicate check runs before supersession, against the same index, and
 `invalidate` never removes a vector. With dedup on, which is the default, a
-statement matching an expired one at 0.8 is skipped: a fact that was superseded
-and later becomes true again cannot be re-learned from conversation
+statement matching an expired one at 0.8 is skipped. This can suppress a true
+return to an old value.
+Direct injection checks the same index (`src/memv/memory/_api.py:206-210`).
+Both backends use `1 / (1 + L2 distance)`, so the default cutoff includes
+distances through 0.25 (`src/memv/storage/postgres/_vector_index.py:47-72`,
+`src/memv/storage/sqlite/_vector_index.py:110-158`). The pipeline checks this
+before it reads even an explicit `supersedes` index
 (`src/memv/config.py:43-44`, `src/memv/memory/_pipeline.py:193-199`).
 `delete_knowledge` removes both index entries and lifts that
 (`src/memv/memory/_api.py:178-186`). The dashboard's knowledge delete removes
 only the row, so its vector goes on suppressing re-extraction
-(`src/memv/dashboard/app.py:394-396`). Every supersession test runs with dedup off
+(`src/memv/dashboard/app.py:394-396`). The 5 end-to-end supersession cases run with dedup off
 (`tests/test_memory_e2e.py:644-887`).
 
 ## 8. Agent Integration
@@ -284,15 +272,13 @@ and no user (`src/memv/memory/_api.py:166-175`).
 
 **Three marks: bitemporal, scope enforced and negative eval.**
 
-**Negative eval — present.** `tests/test_retriever.py:84-96` stores one statement
-for each of two users and queries user B with user A's exact statement, asserting
-it absent beside the positive control on user A. `:130-158` asserts an expired
-statement is excluded by default and returned under `include_expired`, and
-`:108-127` that a statement outside its interval is excluded at `at_time`.
-`tests/test_memory_e2e.py` repeats the isolation (`:111-146`) and the
-invalidation pair (`:405-435`) through `Memory.retrieve` after extraction. With
-the `user_id` predicates removed, BM25 would return user A's statement to user B,
-so the isolation case can fail.
+**Negative eval.** Both results must be populated in `test_user_isolation_e2e`.
+The cats user must get cats and exclude dogs, and the dogs user must get dogs
+and exclude cats. The text-index case searches the same words for both users'
+documents and requires the intended id while excluding the other
+(`tests/test_memory_e2e.py:111-146`, `tests/test_text_index.py:33-41`).
+The invalidation and Tokyo cases pair an empty read with a successful one
+under a different time filter (`tests/test_memory_e2e.py:405-435`, `:524-543`).
 
 **Trust state — withheld.** `expired_at` withholds a statement from the default
 read, and it is a timestamp rather than a status. The `update` and
@@ -315,11 +301,10 @@ vector fallback records no successor, so no mutation is recorded.
 **Human review — withheld.** The dashboard displays and deletes after the write;
 nothing waits for approval.
 
-**The risk is that the whole design rests on an unmeasured judgement.** Prediction
-error decides what is stored, so a prediction that is too good silently discards
-real information, and one that is too poor stores what the design exists to
-avoid. The cheaper the prediction model, the more it fails to predict, so storage
-volume is coupled to a model choice the library leaves to the caller.
+**Prediction error is a prompt instruction.** The pipeline checks the returned
+confidence and vector distance. It accepts a high-confidence, distinct statement
+without checking whether the predictor guessed it or the user said it
+(`src/memv/processing/extraction.py:127-137`, `src/memv/memory/_pipeline.py:178-217`).
 
 The notes record fact counts across two changes: rescoping the prompts to
 user-specific facts took one run from 2035 statements to 441, and a segmentation
@@ -335,23 +320,23 @@ near-discards that were later accessed — is the shape that measurement would t
 `benchmarks/longmemeval/` holds `run.py`, `add.py`, `search.py`, `evaluate.py`,
 `dataset.py`, `config.py` and `_checkpoint.py`. `config.py` names five presets,
 among them `no_predict_calibrate`, which sets `max_statements_for_prediction=0`
-so every episode takes the cold-start path — the extract-everything arm the
-design needs comparing against (`benchmarks/longmemeval/config.py:7-19`).
+to request an empty prior set. This passes zero through to both index
+queries before the cold-start branch. The confidence and duplicate checks
+remain enabled (`benchmarks/longmemeval/config.py:7-19`).
 `benchmarks/results/` holds only `.gitkeep`.
 
 The result is a table in `notes/PLAN.md:119-129`: a balanced 30-question run,
 five per question type, on `gpt-4o-mini`, dated 7 April 2026, task-averaged
 36.7%, with a failure analysis per type. Single-session preferences score 0 of 5,
 and knowledge updates 3 of 5, with an off-by-one in the supersede index blamed
-for falling back to vector search. The run is the default configuration only; no
+for falling back to vector search. The 6 rows sum to 11 correct out of 30. No
 run of `no_predict_calibrate` is recorded and the raw outputs are not committed.
 
-The suite is 244 test functions in 15 files, and CI runs it against SQLite and
-Postgres (`.github/workflows/ci.yml:45`, `:73`). The negative cases are in
+CI requests both SQLite and Postgres (`.github/workflows/ci.yml:45`, `:73`). The negative cases are in
 section 9. The supersession tests run with dedup off, so the interaction in
 section 7 is unasserted.
 
-I ran nothing; the counts above come from reading the tree.
+I inspected the fixtures and workflow. I did not run memv or LongMemEval.
 
 ## 11. For Your Own Build
 
@@ -361,10 +346,10 @@ I ran nothing; the counts above come from reading the tree.
   episode should contain given what you already know, compare against the actual,
   keep the gap. An importance score has no reference point; a prediction error
   does.
-- **Extract only from the original messages, never from your own summary.** "Episode
-  content is for RETRIEVAL (narrative is fine); extraction source is ONLY original
-  messages (ground truth)" — so a summarisation error costs you recall and cannot
-  become a stored fact.
+- **Keep the transcript alongside the narrative.** Check extracted statements
+  against their message spans, especially when generated titles enter a prompt.
+- **Record completion after indexing.** Test a crash after the episode commit
+  and check that replay restores both search arms without duplicating a statement.
 - **Special-case the cold start.** With no prior knowledge there is nothing to
   predict against; name the case and give it its own prompt.
 - **Separate valid time from belief time as two columns, and query both.**
@@ -383,13 +368,10 @@ I ran nothing; the counts above come from reading the tree.
 
 ### Avoid
 
-- **Do not leave the criterion unmeasured.** Prediction error decides everything
-  stored; too good a prediction discards real information and too poor a one
-  stores everything. Nothing counts the discards, and the rate moves with
-  whichever model the caller passes in.
+- **Do not leave the criterion unmeasured.** Record what each predictor
+  causes the extractor to omit and whether a later query needs it.
 - **Do not stop at the baseline when the ablation preset exists.** The harness
-  names `no_predict_calibrate`; the one recorded run is the default
-  configuration.
+  names `no_predict_calibrate`; compare its output against the baseline.
 - **Do not filter by time after the candidate cut.** memv fetches `top_k * 3` per
   arm and then drops expired and out-of-interval rows, so an as-of query can
   return fewer than `top_k`, or nothing.
@@ -419,12 +401,12 @@ it whatever you build.
 
 - **What fraction of exchanges survive extraction?** The rate is the design's
   central parameter and is unmeasured.
-- **How does the extraction rate move with the prediction model?** A weaker
-  predictor stores more, by construction.
+- **How does the extraction rate move with the prediction model?** Compare retained
+  facts at fixed confidence and deduplication thresholds.
 - **What does `no_predict_calibrate` score on the same 30 questions?** The preset
   exists; no run is recorded.
 - **Is re-assertion after supersession meant to be blocked?** Dedup skips a
-  statement matching an expired one, and no test runs supersession with dedup on.
+  statement matching an expired one, and the 5 end-to-end cases disable deduplication.
 
 ## Appendix: File Index
 
@@ -480,9 +462,13 @@ Run in a full clone at the pinned revision, from the repository root.
 | No review state on knowledge | `rg -n -i 'pending\|approv\|review' src/` | `ProcessStatus.PENDING` on processing tasks, pending-message wording in the MCP server, and the dashboard's delete preview; nothing on `semantic_knowledge`. |
 | No mutation log | `rg -n 'CREATE TABLE' src/` | `messages`, `episodes`, `semantic_knowledge` and the vector and text index tables in each backend. |
 | Supersession tests run with dedup off | `rg -n 'enable_knowledge_dedup' tests/test_memory_e2e.py` | `False` at `:675`, `:725`, `:774`, `:820`, `:873`. |
-
+| Processing resumes from episode time | `git grep -nE 'latest_end\|episodes.add\|recover_buffer_state\|process_messages\(\|transaction\(' -- '*.py'` | Pipeline and startup both use the maximum episode end. Explicit message submission bypasses that comparison. |
+| Research and ablations | `git grep -inE 'arxiv\|bibtex\|@article\|@misc\|citation\|doi.org\|no_predict'` | README and concepts cite Nemori. The preset name occurs in the benchmark configuration. |
+| Rejection and audit | `git grep -inE 'tombstone\|audit.log\|rejected.value\|rejection\|replay\|retry\|reprocess' -- '*.py'` | The prompts treat user rejections as preferences. I found no value veto or mutation journal. |
 
 ## History
+
+**2026-12-29** — [`21891376f0bf58c8523895c1bebe29df49125677`](https://github.com/vstorm-co/memv/commit/21891376f0bf58c8523895c1bebe29df49125677) — Same upstream commit. All 3 marks hold. The report overstated the isolation of extraction from generated summaries, called both text rankers BM25 and assumed a shared pre-batch snapshot. [Section 7](#7-write-mechanics) traces a missed recovery case through the SQLite episode commit and the restart filter. Screened 2 Claude configuration files, 2 build-time entries and 0 floating manifests. I installed and ran nothing from memv.
 
 **2026-09-30** — [`21891376f0bf58c8523895c1bebe29df49125677`](https://github.com/vstorm-co/memv/commit/21891376f0bf58c8523895c1bebe29df49125677) — audit at the same commit; upstream had not moved. `negative_eval` is added: `tests/test_retriever.py` and `tests/test_memory_e2e.py` assert that another user's statement, an expired one and one outside its interval are not retrieved; marks go from two to three, and the scope record's "no cross-user test" clause and its anchor are corrected. Five published claims were wrong: the licence is MIT, not Apache; the as-of SQL drawn as the read path has no caller outside tests, and retrieval filters time after fusion; the interval validator covers injection only; a 30-question LongMemEval baseline is committed in `notes/PLAN.md`; `extraction.py` is 151 lines. Added in [section 7](#7-write-mechanics): dedup reads expired vectors, so a superseded fact cannot be re-learned. Screen: two auto-run `.claude/` files, two build-time execution points; nothing installed, built or run.
 

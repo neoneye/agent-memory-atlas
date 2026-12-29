@@ -1602,6 +1602,8 @@ Markdown leaves plus generated folder indexes make local memory directly readabl
 
 ### Recoverable background capture
 
+A stored input can look like finished work. [memv](../systems/memv/#7-write-mechanics) resumes after the latest saved episode, even if extraction failed after saving it. Test recovery by interrupting the worker between those writes and checking what the next pass retrieves.
+
 Repos: strongest in [`claude-mem`](../systems/claude-mem/), [`llm-wiki-memory`](../systems/llm-wiki-memory/), and [`cognee`](../systems/cognee/); related
 checkpoint, deferred-work, and evidence-retention ideas appear in [`honcho`](../systems/honcho/),
 [`mempalace`](../systems/mempalace/), [`agentmemory`](../systems/agentmemory/), and [`tencentdb-agent-memory`](../systems/tencentdb-agent-memory/).

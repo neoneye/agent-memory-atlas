@@ -1001,15 +1001,12 @@ graph, it scores incoming text against salient and noise prototype lists
 after a regex fast path for greetings and acknowledgements. The decision
 boundary is readable, editable data rather than a model call, and no
 scope key was found on the read path in the inspected code.</p>
-<p><strong><a href="../systems/memv/">memv</a> extracts what a model
-failed to predict.</strong> A Python memory library over a bitemporal
-SQLite or Postgres store with vector and BM25 search, its
-<code>PredictCalibrateExtractor</code> has the model predict an episode
-from existing knowledge and extracts the gap against the original
-messages, behind a 0.7 confidence floor and a 0.8 near-duplicate check.
-Nothing in the tree measures the criterion: no extraction rate, no
-discard count, and the committed benchmark run omits the ablation the
-harness carries a preset for.</p>
+<p><strong><a href="../systems/memv/">memv</a> compares a prediction
+with the transcript.</strong> The Python library asks for what the model
+missed, drops statements below 0.7 confidence and checks for near
+duplicates before supersession. The same check can suppress a return to
+a formerly true value. SQLite and Postgres both filter event time and
+expiry after fusing vector and full-text results.</p>
 <p><strong><a href="../systems/neuroca/">NeuroCA</a> ships its memory
 tiers with every durable-backend integration test skipped.</strong> A
 three-tier memory system for LLMs with a lymphatic consolidator, an

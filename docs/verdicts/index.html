@@ -8303,19 +8303,12 @@ settle it.</li>
 </ul>
 <h3 id="memv"><a href="../systems/memv/"><code>memv</code></a></h3>
 <ul>
-<li>Best idea: store only what you failed to predict. The extractor asks
-the model what an episode should contain given existing knowledge,
-compares that against the actual transcript, and keeps the gap — so
-importance comes from prediction error rather than an importance prompt
-with no reference point. Credited to Nemori in the module docstring,
-with a discipline note beside it: the narrative summary is for
-retrieval, the original messages are the only extraction source, so a
-summarisation error cannot become a stored fact.</li>
-<li>Biggest risk: the criterion is unmeasured. Prediction error decides
-everything stored, so too good a predictor silently discards real
-information and too poor a one stores what the design exists to avoid —
-and the rate moves with whichever model the caller passes in. Nothing
-counts the discards.</li>
+<li>Best idea: ask what the model expected before asking what it
+learned. Both extraction prompts receive the transcript, though the
+generated title can influence either path.</li>
+<li>Biggest risk: saving an episode marks its messages processed before
+extraction. A retry can skip the failed work even with an intact
+transcript.</li>
 <li>Most reusable component: the bitemporal columns —
 <code>valid_at</code>/<code>invalid_at</code> for when a fact was true
 and <code>expired_at</code> for when belief in it ended, filtered

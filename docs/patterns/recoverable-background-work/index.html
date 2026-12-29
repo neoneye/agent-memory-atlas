@@ -459,6 +459,14 @@ pending-events layer filters on the same memory time
 (<code>app/domain/memory_retrieval.py:241-261</code>), so they leave the
 prompt too. <strong>A cursor is a watermark the consumer owns; any other
 writer of the output table must not be able to move it.</strong></p>
+<p><strong><a href="../../systems/memv/#7-write-mechanics">memv</a>
+commits the episode before extraction.</strong> Both
+<code>Pipeline.process</code> and
+<code>TaskManager.recover_buffer_state</code> take the latest episode
+end as the last processed message time. A failed model call leaves the
+transcript on disk but outside the next automatic pass. Track completion
+of extraction separately when saving its input is itself a durable
+step.</p>
 <p><a href="../../systems/cindy/">Cindy</a> makes its nightly memory
 tidy reversible item by item. The run is registered before the first
 change, each change's before and after are written to
