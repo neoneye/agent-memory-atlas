@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1092 of 1093 screened at the report's current pin.**
+**Progress: 1093 of 1094 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 530 |
+| Repositories with an auto-run surface (`RUNS`) | 531 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 480 |
 | Repositories with build-time execution (`EXEC`) | 773 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 12 |
@@ -211,6 +211,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`flatbread`](../../content/systems/flatbread.md) | `.cursor/rules/`, `.vscode/settings.json` |
 | [`fluctlightdb`](../../content/systems/fluctlightdb.md) | `.claude/settings.json`, `.githooks/` |
 | [`friday`](../../content/systems/friday.md) | `.cursorrules`, `.github/copilot-instructions.md`, `smithery.yaml` |
+| [`frugal-memory`](../../content/systems/frugal-memory.md) | `server.json` |
 | [`gaius`](../../content/systems/gaius.md) | `.claude-plugin/`, `.mcp.json`, `hooks/`, `hooks/hooks.json` |
 | [`gambletan-cortex`](../../content/systems/gambletan-cortex.md) | `.claude/hooks/`, `.claude/settings.json`, `server.json` |
 | [`gastown`](../../content/systems/gastown.md) | `.githooks/` |

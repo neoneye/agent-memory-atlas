@@ -78,6 +78,8 @@ able to move a memory between them is worse than one honest bucket.
 
 ### Every instance
 
+[frugal-memory](../../systems/frugal-memory/) uses a literature category as a trust decision. Leads and rejected citations stay available for explicit inspection while default recall suppresses both. A different mode of the same server suppresses chronology instead. The meaning of the filter depends on which vocabulary the server loads.
+
 [Aura](../../systems/aura/) shows why a caller must use the result of a
 review. Matching the evidence count behind a trusted value reopens the
 dispute and keeps the incumbent. A fresh dispute can defer a related

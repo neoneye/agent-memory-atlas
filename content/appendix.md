@@ -794,6 +794,7 @@ page_kind: comparison
 - [`iter`](../systems/iter/)
 - [`codegraph`](../systems/codegraph/)
 - [`ada`](../systems/ada/)
+- [`frugal-memory`](../systems/frugal-memory/)
 
 ## Repos Inspected
 
@@ -1892,6 +1893,7 @@ page_kind: comparison
 - [patham9/iter](https://github.com/patham9/iter) at [`e1bdd30fad9fb90a48ff4919e22768fad727b6c8`](https://github.com/patham9/iter/commit/e1bdd30fad9fb90a48ff4919e22768fad727b6c8) — read only, from a full clone; the `omega` overlay branch was extracted with `git archive` at [`b738816719f998c621cc7bb8d1f4030d93a699ec`](https://github.com/patham9/iter/commit/b738816719f998c621cc7bb8d1f4030d93a699ec) and read. The screen returned NOTHING SCANNED, because the repository carries no manifest of any kind; the one shell script was read by hand. Nothing was installed and no agent was run
 - [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) at [`6b9839fe13e62d8ea2836f49dbd043b0ef05b398`](https://github.com/colbymchenry/codegraph/commit/6b9839fe13e62d8ea2836f49dbd043b0ef05b398) — read only, from a full clone at the head of `main` dated 12 December 2026; one auto-run surface (`.cursor/rules/codegraph.mdc`), one build-time execution point (`codegraph-kernel/build.rs`) and five unpinned surfaces, none inside the cooldown, plus `AGENTS.md` and `CLAUDE.md` read as data; nothing installed, built or run
 - [munch2u-a11y/ADA](https://github.com/munch2u-a11y/ADA) at [`3251a0ee06b6423aab84515c7e92dc29dfa3cbf7`](https://github.com/munch2u-a11y/ADA/commit/3251a0ee06b6423aab84515c7e92dc29dfa3cbf7) — I verified the Git objects, read the recurrent stores, label graph, action feedback, notebook and checkpoint paths, and summed the parameter inventory. I did not run Ada. The inventory establishes model dimensions and leaves behavioral recall unmeasured.
+- [komakeule57-maker/frugal-memory](https://github.com/komakeule57-maker/frugal-memory) at [`88b539668137ea5d7b60d4188445f862d1ee4128`](https://github.com/komakeule57-maker/frugal-memory/commit/88b539668137ea5d7b60d4188445f862d1ee4128) — code and tests read only.
 
 ## What the licences actually say
 

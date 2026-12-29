@@ -103,6 +103,8 @@ painful, so be honest about whether that is true.
 
 ### Every instance
 
+[frugal-memory](../../systems/frugal-memory/) applies the requested project tag inside FTS5, then deliberately looks outside it after an any-term fallback. A preview of the best outside match can appear below the list. Test the complete response, including advice, if the tag is meant to isolate users.
+
 [Aura](../../systems/aura/) binds the principal, surface and transcript to
 the chat request. The facade uses the bound scope even when a caller omits
 the search arguments. It lets shared knowledge through, checks the origin

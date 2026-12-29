@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1093 reports.**
+**This page covers all 1094 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10251,3 +10251,11 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, no rider. 4,417 lines of Python in 19 files and a line-anchored source audit under `docs/`. One commit, an initial public release dated 22 December 2026. No test, no CI, no paper; a hand-graded LoCoMo result from a private revision with no committed artifact.
 - Study when: one person wants a local desktop agent that remembers across restarts inside a small context window on one GPU, and is willing to correct its memory by editing files.
 - Do not copy when: a wrong answer must be withdrawn, a memory must be deleted, more than one person shares a store, or retrieval must be reproducible run to run.
+
+### [`frugal-memory`](../systems/frugal-memory/)
+- Best idea: Keep both sides of an edit indexed and change eligibility in the same transaction that writes the successor.
+- Biggest risk: Restoring an old answer leaves the new one visible unless the caller retires it too.
+- Most reusable component: The paired recall assertions in `test_memory.py:740-758` cover both directions of a correction.
+- Maturity impression: MIT. The suite covers concurrent edits, guest access and index repair. I read it without running it.
+- Study when: a personal MCP notebook needs reversible edits and lexical lookup.
+- Do not copy when: a forget request must remove the text or a tag must isolate users.
