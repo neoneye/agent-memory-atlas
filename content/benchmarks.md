@@ -1710,6 +1710,12 @@ may be described inside either. And a paper's artifacts are under no obligation
 to live in the product repository — this is recorded as what a reader of the
 published code can verify, which is the question this page exists to ask.
 
+#### What changes when a proposer can inspect the failures?
+
+[Meta-Harness](../systems/meta-harness/#10-tests-evals-and-benchmarks) varies the evidence a coding agent can consult while improving a classifier. In [Table 3 of the paper](https://arxiv.org/pdf/2603.28052#page=7), every condition includes prior code and scores. Median candidate accuracy is 34.6% with those alone, 34.9% with generated summaries and 50.0% with raw traces. The median with traces beats the best candidate in either other condition.
+
+The unit of comparison matters. These are candidates produced during search with one proposer configuration. The selected classifier scores 48.6% on held-out data in [Table 2](https://arxiv.org/pdf/2603.28052#page=6). To measure how much of a search gain transfers, select a winner separately in each condition and compare those winners on the same untouched cases.
+
 ### The Compaction Cliff, and the first claim on this page that recomputes
 
 *The Compaction Cliff in Long-Running AI Agent Memory*

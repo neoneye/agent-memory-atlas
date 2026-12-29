@@ -1440,6 +1440,7 @@ What these harnesses do and do not measure — and why a bad benchmark score is
 often weak evidence — is covered separately in
 [benchmarking agent memory](../benchmarks/).
 
+- [Meta-Harness](../systems/meta-harness/#10-tests-evals-and-benchmarks) tests a moving baseline in `reference_examples/text_classification/tests/test_evolution_summary.py`. A candidate scoring 70 improves on the starting 60 even when a sibling has raised the best score to 75.
 - [`mem0`](../systems/mem0/): tests are present but the report focused on core implementation.
 - [`langmem`](../systems/langmem/): tests/examples around tools and extraction should be consulted before reuse.
 - [`honcho`](../systems/honcho/): rich tests under `honcho/tests`.
@@ -2399,6 +2400,8 @@ A reproducible harness and a reproducible result are different claims. See [benc
 ### Throwing away raw evidence too early
 
 Extraction-first systems can look elegant while deleting the only material needed to debug a wrong memory. [MemPalace](../systems/mempalace/) is the strongest evidence that raw text plus retrieval deserves to be the baseline before adding lossy summarization or fact extraction.
+
+For an agent improving its own program, try to reconstruct a single wrong prediction after the evaluation process exits. [Meta-Harness](../systems/meta-harness/#8-agent-integration) preserves the expected and predicted labels together in its template. Its classification worker builds richer rows, including the prompt, then saves aggregate validation metrics. The next agent can measure a regression without being able to inspect the case that caused it.
 
 ### Treating local JSON rewrites as durable storage
 

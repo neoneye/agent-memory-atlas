@@ -77,6 +77,8 @@ it.
 
 ### Every instance
 
+[Meta-Harness](../../systems/meta-harness/#8-agent-integration) shows where to test retention. Its classification evaluator returns the last prompt, prediction and target for each validation case. The result writer drops those rows. A test of the evaluator alone would miss the loss. Start a new process with the saved files and ask it to open the evidence behind one wrong answer.
+
 [Mirabase](../../systems/mirabase/) records the original file version and moves the current anchor by exact quote. Losing a quote marks the evidence stale. It can leave the fact visible while a worker extracts its replacement. Even a live anchor can point to the wrong occurrence of a repeated sentence.
 
 [sift-kg](../../systems/sift-kg/) is the pattern implemented without being

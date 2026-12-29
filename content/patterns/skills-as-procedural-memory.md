@@ -99,6 +99,8 @@ adds a loading mechanism.
 
 ### Every instance
 
+[Meta-Harness](../../systems/meta-harness/#4-essential-implementation-paths) separates the procedures worth studying from those selected for testing. The coding agent can inspect a losing candidate and its hypothesis. The classification controller sends baselines, dataset winners and programs on the accuracy–context frontier to the test workers. Keeping failed attempts useful for diagnosis need not make them eligible for deployment.
+
 [Voyager](../../systems/voyager/) is the clearest implementation. Its `SkillManager` stores JavaScript functions written by the agent, indexed by an LLM-generated description; the write happens only inside `if info["success"]:`, where success comes from a critic that inspects environment state. Retrieved skills are injected as callable functions, so the library composes. It also shows the failure modes: unbounded concatenation of every skill into the JavaScript preamble sent to the environment on every step (the model prompt is capped at five retrieved skills), retrieval with no score threshold, versions written to disk with no lineage, no failure memory, and one hardcoded exclusion standing in for a memory-worthiness policy.
 
 [Hermes Agent](../../systems/hermes-agent/) applies the same idea without the gate. Skills are Markdown files the agent creates and edits through `skill_manage`, with provenance and usage tracked separately; only names and descriptions occupy prompt space and bodies load on demand — a better context strategy than Voyager's — but nothing verifies a skill before it becomes durable.

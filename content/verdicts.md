@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1097 reports.**
+**This page covers all 1098 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10284,3 +10284,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: PostgreSQL fixtures cover retroactive edits, approval boundaries and erasure through shared copies. The controlled replay omits worker latency.
 - Study when: an agent must explain what it knew on a past decision date.
 - Do not copy when: a private note store suffices or every shared edit needs individual review regardless of chat consent.
+
+### [`meta-harness`](../systems/meta-harness/)
+
+- **Best idea** — Let the next proposer inspect failed programs alongside the reasons for trying them.
+- **Biggest risk** — A candidate name can retain a cached validation score after the program changes.
+- **Most reusable component** — `update_evolution_summary` compares every sibling with the same starting score.
+- **Maturity impression** — The research release tests resume and finalization. The classification writer drops the per-case evidence needed to revisit a mistake.
+- **Study when** a repeated task has a reliable scorer and the agent can change its own retrieval strategy.
+- **Do not copy when** each decision needs a replayable record of the examples shown.

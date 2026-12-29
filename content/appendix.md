@@ -798,6 +798,7 @@ page_kind: comparison
 - [`mirabase`](../systems/mirabase/)
 - [`meatmap`](../systems/meatmap/)
 - [`agenticos`](../systems/agenticos/)
+- [`meta-harness`](../systems/meta-harness/)
 
 ## Repos Inspected
 
@@ -1900,6 +1901,7 @@ page_kind: comparison
 - [mirabase/mirabase](https://github.com/mirabase/mirabase) at [`4d45ceb4548832f0a8812ac646531801ae99f07b`](https://github.com/mirabase/mirabase/commit/4d45ceb4548832f0a8812ac646531801ae99f07b) — code and tests read only.
 - [insearcher/meatmap](https://github.com/insearcher/meatmap) at [`8df76a274fd8f18453b8892a1a37fec71c6902c9`](https://github.com/insearcher/meatmap/commit/8df76a274fd8f18453b8892a1a37fec71c6902c9) — code and tests read only.
 - [vstorm-co/agenticos](https://github.com/vstorm-co/agenticos) at [`c798ddf042b4e88325716a239f7e8da60c9d780a`](https://github.com/vstorm-co/agenticos/commit/c798ddf042b4e88325716a239f7e8da60c9d780a) — I read the memory services, runtime, approval and worker paths, PostgreSQL tests and evaluation artifacts. I did not run the platform or benchmarks.
+- [stanford-iris-lab/meta-harness](https://github.com/stanford-iris-lab/meta-harness) at [`2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16`](https://github.com/stanford-iris-lab/meta-harness/commit/2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16) — I traced search, checkpoint restoration and validation output. I checked published aggregates against the paper and the separate Terminal-Bench artifact. I did not run the code or benchmarks.
 
 ## What the licences actually say
 
