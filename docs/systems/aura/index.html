@@ -627,16 +627,63 @@ cleared 80% confidence 96 times and got 31 right. The third cleared it 9
 times and got 7 right. That measures how often the system risks a
 confident answer. It does not measure whether a corrected belief
 survives the next extraction.</p>
+<p><a href="https://zenodo.org/records/24075466"><em>A preregistered
+test of computational subjecthood in a running AI system</em></a> (9
+November 2026) reports 24 confirmatory criteria on matched copies of
+saved state. All 3 papers by Young discussed here are non-peer-reviewed
+preprints. The separate <a href="https://arxiv.org/abs/2610.41604">Chen
+et al. audit</a> (30 October 2026) examined Aura's Φ computation. Its
+intervention did not test memory correction.</p>
+<h3 id="reusing-a-solution-after-the-names-change">Reusing a solution
+after the names change</h3>
 <p><a href="https://zenodo.org/records/25708440"><em>The Universal
-Floor</em></a> (27 December 2026) studies transfer across
-representations and language understanding. <a
-href="https://zenodo.org/records/24075466"><em>A preregistered test of
-computational subjecthood in a running AI system</em></a> (9 November
-2026) reports 24 confirmatory criteria on matched copies of saved state.
-All 3 are author-reported, non-peer-reviewed preprints. The separate <a
-href="https://arxiv.org/abs/2610.41604">Chen et al. audit</a> (30
-October 2026) examined Aura's Φ computation. Its intervention did not
-test memory correction.</p>
+Floor</em></a> (27 December 2026, §4.9 and Table 11) tests whether Aura
+can recognize a solved game under new names. What crosses between games
+is a set of <strong>checked outcomes</strong>. Aura groups positions by
+whose turn it is, terminal value and the set of successor groups. It
+stores an anonymous graph and a certificate in SQLite. On reuse it
+verifies the certificate and groups the stored and incoming positions
+together. A shared group supplies the value and steps left. The solver
+derives the best moves in the incoming game's vocabulary
+(<code>core/cognition/finite_outcome_memory.py:91-115</code>,
+<code>:162-240</code>,
+<code>core/cognition/finite_state_abstraction.py:353-371</code>,
+<code>:407-455</code>, <code>:885-948</code>).</p>
+<p><strong>A whole game under new names.</strong> The <a
+href="https://github.com/youngbryan97/aura/blob/efd95e2dc7149301e7d3dba40e57957f012909e8/tools/replay_outcome_transfer.py#L51-L86">first
+replay</a> trains on a complete 18-position table. Separate processes
+reopen the same per-seed database. The renamed input lists every legal
+move and every transition as an observation. The script requires 16
+decisions reused, then 0 when position 2 changes sides. Every higher
+position has a path through position 2, so the change reaches every
+decision. An independent solver checks value, steps and all optimal
+moves in both conditions.</p>
+<p>The script fixes the range at <strong>16 seeds</strong>. Young
+reports 1,000 seeds, 16,000 decisions reused before the change and 0
+after, with all 18,000 positions correct in each condition. The script
+does not implement the paper's empty-memory timing comparison. Young
+reports 5.81 ms with memory against 4.67 ms without at 18 positions,
+13.11 against 9.22 at 60, and no retention at 200. The <a
+href="https://github.com/youngbryan97/aura/blob/efd95e2dc7149301e7d3dba40e57957f012909e8/core/cognition/finite_outcome_memory.py#L25-L35">storage
+limit</a> is 128 <strong>groups</strong>. A game with 200 positions can
+fit if enough positions are equivalent.</p>
+<p><strong>Two familiar games inside a larger one.</strong> The <a
+href="https://github.com/youngbryan97/aura/blob/044fc573c961da4424fee1bb1546f3974845b53a/tools/check_worlds_inside_a_world.py#L91-L159">second
+replay</a> accepts <code>0 1000</code> for seeds 0 through 999. It
+stores two 9-position games and 15 distractors, then joins the pair
+under 4 new positions. The changed case starts from a copy of the
+database made before solving the joined game. In <a
+href="https://github.com/youngbryan97/aura/discussions/21#discussioncomment-20854050">Young's
+rerun</a>, all 22,000 positions agreed with the independent solver in
+each condition. Reuse fell from 13,641 decision groups to 9,825 after
+one position changed sides. Median time was 3.84 ms with memory and 0.28
+ms without.</p>
+<p>The second script checks each answer but compares reuse
+<strong>counts</strong> summed over seeds. Equal totals alone cannot
+show that every reused group was the intended one. A stronger test would
+compare the expected and reused sets of decision groups for each seed,
+especially after the change. I read both pinned scripts and ran neither.
+All measurements above are Young's.</p>
 <h2 id="11-for-your-own-build">11. For Your Own Build</h2>
 <h3 id="steal">Steal</h3>
 <ul>
