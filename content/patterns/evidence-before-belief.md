@@ -77,6 +77,8 @@ it.
 
 ### Every instance
 
+[Mirabase](../../systems/mirabase/) records the original file version and moves the current anchor by exact quote. Losing a quote marks the evidence stale. It can leave the fact visible while a worker extracts its replacement. Even a live anchor can point to the wrong occurrence of a repeated sentence.
+
 [sift-kg](../../systems/sift-kg/) is the pattern implemented without being
 named, and the case that shows what it does not cover. Extraction output is kept
 per document under `extractions/`, every entity node carries `source_documents`,

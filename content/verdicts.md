@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1094 reports.**
+**This page covers all 1095 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10259,3 +10259,11 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT. The suite covers concurrent edits, guest access and index repair. I read it without running it.
 - Study when: a personal MCP notebook needs reversible edits and lexical lookup.
 - Do not copy when: a forget request must remove the text or a tag must isolate users.
+
+### [`mirabase`](../systems/mirabase/)
+- Best idea: Recheck suppression fingerprints when the extraction commits. A rejection during the model call can then defeat a late write.
+- Biggest risk: A stale row on a second entry counts as support even after the owning entry has waited out its grace period.
+- Most reusable component: The two versions and byte offsets in `memory/provenance.ts`, which separate authorship from the current citation.
+- Maturity impression: Apache-2.0. The suite includes an MCP edit through to returned context and a race between rejection and extraction. I read the fixtures only.
+- Study when: agents share versioned source files and a correction must survive another extraction.
+- Do not copy when: the current answer must change at exactly the instant a file is published.

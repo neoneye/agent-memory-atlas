@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1093 of 1094 screened at the report's current pin.**
+**Progress: 1094 of 1095 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 531 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 480 |
-| Repositories with build-time execution (`EXEC`) | 773 |
+| Repositories with an auto-run surface (`RUNS`) | 532 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 481 |
+| Repositories with build-time execution (`EXEC`) | 774 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 12 |
 | Repositories that could not be screened | 0 |
 
@@ -351,6 +351,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`milyonus-agent`](../../content/systems/milyonus-agent.md) | `.githooks/` |
 | [`mind-mem`](../../content/systems/mind-mem.md) | `.cursorrules`, `.gemini/settings.json`, `.githooks/`, `.github/copilot-instructions.md`, `hooks/`, `hooks/hooks.json` |
 | [`mindreader`](../../content/systems/mindreader.md) | `mcp.json` |
+| [`mirabase`](../../content/systems/mirabase.md) | `.githooks/`, `server.json` |
 | [`mirix`](../../content/systems/mirix.md) | `.cursorrules`, `.vscode/settings.json` |
 | [`mnemo`](../../content/systems/mnemo.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json`, `server.json` |
 | [`mnemonic`](../../content/systems/mnemonic.md) | `.devcontainer/devcontainer.json`, `.github/copilot-instructions.md`, `.opencode/` |

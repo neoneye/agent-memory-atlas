@@ -141,6 +141,8 @@ enough.
 
 ### Every instance
 
+[Mirabase](../../systems/mirabase/) checks two kinds of fingerprints at the commit of a distillation. A rejected statement can block the same statement elsewhere in the Space. A quote blocks another reading of that quote within its entry. Its concurrency fixture pauses extraction, rejects the candidate, then requires an unrelated statement to survive the resumed write.
+
 **PLACEHOLDER_PATTERN_TOMBSTONE_COUNT systems of PLACEHOLDER_TOTAL_COUNT in the atlas carry the mark.** The entries
 below are the ones whose mechanism this page discusses.
 
