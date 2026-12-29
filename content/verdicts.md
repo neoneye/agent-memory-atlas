@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1095 reports.**
+**This page covers all 1096 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10267,3 +10267,11 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0. The suite includes an MCP edit through to returned context and a race between rejection and extraction. I read the fixtures only.
 - Study when: agents share versioned source files and a correction must survive another extraction.
 - Do not copy when: the current answer must change at exactly the instant a file is published.
+
+### [`meatmap`](../systems/meatmap/)
+- Best idea: Separate the bytes needed for a quotation from the fields that make downstream work stale.
+- Biggest risk: A project can pass its checks after losing historical material referenced only by id.
+- Most reusable component: The precedence of missing evidence, blocked dependencies and changed inputs in `assess`.
+- Maturity impression: MIT code with separate branding terms. The CLI fixtures cover missing editions and the reader tests isolate successive snapshots.
+- Study when: agents make explicit handoffs that people need to inspect offline.
+- Do not copy when: session capture, archival or injection must happen automatically.

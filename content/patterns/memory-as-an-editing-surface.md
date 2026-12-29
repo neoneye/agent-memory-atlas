@@ -106,6 +106,8 @@ shared memory with an unauthenticated editor is worse than no editor.
 
 ### Every instance
 
+[Meat Map](../../systems/meatmap/) gives a handoff author three choices. A plain link follows a document id. A link to an exact edition requires that copy to exist. An input pin also lets the checker ask whether the basis of a downstream decision changed. The CLI refuses to pin an unresolved document while allowing inspection with a warning.
+
 **[SillyTavern](../../systems/sillytavern/)** is the extreme case: the editor is
 the *only* write path. Nothing extracts, so there is no automatic path to
 correct — a person authors entries, keys and activation settings directly. It

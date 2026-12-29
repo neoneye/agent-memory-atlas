@@ -796,6 +796,7 @@ page_kind: comparison
 - [`ada`](../systems/ada/)
 - [`frugal-memory`](../systems/frugal-memory/)
 - [`mirabase`](../systems/mirabase/)
+- [`meatmap`](../systems/meatmap/)
 
 ## Repos Inspected
 
@@ -1896,6 +1897,7 @@ page_kind: comparison
 - [munch2u-a11y/ADA](https://github.com/munch2u-a11y/ADA) at [`3251a0ee06b6423aab84515c7e92dc29dfa3cbf7`](https://github.com/munch2u-a11y/ADA/commit/3251a0ee06b6423aab84515c7e92dc29dfa3cbf7) — I verified the Git objects, read the recurrent stores, label graph, action feedback, notebook and checkpoint paths, and summed the parameter inventory. I did not run Ada. The inventory establishes model dimensions and leaves behavioral recall unmeasured.
 - [komakeule57-maker/frugal-memory](https://github.com/komakeule57-maker/frugal-memory) at [`88b539668137ea5d7b60d4188445f862d1ee4128`](https://github.com/komakeule57-maker/frugal-memory/commit/88b539668137ea5d7b60d4188445f862d1ee4128) — code and tests read only.
 - [mirabase/mirabase](https://github.com/mirabase/mirabase) at [`4d45ceb4548832f0a8812ac646531801ae99f07b`](https://github.com/mirabase/mirabase/commit/4d45ceb4548832f0a8812ac646531801ae99f07b) — code and tests read only.
+- [insearcher/meatmap](https://github.com/insearcher/meatmap) at [`8df76a274fd8f18453b8892a1a37fec71c6902c9`](https://github.com/insearcher/meatmap/commit/8df76a274fd8f18453b8892a1a37fec71c6902c9) — code and tests read only.
 
 ## What the licences actually say
 
