@@ -696,6 +696,8 @@ previous head in place. To reconstruct the learner that resumed, start
 with the receipt selected by `head.json`. Taking the most recent journal
 can attribute a discarded change to the live learner.
 
+[Meelin](../../systems/meelin/#7-write-mechanics) shows what a log misses when the duplicate path returns early. Repeating an old statement can reverse a replacement edge and change which note the agent receives. The matching branch in `remember` returns before `memory.created`, and the reversal emits no `memory.updated`. A replay built from those events can disagree with live recall.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

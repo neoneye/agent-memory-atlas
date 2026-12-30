@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Meelin checks files and symbols
+before injecting project notes, but repeating an old statement can
+reverse a correction.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Meelin — Agent Memory Atlas">
+    <meta property="og:description" content="Meelin checks files and
+symbols before injecting project notes, but repeating an old statement
+can reverse a correction.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Meelin — Agent Memory Atlas">
+    <meta name="twitter:description" content="Meelin checks files and
+symbols before injecting project notes, but repeating an old statement
+can reverse a correction.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Meelin — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Meelin",
+      "description": "Meelin checks files and symbols before injecting project notes, but repeating an old statement can reverse a correction.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Coding agent with checkout-aware recall</p>
+          <h1>Meelin</h1>
+          <p class="document-deck">Meelin checks files and symbols
+before injecting project notes, but repeating an old statement can
+reverse a correction.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/arkapravasinha/meelin">
+              <span>Source</span>
+              <strong>arkapravasinha/meelin</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/arkapravasinha/meelin/commit/98aba6172c249b7b7d793de325f74adb3dbfea1d" title="98aba6172c249b7b7d793de325f74adb3dbfea1d">
+              <span>Analyzed revision</span>
+              <code>98aba617…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-30</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/arkapravasinha--meelin" title="The atlas keeps a copy of the source so you can check the report if the original moves or disappears">
+              <span>Archived source</span>
+              <strong>arkapravasinha--meelin</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>181
+tracked files. The 77 TypeScript files under src/ total 14,818
+lines.</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>39
+commits under 1 author name from 28 to 30 December 2026.</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>33
+Bun test files. I read the relevant tests and recounted the published
+memory trials without running Meelin.</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Meelin is a local coding agent that saves project notes and checks
+their file and symbol references against the checkout where the agent
+will work. A merge can restore a note's rank without a model call. A
+person can dismiss a proposed project rule and still have the agent
+receive the same advice on every run.</p>
+<p>The distinction matters when deciding what to edit. The proposal
+controls publication in <code>AGENTS.md</code>. The original decision
+has its own id, its own recall path and a separate off switch.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Suppose an agent records “Use tabs” as a project decision without
+attached files. It can reach the next prompt even on an unrelated task.
+In a project with a managed guide, Meelin can also ask to put that
+decision in the project's instructions.</p>
+<p>Accepting publishes a line that a person may reword. Dismissing
+prevents another proposal with the same cleaned text. Either way the
+note retains its own wording. For a change to spaces, check both the
+instructions and the underlying note.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Dismissing a rule keeps it out of the managed guide. The source decision can reach the same prompt through recall.</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Dismissing a rule keeps it out of the managed guide. The source decision can reach the same prompt through recall.
+flowchart TD
+    A[&quot;Agent saves a decision&lt;br/&gt;Use tabs&quot;] --&gt; B[&quot;Live project note&quot;]
+    B --&gt; C[&quot;Study proposes&lt;br/&gt;a guide rule&quot;]
+    C --&gt; D{&quot;Human decision&quot;}
+    D --&gt;|Dismiss| E[&quot;Keep text to block&lt;br/&gt;another proposal&quot;]
+    D --&gt;|Accept| F[&quot;Write the rule&lt;br/&gt;to AGENTS.md&quot;]
+    F --&gt; G[&quot;Load project instructions&quot;]
+    B --&gt; H[&quot;Recall as one of&lt;br/&gt;4 project rules&quot;]
+    H --&gt; I[&quot;Next system prompt&quot;]
+    G --&gt; I</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The TypeScript CLI runs on Bun. The npm package includes Bun as a
+dependency. <code>meelin setup</code> selects the models. SQLite and the
+checkout suffice for explicit storage and lexical recall. Chat and
+reflection need a model, which can run locally through Ollama. The
+dashboard and its timers run under <code>meelin serve</code>
+(<code>package.json</code>, <code>src/cli.ts</code>,
+<code>src/server.ts</code>).</p>
+<p>Each workspace defaults to <code>.meelin/brain.db</code>. Setting
+<code>brain.home</code> to <code>global</code> puts that workspace
+database under a hash of the resolved root in the user's Meelin home.
+The cross-project database is a separate file. SQLite uses WAL, foreign
+keys and a 5-second busy timeout
+(<code>src/db.ts:7-12,235-256</code>).</p>
+<p><code>exportMemoryMd</code> rewrites <code>MEMORY.md</code> with up
+to 500 live notes grouped by kind. Use the CLI or dashboard to repair
+the underlying rows. A snapshot can retain old text until the next
+export (<code>src/brain.ts:582-595</code>).</p>
+<p>Moving a workspace store uses <code>VACUUM INTO</code> and keeps the
+original under a dated suffix. Include that copy in any erasure plan
+(<code>src/workspaces.ts:60-75</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Follow the call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save during a task</td>
+<td><code>src/tools.ts:393-401</code> passes the session id, task
+directory and optional replacement id to <code>remember</code> in
+<code>src/brain.ts:237-293</code></td>
+</tr>
+<tr>
+<td>Learn after a task</td>
+<td><code>src/learnlater.ts</code> starts a detached CLI.
+<code>reflectPending</code> and <code>reflectSession</code> claim work
+and turn transcript JSON into notes in
+<code>src/brain.ts:495-562,598-609</code></td>
+</tr>
+<tr>
+<td>Assemble context</td>
+<td><code>runAgent</code> in <code>src/agent.ts:192-220</code> records
+the starting Git head, calls <code>recall</code> with the task directory
+and passes results to <code>buildSystem</code></td>
+</tr>
+<tr>
+<td>Check a reference</td>
+<td><code>placeOf</code> records names found in files.
+<code>checkout</code> compares those names at read time in
+<code>src/place.ts</code></td>
+</tr>
+<tr>
+<td>Publish a rule</td>
+<td><code>src/study.ts:227</code> calls <code>collectProposals</code>.
+<code>decideProposal</code> writes through <code>planGuides</code> and
+<code>writeGuides</code> in <code>src/agentsmd.ts</code></td>
+</tr>
+<tr>
+<td>Change or remove</td>
+<td><code>src/cli.ts:670-694</code> routes edits, switches and deletion.
+<code>src/evolve.ts:46-60</code> prunes weak notes and calls
+<code>autoPromote</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A <code>memories</code> row holds a fact, lesson, pitfall, preference
+or decision. It carries JSON files and tags, an origin, creation and
+last-seen times, strength, hits and an optional <code>place</code>.
+Triggers keep title, text and tags searchable through external-content
+FTS5 (<code>src/db.ts:49-82,256</code>).</p>
+<p><code>memory_links</code> keys an edge by source, destination and
+kind. Wiki, file, session and semantic links supply neighbours. The
+semantic links use term-set Jaccard similarity, with up to 4 matches at
+or above 0.18. Two directed kinds control correction
+(<code>src/brain.ts:186-229,298-343</code>).</p>
+<ul>
+<li><code>newer</code> asks recall to present a similar statement first.
+Both statements can appear.</li>
+<li><code>replaces</code> excludes its destination through the
+<code>LIVE</code> predicate. Switching a note off makes it replace
+itself. Switching it on removes that self-link.</li>
+</ul>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>A missing name can trigger a warning before it costs
+rank.</strong> Meelin records up to 12 paths and checks up to 12
+candidate names against their contents. At recall, each file counts once
+and each saved name in a present file counts once. A missing file counts
+as one loss. The checker caches file reads for that query
+(<code>src/place.ts:20-60</code>).</p>
+<p>If <code>refund</code> disappears from a file with no other tracked
+names, 1 of 2 checks fails. Meelin multiplies the score by 0.1. Losing 1
+of 4 names in a present file fails 1 of 5 checks. Both cases get a
+warning. Only the first goes to the back of the local results and loses
+hit credit.</p>
+<p><strong>The limit applies before expansion.</strong> Local recall
+takes up to 60 live prefix matches by BM25 and adds up to 3 strong
+preferences. It ranks by
+<code>(1 + relevance) × strength × exp(−ageDays / 120)</code>, then
+applies the checkout penalty. Age runs from <code>last_seen</code>. The
+default initial cut is 8 (<code>src/brain.ts:389-413</code>,
+<code>src/config.ts:101</code>).</p>
+<p>The first 4 seeds can add up to 2 neighbours apiece, capped in total
+at half the requested count rounded up. Automatic context can add 4
+live, file-free preferences or decisions from user, session or null
+origins. <code>withNewer</code> can expand the result again before the
+final stable sort by staleness (<code>src/brain.ts:414-434</code>).</p>
+<p><strong>Scope comes from choosing databases.</strong> Global memory
+participates even with <code>brain.searchAlways</code> off. Explicit
+<code>searchBrains</code> also includes connected stores. Other
+workspaces open read-only. Same-repository connections get checkout
+checks. Meelin takes turns pulling results from each external store and
+skips notes whose first 80 characters match a previous result. The scope
+mark requires a stored key that filters records. Here <code>scope</code>
+labels the returned rows (<code>src/brain.ts:98-144,435-451</code>).</p>
+<p>The optional vector arm operates on <code>docs</code>, including
+indexed skills. <code>search</code> fuses ranks with a constant of 60
+and also uses symbol, path and learned file signals. Note recall uses
+its own lexical index and links (<code>src/indexer.ts:158-171</code>,
+<code>src/search.ts:30-105</code>,
+<code>src/toolindex.ts:24-58</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>A direct save blocks until the database work
+finishes.</strong> The next recall can see it immediately.
+<code>remember</code> updates an existing wiki page by case-insensitive
+title. For ordinary notes with searchable terms, it compares normalized
+wording within the first 12 FTS candidates. A match adds 0.5 to strength
+up to a ceiling of 10. The row keeps its original source and creation
+date. For a new statement, term overlap of at least 0.5 can produce a
+<code>newer</code> link (<code>src/brain.ts:237-292</code>).</p>
+<p><strong>A correction can reverse without an explicit undo.</strong>
+Suppose B replaces A. If A is repeated, matches the old row and dates at
+least as late as B, <code>remember</code> reverses the incoming
+<code>replaces</code> link. B becomes the hidden note. Reversing a
+self-link leaves the same note off. A paraphrase can get a different id
+(<code>src/brain.ts:264-271</code>).</p>
+<p>Deleting B instead cascades away its link to A. With no other
+replacement, A returns. The strength inherited by a new replacement and
+the link that retires its predecessor are separate SQL statements. The
+transaction in <code>linkMemory</code> covers building neighbour edges,
+leaving the full correction exposed to interruption
+(<code>src/brain.ts:264-289,302-335,462-464</code>,
+<code>src/db.ts:76-82</code>).</p>
+<p><strong>Reflection can trail the next request.</strong> Interactive
+chat starts a detached process. The run command can wait with
+<code>--learn-now</code>. The server checks every 120 seconds. Up to 20
+due sessions enter a batch. A 35-minute claim in <code>kv</code>
+prevents competing workers from taking the same session while the claim
+holds (<code>src/cli.ts:373,569</code>, <code>src/learnlater.ts</code>,
+<code>src/server.ts:148</code>).</p>
+<p>The reflector receives message excerpts, including tool results,
+trimmed from the middle to fit a 24,000-character budget. With a remote
+reflector, those excerpts leave the machine. Model failures back off to
+a maximum of 6 hours. Failure 12 marks the session reflected. Successful
+notes land individually before that completion flag, so a crash can turn
+a retry into reinforcement (<code>src/brain.ts:495-580</code>).</p>
+<p><code>saidAt</code> uses session start time for delayed reflection
+and zero for imports such as meetings. This keeps late processing from
+automatically winning an age comparison. The timestamps order
+statements. They do not record a fact's independent period of validity,
+so the bi-temporal mark is withheld
+(<code>src/brain.ts:170-184</code>).</p>
+<p>Study also turns folder summaries into titled pages and can import
+selected chat histories. Meeting ingestion extracts decisions. These
+paths converge on <code>remember</code> with different origins
+(<code>src/study.ts:60-61,154</code>,
+<code>src/connectors/meetings.ts:54</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>buildSystem</code> puts root instructions before formatted
+notes. Each note contributes up to 600 text characters plus metadata.
+The prompt directs the agent to check missing references and gives the
+user's request, instructions and live code precedence. The
+<code>retrieve</code> span records a shorter explanation through
+<code>usedMemory</code>. The CLI reads that span for
+<code>/memory used</code> (<code>src/agent.ts:143-154,216-220</code>,
+<code>src/brain.ts:210-214,466-468</code>,
+<code>src/cli.ts:675-681</code>).</p>
+<p>Compaction replaces a slice starting at message 1. The system prompt
+at index 0 keeps the notes selected at the start of the run. The native
+<code>recall</code> tool lets the agent search again after an edit
+(<code>src/context.ts:83-98</code>, <code>src/agent.ts:256-262</code>,
+<code>src/tools.ts:255-261</code>).</p>
+<p>The native <code>remember</code> tool accepts <code>replaces</code>.
+The stdio MCP writer <code>meelin_remember</code> advertises kind, text,
+title and files and sets origin to <code>mcp</code>. Its companion
+<code>meelin_recall</code> requests 10 results without the automatic
+project-rule option (<code>src/mcp.ts:13-17,41-42</code>,
+<code>src/tools.ts:393-401</code>).</p>
+<p>A reflection can also produce a Markdown playbook.
+<code>proposeSkill</code> checks the body against a deny list and
+defaults to active under <code>forge.autoApproveSkills</code>. Tool
+selection offers up to 3 matching descriptions. <code>use_skill</code>
+loads an active body on demand (<code>src/config.ts:104</code>,
+<code>src/forge.ts:550-586</code>,
+<code>src/toolindex.ts:81-97</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Review governs publication in the guide.</strong> A direct
+<code>agents_md</code> proposal or a study pass can create an
+<code>open</code> entry in <code>kv</code> under
+<code>agentsmd.proposals</code>. Acceptance writes the approved wording
+into the managed guide. Dismissal closes the entry without publishing.
+Only open entries can be decided. The prompt reads the guide, so the
+status controls admission to project instructions
+(<code>src/agentsmd.ts:236-294,336-345</code>).</p>
+<ul>
+<li><strong>Trust state</strong> covers <code>open</code>,
+<code>accepted</code> and <code>dismissed</code> in that queue. A source
+decision can qualify independently for automatic recall throughout
+review.</li>
+<li><strong>Human review</strong> applies to publishing the proposed
+rule. The agent tool offers <code>propose_rule</code>. The CLI refuses
+accept and dismiss in the agent's marked shell. The dashboard routes
+decisions through its authenticated server. This separation covers the
+shipped proposal controls. It assumes a trusted local operator with an
+editable checkout (<code>src/agentsmd.ts:364-379</code>,
+<code>src/tools.ts:85-93</code>, <code>src/approvals.ts:49-61</code>,
+<code>src/cli.ts:540,779</code>,
+<code>src/server.ts:92-123,413</code>).</li>
+<li><strong>Rejected-value tombstone</strong> covers the rule text.
+<code>proposeRule</code> checks all retained entries for a matching key
+or an equal cleaned rule, including dismissed entries. The text check
+survives a change of source id. <code>cleanLine</code> collapses
+whitespace and truncates at 400 characters. A paraphrase can pass
+(<code>src/agentsmd.ts:121-126,243-262</code>).</li>
+</ul>
+<p><strong>Mutation audit covers part of the note lifecycle.</strong>
+<code>emit</code> appends dated events for creation, editing, switching,
+promotion and sharing. Creation retains up to 200 characters. Editing
+can log just the id. Reinforcement, link reversal and direct deletion
+lack corresponding events, so the log cannot replay a correction.
+Deleting a note can leave its text in the creation event
+(<code>src/db.ts:135-138,285-286</code>,
+<code>src/brain.ts:46,154,196,265-271,290,373,462-464</code>).</p>
+<p><strong>Retrieval can make a note available in other
+projects.</strong> On an evolution pass, a lesson, pitfall or preference
+with strength at least 1 and 3 hits can qualify for global copying. The
+query skips prior promotions and targets of <code>newer</code> or
+<code>replaces</code>. Further checks exclude explicit file attachments
+and selected external origins. It checks <code>files</code>, although
+<code>placeOf</code> can also discover paths in prose.</p>
+<p>A strong preference can earn hits by surviving the initial cut
+without matching the query. The hit exemption applies to extras added by
+the rule pass. <code>promoteMemory</code> copies the text into the
+user's global store without the checkout evidence. Later workspace edits
+and deletion operate on the local id
+(<code>src/brain.ts:38-65,246,398-434</code>).</p>
+<p>The server checks every 15 minutes whether more than 20 hours have
+passed since the last evolution pass
+(<code>src/server.ts:151-159</code>). The sweep multiplies strength by
+0.8 for non-preferences with zero hits and a <code>last_seen</code>
+older than 60 days. It deletes rows below 0.2. It then regenerates the
+Markdown export (<code>src/evolve.ts:46-60</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p><strong>The negative retrieval test catches an empty result.</strong>
+A metrics note names port 4817. Its replacement points to a shared
+gateway. The test queries the old terms and requires exactly the gateway
+note. After deleting that note it requires exactly the port note. A
+separate test checks replacement through automatic rule recall
+(<code>tests/learning.test.ts:189-195</code>,
+<code>tests/rules.test.ts:36-41</code>).</p>
+<p><code>tests/memorytrust.test.ts</code> switches branches, checks
+which references disappeared, verifies that stale hits do not increase
+and merges the branch to clear the warning.
+<code>tests/agentsmd.test.ts:166-188</code> checks deferred publication,
+rewording and refusal to re-propose a dismissed rule.
+<code>tests/learning.test.ts:34-51</code> checks retries and counts
+model calls during concurrent attempts.</p>
+<p>A useful combined test would dismiss one proposal and inspect
+<strong>both</strong> sections of the next system prompt.</p>
+<p><strong>The published comparison measures task completion.</strong> I
+recounted the <a
+href="https://github.com/arkapravasinha/meelin/blob/98aba6172c249b7b7d793de325f74adb3dbfea1d/docs/BENCHMARK.md#L125-L239">per-task
+rows</a> for the local Muse Glimmer 1.5 run. Meelin solved 28 of 30
+overall. On memory tasks it solved 6 of 6 with continuity and 2 of 6
+with resets. Both conditions solved override and unknown.</p>
+<p>The table retains 1 run per case and condition. The authors report
+repeating the reset decision trials after concurrent model use. The
+report identifies the build as 0.3.2 plus changes, while this pin's
+manifest says 0.4.0.</p>
+<p>The update grader requires Tuesday and forbids Thursday in the
+answer. Recall itself can return both days even at <code>k=1</code>. The
+grader and the retrieval assertion test different claims
+(<code>src/benchfull.ts:227-234</code>,
+<code>tests/benchfull.test.ts:66-83</code>,
+<code>tests/learning.test.ts:145-155</code>).</p>
+<p><strong>The reset has a limit.</strong> <code>runTask</code> creates
+a fresh workspace and profile on subsequent reset turns and skips
+reflection for Meelin. The Meelin branch calls
+<code>loadCtx(repo)</code> with the global home inherited from the
+process. The temporary profile goes to the other harnesses. A clean
+<code>MEELIN_HOME</code> for each condition would isolate global recall
+too. The published rows leave the contents of that home unknown
+(<code>src/benchfullrun.ts:70-90,242-255</code>,
+<code>src/config.ts:145-148,207-214</code>).</p>
+<p>I found no Meelin paper in the pinned tree. I read the tests and
+benchmark code without running them.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<p>Record which names actually existed when a note was written. Test a
+branch switch and a merge against the same note id. Check the warning,
+rank and hit counter separately.</p>
+<h3 id="avoid">Avoid</h3>
+<p>Give the reviewer distinct actions for declining publication and
+withdrawing the advice. Show every destination that can supply the next
+prompt. Test a repeated original statement after replacement, then
+repeat the test after deleting the replacement.</p>
+<h3 id="fit">Fit</h3>
+<p>This fits a developer moving between worktrees who wants to inspect
+notes and maintain a shared guide. A team needing binding corrections
+across several projects would have to track every promoted copy and
+reconcile edits across databases.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How often does the 12-candidate duplicate search miss a muted note
+in a project full of similar decisions?</li>
+<li>How often does a symbol keep its name while changing the behavior
+that made the advice useful?</li>
+<li>Would the 4 task differences persist with independent empty global
+homes and immediate follow-up requests before reflection completes?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Store, links and checkout</td>
+<td><code>src/db.ts</code>, <code>src/brain.ts</code>,
+<code>src/place.ts</code>, <code>src/config.ts</code></td>
+</tr>
+<tr>
+<td>Prompt, tools and document search</td>
+<td><code>src/agent.ts</code>, <code>src/tools.ts</code>,
+<code>src/mcp.ts</code>, <code>src/toolindex.ts</code>,
+<code>src/indexer.ts</code>, <code>src/search.ts</code></td>
+</tr>
+<tr>
+<td>Publication and review</td>
+<td><code>src/agentsmd.ts</code>, <code>src/approvals.ts</code>,
+<code>src/cli.ts</code>, <code>src/server.ts</code>,
+<code>src/forge.ts</code></td>
+</tr>
+<tr>
+<td>Learning and maintenance</td>
+<td><code>src/learnlater.ts</code>, <code>src/study.ts</code>,
+<code>src/evolve.ts</code>, <code>src/connectors/meetings.ts</code></td>
+</tr>
+<tr>
+<td>Cases and results</td>
+<td><code>tests/learning.test.ts</code>,
+<code>tests/rules.test.ts</code>,
+<code>tests/memorytrust.test.ts</code>,
+<code>tests/agentsmd.test.ts</code>, <code>src/benchfull.ts</code>,
+<code>src/benchfullrun.ts</code>, <code>docs/BENCHMARK.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="recorded-searches">Recorded Searches</h3>
+<pre class="sh"><code>git grep -inE &#39;tombstone|quarantin|supersed|replaces|validity|as_of|bitemporal|trust.?state|rejected|approv.*memor|memor.*approv|memor.*(tenant|user_id|workspace_id|project_id)|DELETE FROM memories|UPDATE memories|INSERT INTO memories|where .*scope|audit log&#39;
+git grep -inE &#39;delete from events|update events|insert into events|tombstone|valid_from|valid_to|valid_until|rejected_value|memory_audit|memory_events|trust_state|memory_status|approveMemory&#39;
+git grep -inE &#39;memory[.](created|updated|promoted|shared)|from events|into events|update events|agentsmd.proposals|proposeRule|decideProposal|collectProposals|personOnly|MEELIN_HOME&#39;
+git grep -nE &#39;MEELIN_AGENT|MEELIN_HOME|collectProposals[(]|runFull|fullBench|benchFull&#39;
+git grep -liE &#39;paper|arxiv|bibtex|@article|@misc|citation|doi[.:/]|leaderboard|scorecard&#39;</code></pre>
+<h2 id="history">History</h2>
+<p><strong>2026-12-30</strong> — <a
+href="https://github.com/arkapravasinha/meelin/commit/98aba6172c249b7b7d793de325f74adb3dbfea1d"><code class="commit-id" title="98aba6172c249b7b7d793de325f74adb3dbfea1d">98aba617…</code></a>
+— Initial reading. <a href="#9-reliability-safety-and-trust">Guide
+proposals</a> earn tombstone, trust state and human review. Workspace
+notes earn mutation audit and a <a
+href="#10-tests-evals-and-benchmarks">negative retrieval assertion</a>.
+I screened the checkout before reading it. The screen found 0 auto-run
+surfaces, 1 build-time command, 1 floating dependency surface and 2
+files inside the cooldown. I installed and ran nothing from Meelin.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -280,6 +280,8 @@ never surfaces. Promotion succeeded; usefulness did not follow.
 
 [Continuity Plane](../../systems/continuity-plane/) sends an imported record back down the tiers when its source changes. A consented Claude or Codex note is re-read at every controller start and written as a `candidate` lesson unless its content hash matches the stored one, so an approved note returns to review after any edit (`continuity_plane/controller_memory.py:468-537`, `:540-563`). The same rule erases a revocation: an edited revoked note becomes a candidate again. Promotion is `memory adopt`, a CLI verb that takes a reason and no actor (`:151-177`), and a second, ungated tier sits in the repository, where `memory share` exports approved records that the start packet injects without reading any status (`continuity_plane/controller_session.py:13-50`).
 
+[Meelin](../../systems/meelin/#9-reliability-safety-and-trust) counts a preference differently depending on how it entered the prompt. A preference added by the project-rule pass earns no hit. The same preference can enter the initial ranking without a word match and earn a hit there. At 3 hits an eligible preference can be copied into global memory. Test the promotion counter with unrelated requests as well as deliberate searches.
+
 ## Tests to require
 
 - State the rule, then compute it by hand for ten promoted records and ten that

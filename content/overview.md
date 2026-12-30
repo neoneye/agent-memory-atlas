@@ -1256,6 +1256,7 @@ the same shape, and nothing in this corpus has one.
 
 ### Search/Retrieve Path
 
+- [Meelin](../systems/meelin/#6-retrieval-mechanics) records file and symbol references in `src/place.ts` with `placeOf`. Follow `checkout` into `recall` in `src/brain.ts` to see which missing references change rank and which change the prompt.
 - [`mem0`](../systems/mem0/): `Memory.search()` and `_search_vector_store()`; scoring in `mem0/mem0/utils/scoring.py`.
 - [`langmem`](../systems/langmem/): `create_search_memory_tool()` delegates to `BaseStore.search/asearch`.
 - [`honcho`](../systems/honcho/): `honcho/src/crud/representation.py`, `honcho/src/crud/document.py`, `honcho/src/dialectic/`.
@@ -1943,6 +1944,8 @@ believe this claim?" with "does reality still agree?", which is enormously
 cheaper. It fails for memories with no inspectable subject — Magic Context
 excludes them explicitly rather than marking them verified — and it degrades if
 the verdict itself is a model call, which it currently is.
+
+[Meelin](../systems/meelin/#6-retrieval-mechanics) checks whether the named code is present in the task's checkout. That answers a different question from [Daimon](../systems/daimon/)'s check on a definition. A merge can restore a missing function under its original name with different behavior. The name check clears the warning in that case. A structural check can detect the changed body.
 
 The reusable sub-lesson is about watermarks: Magic Context's comments record that
 an earlier version used a global commit watermark with all-or-nothing coverage,

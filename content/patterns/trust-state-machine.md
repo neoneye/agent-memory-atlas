@@ -532,6 +532,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [KeenDreams Security Memory](../../systems/keendreams-security/) moves a fact from `proposed` to `trusted` only on a browser page the agent's token cannot reach. Every MCP write and model suggestion starts `proposed`, `CURRENT_AT` admits only trusted rows or rows superseded after the as-of time, and recall, `find_facts` and `get_entity` apply it by default (`worker/src/policy/trust.ts:11-18`, `worker/src/memory/factView.ts:16-17`). Confirm and reject need an Access-signed session with a reviewer role, and the nine MCP tools carry neither verb (`worker/src/web/review.ts:177-199`, `worker/tests/mcp-tools.test.ts:21-33`). `rejected` is a state on the row that nothing on the write path reads, so the same triple asserted again is a new `proposed` row (`worker/src/memory/facts.ts:126-138`). An admin rollback returns later decisions to `proposed` by clearing their decision times (`worker/src/memory/review.ts:95-107`).
 
+[Meelin](../../systems/meelin/#2-mental-model) shows why the object carrying the state matters. An open proposal can become an accepted project instruction or a dismissed suggestion. The underlying decision remains a separate input to the same system prompt. To test the effect of dismissal, inspect the recalled notes as well as the managed guide.
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.

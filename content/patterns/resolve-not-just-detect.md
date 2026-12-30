@@ -436,6 +436,8 @@ wired: the row changes status and the losing edge is still served
 
 [Agent Memory (agent-memory-lab)](../../systems/agent-memory-lab/) makes the detected conflict the answer until it is resolved. A typed atom whose value differs from an accepted or contested one over an overlapping interval, and which states no start time of its own, is stored `CONTESTED`, and the read projection returns no value for that slot while the dispute is in force (`src/agent_memory/consolidation/admission_runtime.py:516-532`, `src/agent_memory/retrieval/atom_state.py:123-135`). Resolution is a host call with its own verification event and authority under a version check. Accepting a contested value needs evidence for its exact interval, and peers with the same coverage become `REJECT` or `L0_ONLY` with that evidence attached (`src/agent_memory/consolidation/admission_runtime.py:581-748`). No MCP tool resolves, and the resolver shipped beside the API decides from a verification tool's finding rather than from a person.
 
+[Meelin](../../systems/meelin/#7-write-mechanics) gives resemblance and replacement different consequences. A `newer` link can put both statements into a result requested with `k=1`. A `replaces` link excludes the older statement. Deleting the replacement removes the link by cascade, restoring the old answer. The committed test requires both results in sequence.
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

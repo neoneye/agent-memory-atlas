@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1099 reports.**
+**This page covers all 1100 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10302,3 +10302,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - **Maturity impression** — The tests cover refusals, scoped prompts and provider failures. The cross-session benchmark can pass on recency alone.
 - **Study when** adding explicit fact storage to a personal coding assistant.
 - **Do not copy when** the history of a change must survive deletion of the chat that made it.
+
+### [`meelin`](../systems/meelin/)
+
+- **Best idea** — Check the files and names a note refers to in the task's actual checkout.
+- **Biggest risk** — Dismissing a proposed instruction leaves its source decision eligible for automatic recall.
+- **Most reusable component** — The per-query file cache in `src/place.ts` lets several notes share one read.
+- **Maturity impression** — The branch tests follow a reference through a merge. The benchmark leaves the global memory environment unspecified.
+- **Study when** parallel tasks work on different versions of the same code.
+- **Do not copy when** correcting a project note must also withdraw every shared copy.

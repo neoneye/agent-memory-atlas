@@ -255,6 +255,8 @@ columns does this pass have no input for, and what happens to them.
 
 [Wake](../../systems/tdotlab-wake/) keeps the job's state and leaves the input in someone else's store. Each nightly journal records per-day fingerprints in `.state.json`, stages the oldest day that needs a note, and leaves a day pending on a rejected draft, a failed model call or a source whose fingerprint moved after staging (`src/wake/core.py:253-291`, `:350-353`; `src/wake/cc_runner.py:130-160`). The transcripts themselves stay in Claude Code's and Hermes's stores under their own retention, so a backlog older than that window loses its evidence; the runner raises Claude Code's cleanup period for its own model run only (`src/wake/cc_runner.py:32`).
 
+[Meelin](../../systems/meelin/#7-write-mechanics) claims a session in an immediate transaction before calling the reflector. Its tests race workers and retry after a failed model response. A different failure belongs between the first successful note and the session completion flag. When the claim expires, repeating the same output can increase the first note's strength even if the row count stays constant.
+
 ## Tests to require
 
 - Crash before, during, and after each state mutation.
