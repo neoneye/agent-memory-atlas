@@ -37,7 +37,9 @@ matrix:
 
 Meta-Harness lets a coding agent improve the program around a fixed model by reading past attempts. Even a regression leaves code and a hypothesis for the next experiment. In the released classification example, the worker constructs the evidence needed to diagnose a wrong prediction and discards it when saving validation results.
 
-The [paper](https://arxiv.org/abs/2603.28052) measures the value of letting the proposer inspect raw traces. The [starter template](https://github.com/stanford-iris-lab/meta-harness/blob/2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16/template/evaluate.py) shows how to persist a case. The classifier also has to do more than recall labels. On USPTO, [none of the 100 test answers](#how-far-can-a-remembered-label-take-you) appears in training.
+The [paper](https://arxiv.org/abs/2603.28052) makes a strong case for letting the proposer inspect raw traces during classification search. The selected classifier also beats ACE on average across 9 unseen datasets. [The experiments](#experimental-validity) leave 2 questions open. How much of that transfer comes from trace access? Does the search advantage survive at equal total inference cost?
+
+The [starter template](https://github.com/stanford-iris-lab/meta-harness/blob/2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16/template/evaluate.py) shows how to persist a case. The classifier also has to do more than recall labels. On USPTO, [none of the 100 test answers](#how-far-can-a-remembered-label-take-you) appears in training.
 
 ## 2. Mental Model
 
@@ -136,19 +138,43 @@ The classification ablation in [Table 3](https://arxiv.org/pdf/2603.28052#page=7
 | Scores and generated summaries | 34.9% | 38.7% |
 | Scores and raw traces | 50.0% | 56.7% |
 
-These numbers describe search. Table 4 gives OpenEvolve 43.3% and TTT-Discover 45.6% at best on the search set. Figure 1's 10× comparison counts candidate evaluations to reach the competing final accuracy. It leaves proposer reading time and total inference spend open.
+### Experimental validity
 
-**Held-out classification.** I recomputed the [Table 2](https://arxiv.org/pdf/2603.28052#page=6) macro average from the displayed percentages. Label-Primed Query scores 14.0 on USPTO, 86.8 on Symptom2Disease and 45.0 on LawBench, averaging **48.6%**. ACE averages 40.9%. The mean gain of 7.7 points hides a loss on USPTO. On 9 additional datasets, Table 5 reports 73.1% against 70.2% for ACE.
+**What transfers?** The proposer can use one candidate’s failures to design the next. The 40 candidates belong to an adaptive search, so their spread cannot tell us how much the result varies across independent searches. [Table 4](https://arxiv.org/pdf/2603.28052#page=7) also ranks optimizers on the search set. The best scores are 56.7% for Meta-Harness, 45.6% for the TTT-Discover selection rule and 43.3% for OpenEvolve.
+
+The held-out comparisons change the question. I recomputed the [Table 2](https://arxiv.org/pdf/2603.28052#page=6) macro average from the displayed percentages. Label-Primed Query scores 14.0 on USPTO, 86.8 on Symptom2Disease and 45.0 on LawBench, averaging **48.6%**. ACE averages 40.9%. The mean gain of 7.7 points hides a loss on USPTO. On 9 unseen datasets, [Table 5](https://arxiv.org/pdf/2603.28052#page=8) reports 73.1% against 70.2% for ACE.
+
+These results show that a selected program transfers. Both tables compare it with fixed harnesses. Neither gives the held-out scores of the programs selected by the other optimizers or by each trace ablation. A search that scores lower during development could select a program that generalizes just as well.
 
 [Appendix B.1](https://arxiv.org/pdf/2603.28052#page=18) explains the winner. One prompt lists the labels, gives a TF-IDF match for each known label and pairs close examples with different labels. Draft Verification instead asks for a prediction and retrieves examples supporting and challenging it. Table 9 gives the winner 45.5 thousand additional **characters**. Table 2 reports 11.4 thousand additional **tokens** against 50.8 thousand for ACE.
 
-**What the release can establish.** The paper seeded search with zero-shot, few-shot, ACE and MCE and tried 2 candidates per iteration for 20 iterations. The released configuration starts from `no_memory` and `fewshot_all`. Its [proposer instructions](https://github.com/stanford-iris-lab/meta-harness/blob/2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16/reference_examples/text_classification/.claude/skills/meta-harness/SKILL.md) request 3 candidates. I found the baseline code and data splits at this pin, but neither of the 2 named Appendix B.1 programs nor the original candidate traces. The README describes a cleaned-up release. Its validation writer cannot establish which traces the authors used in the paper run.
+**How much did initialization help?** [Algorithm 1](https://arxiv.org/pdf/2603.28052#page=5) starts with an empty experiment directory, evaluates each initial program and stores its code, score and traces before the first proposal. The classification search starts from zero-shot, few-shot, ACE and MCE. Their different mistakes can guide the first edit. A 5× budget would require counting 4 complete search histories on top of the new search. The algorithm evaluates the supplied programs once each.
 
-**Math.** [Table 6 and §4.2](https://arxiv.org/pdf/2603.28052#page=8) report mean pass@1 of 38.8% on 200 problems, against 34.1% without retrieval, 37.5% for BM25 and 38.1% for dense retrieval at 5. The discovered policy routes by subject before selecting and reranking BM25 hits. GPT-OSS-20B participated in selection, so 4 of the 5 models were unseen during search. Appendix B.2 describes the routing rules. I found no corresponding math harness at this pin.
+[Section 4.1](https://arxiv.org/pdf/2603.28052#page=6) specifies the same proposer configuration and proposal evaluation budget for each optimizer. It leaves unclear which initial programs each optimizer received and how the authors charged for evaluating them. A shared starting population would let each optimizer tackle the same improvement problem. A separate comparison starting every method from zero-shot alone would measure how much the stronger starting programs matter.
 
-**Terminal-Bench 2.** [§4.3](https://arxiv.org/pdf/2603.28052#page=9) uses the same 89 tasks for search and scoring. The authors report 37.6% for Haiku 4.5 against 33.7% for Terminus-KIRA, and 76.4% for Opus 4.6 against 74.7%. The separate [optimized agent](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact/blob/57fefdb2ff84af3fd81b69d67814acbe69bd0743/agent.py#L910-L914) inserts an environment snapshot before the first turn.
+**What does 10× count?** [Figure 4](https://arxiv.org/pdf/2603.28052#page=15) shows Meta-Harness reaching the final search scores of OpenEvolve and TTT-Discover within 4 candidate evaluations out of 40. The [project page](https://yoonholee.com/meta-harness/) describes 20 iterations of 2 candidates each, yet its chart caption gives about 60 proposals and counts 4 iterations. At 2 candidates per iteration, 4 iterations allow 8 evaluations. The paper’s 10× figure follows from counting candidates (40 ÷ 4). Total inference cost and elapsed time remain unmeasured by that ratio.
 
-Weighting the [artifact's difficulty splits](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact/tree/57fefdb2ff84af3fd81b69d67814acbe69bd0743#results) by 4, 55 and 30 tasks gives 76.4% for Opus 4.6 after rounding. That checks the aggregate, leaving the underlying 5 trials per task unverified. The [project demo](https://yoonholee.com/meta-harness/) covers a separate 19-task run.
+**How to test the value of traces.** Give each condition the same starting programs and search cases. Vary only the evidence the proposer can read. Count initialization, proposer reads and generation, and solver calls against a common cost limit. Repeat the entire search independently, select a winner per run using search scores alone and compare those winners on the same untouched cases. Report how much the paired differences vary across runs.
+
+**What the release can establish.** The released configuration starts from `no_memory` and `fewshot_all`. Its [proposer instructions](https://github.com/stanford-iris-lab/meta-harness/blob/2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16/reference_examples/text_classification/.claude/skills/meta-harness/SKILL.md) request 3 candidates. I found the baseline code and data splits at this pin, but neither of the 2 named Appendix B.1 programs nor the original candidate traces. The README describes a cleaned-up release. Its validation writer cannot establish which traces the authors used in the paper run.
+
+### Math and Terminal-Bench
+
+**Math.** The discovered policy routes by subject before selecting and reranking BM25 hits. On 200 unseen problems it improves on no retrieval for every model. Its lead over dense retrieval depends on including GPT-OSS-20B, the model used to select the policy. I averaged the displayed pass@1 scores in [Table 6](https://arxiv.org/pdf/2603.28052#page=8) with equal weight per model.
+
+| Models included | No retrieval | BM25 | Dense, k = 5 | Meta-Harness | Gain over dense |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All 5 | 34.1% | 37.5% | 38.1% | 38.8% | +0.7 points |
+| GPT-OSS-20B alone | 47.6% | 48.9% | 46.7% | 50.6% | +3.9 points |
+| 4 unseen during search | 30.8% | 34.7% | 35.9% | 35.8% | −0.1 points |
+
+On the 4 unseen models Meta-Harness wins on both GPT-5.4 variants and dense retrieval wins on both Gemini variants. The small mean difference gives little reason to prefer either on accuracy alone. Table 6 tests dense retrieval and BM25 separately, leaving the comparison with a hybrid open. Appendix B.2 describes the routing rules. I found no corresponding math harness at this pin.
+
+**Terminal-Bench 2.** The authors use the same 89 tasks for search and scoring. They inspect the code for task-specific strings, but a general rule can also fit the particular mix of tasks. The experiment measures improvement on that benchmark and leaves transfer to new tasks untested ([§4.3](https://arxiv.org/pdf/2603.28052#page=9)).
+
+[Table 7](https://arxiv.org/pdf/2603.28052#page=9) compares Meta-Harness with leaderboard results. Haiku 4.5 scores 37.6% against 35.5% for Goose and 33.7% for Terminus-KIRA. Opus 4.6 scores 76.4% against 74.7% for Terminus-KIRA. ForgeCode leads at 81.8%. The authors report that they could not reproduce that score from its public code alone. The separate [optimized agent](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact/blob/57fefdb2ff84af3fd81b69d67814acbe69bd0743/agent.py#L910-L914) inserts an environment snapshot before the first turn.
+
+Weighting the [artifact's difficulty splits](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact/tree/57fefdb2ff84af3fd81b69d67814acbe69bd0743#results) by 4, 55 and 30 tasks gives 76.4% for Opus 4.6 after rounding. That checks the aggregate, leaving the underlying 5 trials per task unverified. The 1.7-point lead over Terminus-KIRA cannot tell us how many distinct tasks changed from failure to success. The [project demo](https://yoonholee.com/meta-harness/) covers a separate 19-task run.
 
 [Appendix A.2](https://arxiv.org/pdf/2603.28052#page=16) illustrates what failed programs contribute. Two early attempts bundled different control changes with a common prompt edit. Reverting the prompt recovered much of the loss. After 6 regressions the proposer tried supplying environment information up front, leaving the completion logic alone. The sequence explains the next experiment without isolating the effect of every edit.
 
@@ -191,7 +217,7 @@ This design suits a research team with repeatable tasks, a reliable scorer and a
 ## 12. Open Questions
 
 - Which validation fields and candidate versions were visible to the proposer in each Table 3 condition?
-- How much of the gain survives at equal total proposer and solver cost across independent searches?
+- Which initial programs and evaluation costs did each optimizer share in Table 4?
 
 ## Appendix: File Index
 
@@ -227,6 +253,8 @@ for task in ('uspto', 'symptom_diagnosis', 'crime_prediction'):
 
 ### Recorded searches
 
+I followed `prompt_text` from prediction through the validation writer to find where the case rows disappear. The same search finds persisted rows in the template. The searches for the named classifiers and retrieval methods check whether the release includes the programs behind the reported scores. The digest search finds a positive control in the Harbor controller for the [classification cache check](#9-reliability-safety-and-trust).
+
 ```sh
 git ls-files
 git grep -n -i -E 'prompt_text|logger[.]|predictions|trace[s]?[.]jsonl|evolution_summary|frontier_val|memory[.]json|--load-memory|set_state'
@@ -238,5 +266,7 @@ git grep -n -i -E 'fingerprint|sha256|source_hash|code_hash|checksum|digest|cach
 ```
 
 ## History
+
+**2026-12-30** — [`2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16`](https://github.com/stanford-iris-lab/meta-harness/commit/2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16) — I checked the [evaluation protocol](#experimental-validity) against the search algorithm and project page. I separated evidence for the selected program from evidence for the optimizer and recalculated [Table 6 for the 4 unseen models](#math-and-terminal-bench).
 
 **2026-12-29** — [`2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16`](https://github.com/stanford-iris-lab/meta-harness/commit/2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16) — First reading. I screened the checkout before reading it and found 0 auto-run surfaces, 0 build-time execution findings and 3 manifests without adjacent lockfiles. I installed and ran nothing from the checkout. I awarded no marks. [Section 10](#10-tests-evals-and-benchmarks) separates the paper's trace ablation from the released evaluator.
