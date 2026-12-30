@@ -1210,6 +1210,7 @@ the same shape, and nothing in this corpus has one.
 
 ### Add/Write Path
 
+- [Goolux](../systems/goolux/) checks the result of `remember` in `src/xnloom/server/runtime.py` at `_Host.before_answer`. Follow the write through `src/xnloom/tools/knowledge.py` to `Memory.save` in `src/xnloom/memory/engine.py`.
 - [`mem0`](../systems/mem0/): `Memory.add()` and `_add_to_vector_store()` in `mem0/mem0/memory/main.py`.
 - [`langmem`](../systems/langmem/): `create_manage_memory_tool()` in `langmem/src/langmem/knowledge/tools.py`; extraction in `MemoryManager`.
 - [`honcho`](../systems/honcho/): `honcho/src/crud/message.py`, `honcho/src/deriver/deriver.py`, `honcho/src/crud/representation.py`.
@@ -1499,6 +1500,8 @@ These recurring moves are also documented as standalone implementation guides in
 Repos: strongest in [`mem0`](../systems/mem0/), [`langmem`](../systems/langmem/), [`engram`](../systems/engram/), [`mempalace`](../systems/mempalace/), [`llm-wiki-memory`](../systems/llm-wiki-memory/), [`rainbox`](../systems/rainbox/), [`letta`](../systems/letta/), [`supermemory`](../systems/supermemory/), [`verel`](../systems/verel/), [`hindsight`](../systems/hindsight/), [`graphiti`](../systems/graphiti/), [`basic-memory`](../systems/basic-memory/), and [`agentmemory`](../systems/agentmemory/).
 
 The agent, application, or operator explicitly calls a memory operation. This works because it gives the system a narrow interface for durable state changes. It fails when the model forgets to call the tool, calls it with low-quality facts, or treats tool descriptions as policy enforcement. It is not the only capture model in the atlas: Mastra observes automatically at context thresholds, Basic Memory also reconciles direct filesystem edits, and event-driven systems such as Honcho derive memory from ordinary message ingestion.
+
+[Goolux](../systems/goolux/#8-agent-integration) catches a missing tool call at the point where the assistant would tell the user it remembered. The harness checks the task's tool outcomes and can ask the model to try once more. A stronger check would compare the saved value and destination with the request. A useful test is to ask for a project preference and have the model successfully save it globally.
 
 ### Separate hot memory from archival memory
 

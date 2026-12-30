@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1098 reports.**
+**This page covers all 1099 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10293,3 +10293,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - **Maturity impression** — The research release tests resume and finalization. The classification writer drops the per-case evidence needed to revisit a mistake.
 - **Study when** a repeated task has a reliable scorer and the agent can change its own retrieval strategy.
 - **Do not copy when** each decision needs a replayable record of the examples shown.
+
+### [`goolux`](../systems/goolux/)
+
+- **Best idea** — Catch an omitted save before the assistant finishes answering.
+- **Biggest risk** — A project preference saved for every session counts as success.
+- **Most reusable component** — The scripted model test inspects the next session's system message.
+- **Maturity impression** — The tests cover refusals, scoped prompts and provider failures. The cross-session benchmark can pass on recency alone.
+- **Study when** adding explicit fact storage to a personal coding assistant.
+- **Do not copy when** the history of a change must survive deletion of the chat that made it.

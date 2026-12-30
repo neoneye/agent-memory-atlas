@@ -799,6 +799,7 @@ page_kind: comparison
 - [`meatmap`](../systems/meatmap/)
 - [`agenticos`](../systems/agenticos/)
 - [`meta-harness`](../systems/meta-harness/)
+- [`goolux`](../systems/goolux/)
 
 ## Repos Inspected
 
@@ -1902,6 +1903,7 @@ page_kind: comparison
 - [insearcher/meatmap](https://github.com/insearcher/meatmap) at [`8df76a274fd8f18453b8892a1a37fec71c6902c9`](https://github.com/insearcher/meatmap/commit/8df76a274fd8f18453b8892a1a37fec71c6902c9) — code and tests read only.
 - [vstorm-co/agenticos](https://github.com/vstorm-co/agenticos) at [`c798ddf042b4e88325716a239f7e8da60c9d780a`](https://github.com/vstorm-co/agenticos/commit/c798ddf042b4e88325716a239f7e8da60c9d780a) — I read the memory services, runtime, approval and worker paths, PostgreSQL tests and evaluation artifacts. I did not run the platform or benchmarks.
 - [stanford-iris-lab/meta-harness](https://github.com/stanford-iris-lab/meta-harness) at [`2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16`](https://github.com/stanford-iris-lab/meta-harness/commit/2e14c541c1499e00eef7e8ffdf5ed77b6b7bca16) — I traced search, checkpoint restoration and validation output. I checked published aggregates against the paper and the separate Terminal-Bench artifact. I did not run the code or benchmarks.
+- [Xnett-Dev/goolux](https://github.com/Xnett-Dev/goolux) at [`ba8bb80920237a06f21dfaf0f2f4bb1f6fd4d863`](https://github.com/Xnett-Dev/goolux/commit/ba8bb80920237a06f21dfaf0f2f4bb1f6fd4d863) — I traced standalone memory through the save check, task events and scoped recall. I recomputed the two published a8 pass counts from trial files. Neither suite exercises cross-session recall. I did not run Goolux or its benchmarks.
 
 ## What the licences actually say
 

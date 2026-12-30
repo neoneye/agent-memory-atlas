@@ -143,6 +143,8 @@ the rule applied to one table. [CowAgent](../../systems/cowagent/)'s `chunks.sco
 agents unless isolation is switched on — in both, the value left unset is
 the widest one, and the safe value is the one somebody has to remember to set.
 
+[Goolux](../../systems/goolux/#8-agent-integration) shows why a successful tool call can be the wrong test. Omit `scope` on `remember` and the fact applies to every session. The answer check accepts that save even if the user asked for a project rule. Test the destination returned by the store as well as the tool status.
+
 [Gas Town](../../systems/gastown/) fails in the other direction. `gt remember`
 takes no target, so the row lands in whichever Dolt database the process's
 working directory resolves to — the town's for the mayor, the rig's for crew and

@@ -287,6 +287,8 @@ between a retriever that degrades and one that degrades silently.
 
 **[Textrawl](../../systems/textrawl/) fuses correctly inside each store and then sorts across stores by raw score.** Its memory function runs full text and pgvector under one expiry predicate and fuses them by reciprocal rank at k 60; the document and conversation functions fuse the same way, so no fused score exceeds 2/61 (`scripts/setup-db-memory.sql:162-206`, `scripts/setup-db.sql:122-123`). The `ask` tool then appends insights at a fixed 0.5 and sorts the union, so every insight it returns outranks every fact, document and conversation, dismissed insights included (`src/tools/ask.ts:136-158`). **A merge across stores needs its own fusion; a constant beside RRF sums is the ranking.**
 
+[Goolux](../../systems/goolux/#10-tests-evals-and-benchmarks) adds the 12 most recent eligible facts after fusing word and vector results. Its cross-session task asks about a fact just saved. To measure what fusion contributes, push the target out of the recent list and check the ids selected for the prompt.
+
 ## Tests to require
 
 - Exact identifiers, paraphrases, dates, negation, and typo cases.
