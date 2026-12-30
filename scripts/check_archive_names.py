@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Assert every report's `archive_name` matches the fork its `source_url` implies.
+"""Assert every report's `archive_name` matches the archive path its `source_url` implies.
 
 `archive_name` is the report's pointer into the archive organisation — the path
-under https://github.com/agent-memory-atlas-archive/ where a fork of the source
+under https://github.com/agent-memory-atlas-archive/ where a copy of the source
 lives. It exists so a reader can compare a report against a copy the atlas
 controls, and so a report whose upstream disappears still has somewhere to point.
 
@@ -14,18 +14,15 @@ the same discipline applies here — the value is derived from `source_url` by o
 rule, and this check re-derives it and fails on a disagreement.
 
 The rule: `https://github.com/<owner>/<repo>` becomes `<owner>--<repo>`, keeping
-the casing the report itself uses, because that is the name the fork was created
-with. A flat organisation namespace makes `<repo>` alone ambiguous — the corpus
-holds three separate `engram`s and two unrelated `sage`s.
+the casing the report itself uses. A flat organisation namespace makes `<repo>`
+alone ambiguous — the corpus holds three separate `engram`s and two unrelated `sage`s.
 
-An empty `archive_name` is legal and means *deliberately not archived*. There is
-one: `sovereign`, whose upstream was deleted before the archive existed, so no
-fork could be taken. An empty value must be paired with a report that says why,
-which is a judgement this script cannot make and a reader can.
+An empty `archive_name` is legal and means *deliberately not archived*. For
+example, the upstream for `sovereign` disappeared before the archive existed.
+The report must explain any empty value.
 
-Offline by construction. It re-derives a string; it does not ask GitHub whether
-the fork is there. Whether the archive actually holds what the reports claim is
-`archive_sync.py`'s job, and it needs a network and a token.
+This offline check verifies the name. `archive_mirror.py` verifies that GitHub
+can serve the pinned commits from the standalone copy.
 
 Usage: check_archive_names.py <project-dir> [--self-test]
 """
@@ -56,7 +53,7 @@ def check(root: Path) -> list[str]:
             continue                      # shape of the frontmatter is another check's job
         if not got:
             problems.append(
-                f"{report.name}: no `archive_name`. Add the fork's path under the archive "
+                f"{report.name}: no `archive_name`. Add the repo's path under the archive "
                 f"organisation, or an empty string with the reason in the report."
             )
             continue
@@ -112,7 +109,7 @@ def main(argv: list[str]) -> int:
         1 for r in (root / "content" / "systems").glob("*.md")
         if (m := ARCHIVE_NAME.search(r.read_text(encoding="utf-8"))) and m.group(1) == ""
     )
-    print(f"{total - empty} reports point at a fork in the archive; {empty} deliberately do not.")
+    print(f"{total - empty} reports name an archived source. {empty} deliberately do not.")
     return 0
 
 

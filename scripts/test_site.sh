@@ -410,7 +410,7 @@ if ! python3 "$project_dir/scripts/check_archive_names.py" --self-test; then
   exit 1
 fi
 if ! python3 "$project_dir/scripts/check_archive_names.py" "$project_dir"; then
-  echo "A report's archive_name disagrees with the fork its source_url implies." >&2
+  echo "A report's archive_name disagrees with the archive path its source_url implies." >&2
   exit 1
 fi
 
