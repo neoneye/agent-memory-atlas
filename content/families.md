@@ -5646,6 +5646,16 @@ it. Persistence and retrieval turn out to be the cheap half. What keeps a system
 on this side of the line is that nothing it stores is the kind of thing a later
 reading could contradict.
 
+**Who gets the search result?** In [Microsoft Freehand](https://github.com/microsoft/FreeHand/commit/0a88f41e7122cc23be9a9f427f999850f8e4ae7f),
+a reply the model cuts from `transcript.json` can still turn up in a person's
+search. The web and desktop interfaces search a SQLite copy of the conversation
+journal. Rewinding a turn retracts its text from search when the index refreshes.
+Editing the model's context leaves the journal entry intact
+([`session_search.py`](https://github.com/microsoft/FreeHand/blob/0a88f41e7122cc23be9a9f427f999850f8e4ae7f/src/freehand/session_search.py#L28-L89)).
+A hit lets the person open the conversation. The
+[first message of a fresh task](https://github.com/microsoft/FreeHand/blob/0a88f41e7122cc23be9a9f427f999850f8e4ae7f/src/freehand/session.py#L1465-L1488)
+draws on instruction files and skill descriptions, with no search hits attached.
+
 **One caveat, from the excluded pile rather than from this list.** The boundary is
 about what the window *is*, not about how carefully it is maintained, and the
 best-argued forgetting mechanism this atlas has read belongs to a system on the
