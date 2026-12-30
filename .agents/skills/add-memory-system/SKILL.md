@@ -451,7 +451,12 @@ synthesis pages; a report body names no corpus count at all.
 
 ## Archive the source
 
-Every report gets a copy of its source in `agent-memory-atlas-archive`, named `<owner>--<repo>` (the report's `archive_name`, which `check_archive_names.py` re-derives from `source_url`). Every report means every one, whatever marks it earns: the bar for archiving is the bar for a report. Since 2026-11-01 that copy is a **standalone repository, not a fork**:
+**For the maintainer's agent, a request to analyze a system includes publishing
+both its source and the finished report.** Always publish the source as a
+standalone repository in [agent-memory-atlas-archive](https://github.com/agent-memory-atlas-archive),
+even when the report earns no marks. Set `archive_name` to `<owner>--<repo>`
+using the casing in `source_url`. From the atlas checkout containing the
+report and its full `revision`, run the mirror script before publishing the report.
 
 ```sh
 GITHUB_TOKEN=$(gh auth token) python3 scripts/archive_mirror.py --only <owner>/<repo>
@@ -502,13 +507,21 @@ Then verify:
 
 Inspect the rendered page when the report contains wide tables, diagrams, or unusual markup. For the diagram, read the rendered `viewBox`: taller than wide and no more than about 900 units across, or redraw it.
 
-Finally review `git diff --check`, the scoped diff, and repository status. Do not commit or push unless the user asks.
+## Publish the report
+
+Review `git diff --check`, the scoped diff and repository status. For the
+maintainer's agent, follow the standing instructions in `AGENTS.md` without
+waiting for a separate publishing request. Once the mirror has verified the pin
+and `npm run build && npm test` has passed, commit the report and its generated
+pages together and push to `main`. Check the push and working tree. If the
+archive cannot verify the pin, keep the report local and name the blocker.
+External contributors follow the pull request workflow in `CONTRIBUTING.md`.
 
 ## Completion summary
 
 Report:
 
-- The new system and analyzed commit.
+- The new system, analyzed commit, verified archive link and report publication status.
 - The report, overview, homepage, and generated site files changed.
 - Tests or smoke checks run.
 - Any unresolved architectural unknowns.

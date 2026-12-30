@@ -352,9 +352,10 @@ place, with a link to the issue. Remove the open question the finding answers.
 
 ## Archive the new pin
 
-A re-pin moves `revision`, and the archive must hold the new commit too: a
-re-read is not finished until it does. What to run depends on what the archive
-holds, which the repository's `fork` field says
+A re-pin moves `revision`. The maintainer's agent must publish and verify that
+commit in [agent-memory-atlas-archive](https://github.com/agent-memory-atlas-archive)
+before pushing the updated report. If the copy is missing, create it with the
+standalone mirror command below. For an existing repository, check its `fork` field
 (`gh api repos/agent-memory-atlas-archive/<owner>--<repo> --jq .fork`):
 
 - **A standalone copy** (`false`, topic `atlas-mirror`): run
@@ -390,8 +391,8 @@ holds, which the repository's `fork` field says
 
   The licence is not consulted: every fork is converted to a copy. The one
   refusal is more than about 1.8 GB of history, which GitHub will not take in
-  one push. That fork stays frozen at its old pins, the new pin is held
-  upstream only, and the completion summary says so.
+  one push. That fork stays frozen at its old pins. Keep the report update
+  local and describe the blocker in the completion summary.
 
 If the upstream changed owner or name, `archive_name` has to follow
 `source_url`, so rename the archive repository to the new `<owner>--<repo>`
@@ -442,3 +443,7 @@ Nor will it catch a diagram too wide to read. When a re-read redraws the diagram
 or inherits one whose rendered `viewBox` is wider than tall, draw it tall and
 narrow as `add-memory-system` describes: `flowchart TD`, parallel sources stacked
 in a subgraph, detail in node labels, at most about 900 units across.
+
+Follow [Publish the report](../add-memory-system/SKILL.md#publish-the-report)
+for the maintainer's standing commit and push instructions and the contributor
+pull request workflow.
