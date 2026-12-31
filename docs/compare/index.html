@@ -45014,47 +45014,31 @@ files for the user and can write under the user's name</td>
 </tr>
 <tr>
 <td><a href="../systems/symphony/"><code>symphony</code></a></td>
-<td>A note: a short key, free text content and optional tags, written by
-the agent either to the current chat as working memory (the default) or
-to the registered workspace as a convention, architecture note or gotcha
-for later chats</td>
-<td>Two tables in the node's own symphony.db (SQLite, WAL):
-workspace_memories, unique on workspace_id and key and cascading on
-workspace deletion, and conversation_memories, unique on goal_id and key
-and cascading on chat deletion; one id and an updated_at per row</td>
-<td>Two paths, both scoped: the six newest workspace notes and the eight
-newest chat notes by updated_at are written into the system prompt at
-the start of every agent loop, the chat notes again into a compacted
-context, and recall_memory returns every note in either or both scopes
-whose key, content or tags contain the query as a case-insensitive
-substring</td>
-<td>The agent's save_memory tool upserts on chat or workspace and key,
-last writer wins, synchronously inside the tool call; no extraction, no
-deduplication beyond the key, no model in the write path</td>
-<td>save_memory overwrites a key in place; the agent's delete_memory
-removes a row by key; the app's memory manager and /memory commands, the
-daemon's loopback routes and Tauri commands set, delete by id or clear a
-whole scope; deleting the chat, removing the workspace or unpairing its
-owner cascades. No history, no tombstone</td>
-<td>goal_id or workspace_id from the harness's loop configuration,
-applied in SQL on every read; per device as well, since the mesh
-replicates chats and workspace records but neither note table</td>
-<td>Three built-in agent tools, save_memory, recall_memory and
-delete_memory, offered to every role and withheld from Plan mode except
-recall; automatic injection into the system prompt; list, set, delete
-and clear on the daemon HTTP API and Tauri, called by a memory manager
-and /memory slash commands in the chat composer</td>
-<td>None</td>
-<td>None. A note carries no status, source or author, and any agent run
-in the workspace may overwrite or delete any note</td>
-<td>A scope key the model never supplies; recall offered even in
-read-only Plan mode while writes are withheld there; a tool-level
-permission check that refuses a call the role was not offered</td>
-<td>Agent-written notes reach every later system prompt in the workspace
-with no review and no provenance; the agent deletes as freely as it
-writes; a deleted note survives in tool_invocations.arguments_json,
-which replicates to every paired device; the loopback API carries no
-authentication and answers any origin; no negative test</td>
+<td>A workspace note with a virtual path, text and tags. Plans and
+designs serve as handoffs between chats.</td>
+<td>SQLite in WAL mode on each node. workspace_memories is unique on
+workspace_id and key, with updated_at and deleted_at.</td>
+<td>A deduplicated path index in user turn context, folder counts above
+40 paths except plans and designs, then list, glob, grep or exact reads
+with optional line ranges.</td>
+<td>Synchronous upsert by normalized path. An edit stages exact
+replacements and rejects missing or ambiguous targets.</td>
+<td>Agent moves are transactional. Delete and clear hide rows while
+retaining bodies for replication. A later write clears deleted_at.</td>
+<td>The loop supplies the workspace from the chat goal. SQL filters by
+workspace_id. Workspace sharing is negotiated per peer.</td>
+<td>The agent uses memories for discovery and memory for file
+operations. Plan and Agent presets allow mutation. The app uses Tauri or
+the daemon.</td>
+<td>Workspace broadcasts and digest reconciliation exchange full
+bundles. Remote records win only on a strictly later updated_at.</td>
+<td>Permission rules govern calls. Live notes have no author or
+verification state.</td>
+<td>The prompt can advertise paths without carrying note bodies. Tests
+pair required and forbidden hits, including after a replicated
+delete.</td>
+<td>The upgrade drops chat notes. Deleted text travels in sync records.
+Equal timestamps can conceal divergent bodies or tags.</td>
 </tr>
 <tr>
 <td><a
@@ -52330,7 +52314,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>761 of 1102:</em> <a
+<p><em>762 of 1102:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -53035,6 +53019,7 @@ href="../systems/surreal-memory/"><code>surreal-memory</code></a>, <a
 href="../systems/swarmai/"><code>swarmai</code></a>, <a
 href="../systems/swarmvault/"><code>swarmvault</code></a>, <a
 href="../systems/symbion/"><code>symbion</code></a>, <a
+href="../systems/symphony/"><code>symphony</code></a>, <a
 href="../systems/synapse-hippocampus/"><code>synapse-hippocampus</code></a>,
 <a href="../systems/synapse-layer/"><code>synapse-layer</code></a>, <a
 href="../systems/taku-os/"><code>taku-os</code></a>, <a
@@ -53138,7 +53123,7 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-761 repositories of
+762 repositories of
 1102 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together

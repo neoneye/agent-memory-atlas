@@ -44679,54 +44679,38 @@ named, or you intend to build a product on it.</li>
 <h3 id="symphony"><a
 href="../systems/symphony/"><code>symphony</code></a></h3>
 <ul>
-<li>Best idea: <strong>the scope comes from the runtime, not the tool
-call.</strong> <code>list_workspace_memories</code> and
-<code>list_conversation_memories</code> apply
-<code>workspace_id = ?1</code> and <code>goal_id = ?1</code> in SQL on
-the injection and on <code>recall_memory</code>, both ids come from
-<code>AgentLoopConfig</code>, set by the harness, and the three memory
-tools take a scope that picks the table and no id
-(<code>crates/symphony-core/src/store/skills.rs:132-143</code>,
-<code>:234-245</code>,
-<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-492</code>,
-<code>crates/symphony-skills/src/registry.rs:661-724</code>).</li>
-<li>Second idea: recall stays available in read-only Plan mode while the
-two writers are filtered out, and dispatch refuses any tool the role was
-not offered, naming role and mode in the error
-(<code>crates/symphony-skills/src/registry.rs:128-130</code>,
-<code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:48-56</code>).</li>
-<li>Biggest risk: <strong>agent-written notes reach every later system
-prompt in the chat or workspace with no source, no size cap and no
-review, and the same agent may delete any of them, including one the
-person set</strong> in the app's memory manager, since no row records
-who wrote it
-(<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-492</code>,
-<code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:170-235</code>).</li>
-<li>Second risk: a deleted note's text survives in
-<code>tool_invocations.arguments_json</code>, which the goal bundle
-replicates to every paired device, and the daemon's loopback API carries
-no authentication and answers
-<code>Access-Control-Allow-Origin: *</code>
-(<code>crates/symphony-core/src/store/skills.rs:28-34</code>,
-<code>crates/symphony-core/src/store/goals.rs:704-722</code>,
-<code>crates/symphony-daemon/src/http_api.rs:529-551</code>).</li>
-<li>Most reusable component:
-<code>crates/symphony-core/src/store/skills.rs</code>
-(<code>upsert_workspace_memory</code>,
-<code>list_workspace_memories</code> and their <code>conversation</code>
-counterparts) with the role-filtered dispatch gate in
-<code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs</code>.</li>
-<li>Maturity impression: MIT OR Apache-2.0, standard texts, no rider;
-74,765 lines of Rust in 91 files and 22,228 lines of TypeScript in 44;
-75 commits by one author from 8 to 17 December 2026, version 0.1.0; 183
-Rust test attributes, five of which touch the memory, all positively. No
-paper.</li>
-<li>Study when: you want the smallest agent-writable per-project note
-store inside a harness, with the project boundary supplied by the
-runtime.</li>
-<li>Do not copy when: a note must say where it came from, survive the
-writing agent's own judgement, be removed everywhere when deleted, or
-follow a project across devices.</li>
+<li>Best idea: <strong>advertise paths and let the agent choose what to
+read.</strong> Unchanged directories can be skipped on later turns.
+Above 40 notes the index keeps individual plans and designs visible and
+groups the rest
+(<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:672-714</code>).</li>
+<li>Second idea: SQL scopes both lookup and listing to the chat's
+registered workspace. Result tests require relevant paths and forbid
+specific siblings
+(<code>crates/symphony-core/src/store/skills.rs:198-239</code>,
+<code>crates/symphony-orchestrator/src/agent_loop/tests.rs:6959-7007</code>).</li>
+<li>Biggest risk: <strong>a deleted note travels with its body and
+tags.</strong> The marker hides it from ordinary reads and a subsequent
+write can restore it (<code>skills.rs:165-171</code>,
+<code>:539-563</code>).</li>
+<li>Second risk: equal update times can hide different content from
+digest reconciliation. A direct merge also leaves each peer's local
+version in place (<code>skills.rs:486-534</code>,
+<code>:631-634</code>).</li>
+<li>Most reusable component: <code>execute_memory_tool</code> stages
+exact replacements and rejects a missing or ambiguous target before
+writing
+(<code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:1643-1682</code>).</li>
+<li>Maturity impression: two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>. A paired-node test checks the surviving key
+after deletion
+(<code>crates/symphony-mesh/src/tests.rs:2007-2027</code>). The upgrade
+drops the old chat-note table
+(<code>crates/symphony-core/src/store/migrations.rs:523-527</code>).</li>
+<li>Study when: a planning session should leave a file for an
+implementation session on another device.</li>
+<li>Do not copy when: Plan mode must leave shared memory untouched or
+deleting a note must remove its contents from replicas.</li>
 </ul>
 <h3 id="memhole"><a
 href="../systems/memhole/"><code>memhole</code></a></h3>

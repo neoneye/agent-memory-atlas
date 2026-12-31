@@ -200,6 +200,15 @@ re-extraction from a retained transcript, a sync from an unchanged
 upstream file, a model rediscovering the claim in a later conversation.
 Deleting the row does not help there, because the new write creates a
 different row saying the same wrong thing.</p>
+<p><a href="../../systems/symphony/">Symphony</a> combines the first two
+mechanisms. Its
+<code>workspace_memory_sync_merge_tombstones_and_resurrection</code>
+test requires two replicas to miss the deleted <code>ports</code> key,
+then accepts a later write of <code>9090</code>. The local upsert clears
+<code>deleted_at</code> without comparing the incoming value to the
+deleted one
+(<code>crates/symphony-core/src/store/skills.rs:165-171</code>,
+<code>:956-1011</code>).</p>
 <p>If a better name exists, this atlas has not found it, and the term is
 used here with that collision acknowledged rather than hidden. What
 matters is the key, not the word.</p>

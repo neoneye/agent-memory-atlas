@@ -53,6 +53,12 @@ retained transcript, a sync from an unchanged upstream file, a model rediscoveri
 the claim in a later conversation. Deleting the row does not help there, because
 the new write creates a different row saying the same wrong thing.
 
+[Symphony](../../systems/symphony/) combines the first two mechanisms. Its
+`workspace_memory_sync_merge_tombstones_and_resurrection` test requires two
+replicas to miss the deleted `ports` key, then accepts a later write of `9090`.
+The local upsert clears `deleted_at` without comparing the incoming value to
+the deleted one (`crates/symphony-core/src/store/skills.rs:165-171`, `:956-1011`).
+
 If a better name exists, this atlas has not found it, and the term is used here
 with that collision acknowledged rather than hidden. What matters is the key, not
 the word.
