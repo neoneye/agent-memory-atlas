@@ -18924,6 +18924,32 @@ definitions, modes and opaque <code>data TEXT DEFAULT '{}'</code> UI
 state. Its twenty-four MCP tools read the transcript, the embedding
 index and the code graph, and not one of them writes a fact.
 <strong>Persistence was never the boundary.</strong></p>
+<p><strong>What has to come back in the request?</strong> <a
+href="https://github.com/incoai/splash/commit/0f6074d4fb75d46f692ba410fe993916ae7b6cec">Splash
+1.9.3</a> can keep inference state on SSD across server restarts with
+<code>--persistent-cache</code>. <a
+href="https://inco.ai/blog/splash/">Inco’s launch benchmark</a> reports
+a median 123 ms to the first token on Qwen3.6-35B-A3B on a 48 GB M5 Pro.
+Figure 4 replays the entire 32K prompt exactly. For the cost of a new
+turn, the <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/dev/benchmarks/serving/clients.py#L916-L991">separate
+<code>warm</code> benchmark</a> appends about 300 tokens to a cached
+prefix per request and measures the server’s time to first token.</p>
+<p>In <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/runtime/engine/Cache.cpp#L270-L290"><code>Cache::extendMatch</code></a>,
+Splash walks the supplied prompt in 32-token blocks and stops at the
+first miss. <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/runtime/engine/KvCache.cpp#L112-L131"><code>KvCache::find</code></a>
+checks the parent block, the block identity and every token. Splash <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/runtime/engine/Cache.cpp#L335-L360">resumes
+from the deepest snapshot</a> on the matching chain. Change a project
+name near the start and Splash must process the rest of the prompt again
+unless it has cached that version too. Omit the project name and the
+cache has no way to put it back. The <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/server/dialects/responses.py#L81-L108">Responses
+API</a> can supply that history through
+<code>previous_response_id</code>, but the server loses those IDs on
+restart.</p>
 <p><strong>Prepared attention state can also sit downstream of a memory,
 and then the memory is what gets read.</strong> <a
 href="../systems/aimee/">aimee</a> calls it <em>native memory</em>: in a

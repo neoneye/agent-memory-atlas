@@ -16914,6 +16914,47 @@ reimplementation of the same design was reviewed and marked differently.
 A corpus wide enough to contain a system twice is a corpus that can
 check itself, and nothing in this atlas's process was doing that
 deliberately.</li>
+<li><strong><code>incoai/splash</code> can reopen a cache after a
+restart even when the server has lost the response ID.</strong> I read
+Splash 1.9.3 at <a
+href="https://github.com/incoai/splash/commit/0f6074d4fb75d46f692ba410fe993916ae7b6cec"><code class="commit-id" title="0f6074d4fb75d46f692ba410fe993916ae7b6cec">0f6074d4…</code></a>
+on 2026-12-31 (Apache-2.0). I found <a
+href="../families/#not-in-scope-the-kv-cache">prefix reuse</a> and
+explicit conversation continuation, with no path that selects a fact
+from a different conversation for a fresh chat.
+<ul>
+<li><strong>Restart.</strong> <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/runtime/engine/RuntimeResources.mm#L1008-L1032"><code>RuntimeResources::adoptPersistentCache</code></a>
+imports KV blocks and model snapshots when persistence is enabled (off
+by default in <code>server/serve_options.py:768-779</code>). The <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/dev/tests/engine/persistent_cache_test.cpp#L571-L596">restore
+test</a> gives a second simulated process the first process’s cache
+records. It appends 1 token to the original 128 and requires the engine
+to resume at token 128. Splash also saves the tokens it generated so the
+client can send a reply back as text without losing a cache hit to a
+different tokenisation. <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/server/replies.py#L130-L156"><code>GeneratedTurns.find</code></a>
+checks the saved tokens against the supplied text before
+<code>server/tokenization.py:421-437</code> reuses them.</li>
+<li><strong>Continuation.</strong> <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/server/dialects/responses.py#L81-L183"><code>POST /v1/responses</code></a>
+looks up <code>previous_response_id</code> in a 64 MiB process-local LRU
+and prepends its history. If the supplied ID has fallen out of the
+store, the server returns HTTP 404 before inference. The <a
+href="https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/app/Sources/Splash/Chats.swift#L195-L269">Mac
+app</a> saves conversations as JSON, lets a person search them and sends
+the selected conversation’s messages
+(<code>Chats.swift:314-330,408-431</code>). New Chat clears that
+selection.</li>
+<li><strong>Checks.</strong> I searched the checkout with
+<code>git grep -niIE 'long.term memory|cross.session|semantic.search|vector.store|memory\.md|knowledge.base|user.profile|memories|sqlite'</code>
+and
+<code>git grep -nlIE 'previous_response_id|response_store|GeneratedTurns|extendMatch|adoptPersistentCache|chats\.matching|cache_salt|newChat\('</code>.
+The pre-read screen found 0 auto-run surfaces, 2 Makefiles and 1
+dependency file inside the 7-day cooldown
+(<code>install/requirements.txt</code>). I installed nothing and ran no
+Splash code, tests or benchmarks.</li>
+</ul></li>
 <li><code>ThunderAgent-org/ThunderAgent</code> was examined on
 2026-07-31 at <code>7ddc8610</code> and is out of scope: it is an
 agentic <em>inference</em> scheduler, not agent memory. Three

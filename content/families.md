@@ -5414,6 +5414,27 @@ definitions, modes and opaque `data TEXT DEFAULT '{}'` UI state. Its
 twenty-four MCP tools read the transcript, the embedding index and the code graph,
 and not one of them writes a fact. **Persistence was never the boundary.**
 
+**What has to come back in the request?** [Splash 1.9.3](https://github.com/incoai/splash/commit/0f6074d4fb75d46f692ba410fe993916ae7b6cec)
+can keep inference state on SSD across server restarts with `--persistent-cache`.
+[Inco’s launch benchmark](https://inco.ai/blog/splash/) reports a median
+123 ms to the first token on Qwen3.6-35B-A3B on a 48 GB M5 Pro. Figure 4
+replays the entire 32K prompt exactly. For the cost of a new turn, the
+[separate `warm` benchmark](https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/dev/benchmarks/serving/clients.py#L916-L991)
+appends about 300 tokens to a cached prefix per request and measures the
+server’s time to first token.
+
+In [`Cache::extendMatch`](https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/runtime/engine/Cache.cpp#L270-L290),
+Splash walks the supplied prompt in 32-token blocks and stops at the first
+miss. [`KvCache::find`](https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/runtime/engine/KvCache.cpp#L112-L131)
+checks the parent block, the block identity and every token. Splash
+[resumes from the deepest snapshot](https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/runtime/engine/Cache.cpp#L335-L360)
+on the matching chain. Change a project name near the start and Splash must
+process the rest of the prompt again unless it has cached that version too.
+Omit the project name and the cache has no way to put it back.
+The [Responses API](https://github.com/incoai/splash/blob/0f6074d4fb75d46f692ba410fe993916ae7b6cec/server/dialects/responses.py#L81-L108)
+can supply that history through `previous_response_id`, but the server loses
+those IDs on restart.
+
 **Prepared attention state can also sit downstream of a memory, and then the memory is what gets read.** [aimee](../systems/aimee/) calls it *native memory*: in a preprint ([doi:10.5281/zenodo.23120104](https://doi.org/10.5281/zenodo.23120104), 3 October 2026), selected records reach the model as prepared key/value state rather than prompt text. Unlike ThunderAgent's routing state and warpdrv's slot dumps, that state derives from records with an identity, a revision and a lifecycle, and a new revision is meant to invalidate it. aimee stays in scope because the governed store it reads from is in the tree at release `v1.0.2`; the route releases rows and revisions, and the plugin that builds tensors from them is in that tree as compiled wheels, with its source in a separate repository. Dropping a prepared bank costs a re-preparation, while correcting the record changes what the next release holds.
 
 **The sharpest test of that distinction is a paper, and it comes at the boundary
