@@ -20,7 +20,10 @@ reference (`owner/repo#969`) or an issue URL still cross-references from any
 repository on GitHub. That is rarer than a short reference and has not been
 measured here.
 
-What it does, per repository:
+An empty archive_name in any report excludes that upstream from all runs,
+including explicit --only requests and helper repositories.
+
+What it does, per eligible repository:
 
   1. Reads the upstream's size. Every repository is archived as a copy, never
      as a fork, whatever its licence says, for the reason above: a fork's
@@ -257,13 +260,13 @@ def main() -> int:
     if not shutil.which(GIT):
         sys.exit(f"{GIT} not found")
 
-    repos = {**af.corpus_repos(), **af.extra_repos()}
+    repos = af.corpus_repos(include_extras=True)
     pins = pins_by_repo()
     if args.only:
         wanted = {o.lower() for o in args.only}
         missing = wanted - set(repos)
         if missing:
-            sys.exit(f"not in the corpus: {', '.join(sorted(missing))}")
+            sys.exit(f"excluded from archiving or absent from the corpus: {', '.join(sorted(missing))}")
         todo = {k: v for k, v in repos.items() if k in wanted}
     else:
         todo = {}

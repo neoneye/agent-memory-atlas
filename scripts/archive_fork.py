@@ -67,6 +67,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from check_archive_names import ARCHIVE_NAME
+
 # Progress goes to stdout, and stdout block-buffers when it is redirected to a
 # file. The first run of this script printed 150 successes into a buffer that was
 # lost when the process was killed, so from the outside a working run was
@@ -169,11 +171,13 @@ def fork_name(owner: str, repo: str) -> str:
     return f"{owner}--{repo}"
 
 
-def corpus_repos() -> dict[str, tuple[str, str, list[str]]]:
+def corpus_repos(*, include_extras: bool = False) -> dict[str, tuple[str, str, list[str]]]:
     """{lowercased owner/repo: (owner, repo, [slugs that cite it])}."""
     found: dict[str, tuple[str, str, list[str]]] = {}
+    excluded = set()
     for path in sorted(SYSTEMS.glob("*.md")):
-        match = SOURCE_URL.search(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        match = SOURCE_URL.search(text)
         if not match:
             continue
         hit = REPO_RE.search(match.group(1).strip('"'))
@@ -181,11 +185,18 @@ def corpus_repos() -> dict[str, tuple[str, str, list[str]]]:
             continue
         owner, repo = hit.group(1), hit.group(2)
         key = f"{owner}/{repo}".lower()
+        archive = ARCHIVE_NAME.search(text)
+        if archive and archive.group(1) == "":
+            excluded.add(key)
         if key in found:
             found[key][2].append(path.stem)
         else:
             found[key] = (owner, repo, [path.stem])
-    return found
+    if include_extras:
+        found.update(extra_repos())
+    # One opt-out covers the whole upstream, including other reports and helpers.
+    return {key: value for key, value in found.items()
+            if key.rstrip("/").removesuffix(".git") not in excluded}
 
 
 def extra_repos() -> dict[str, tuple[str, str, list[str]]]:
@@ -272,13 +283,13 @@ def main() -> int:
     if args.suggest_helpers:
         return suggest_helpers()
 
-    repos = {**corpus_repos(), **extra_repos()}
+    repos = corpus_repos(include_extras=True)
     if args.only:
         wanted = {o.lower() for o in args.only}
         repos = {k: v for k, v in repos.items() if k in wanted}
         missing = wanted - set(repos)
         if missing:
-            sys.exit(f"not in the corpus: {', '.join(sorted(missing))}")
+            sys.exit(f"excluded from archiving or absent from the corpus: {', '.join(sorted(missing))}")
 
     todo = []
     unknown = []

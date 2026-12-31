@@ -241,7 +241,7 @@ def main() -> int:
     for want in args.only:
         val = repos.get(want.lower())
         if not val:
-            print(f"{want:<48} failed: not in the corpus")
+            print(f"{want:<48} failed: excluded from archiving or absent from the corpus")
             failed += 1
             continue
         outcome = convert(val[0], val[1], args.dry_run)

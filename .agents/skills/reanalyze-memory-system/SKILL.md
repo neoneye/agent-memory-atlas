@@ -9,6 +9,14 @@ The atlas pins every report to a commit. Upstream moves; the pin does not. This
 skill covers the second-most-common workflow in the repository: reading a system
 again at a newer commit and folding the result into the report that exists.
 
+**Before cloning, check the existing report for `archive_name: ""`.** An
+explicit empty value excludes the upstream from archiving, including conversion
+and recovery of old pins. For these reports, clone with `--filter=blob:none
+--no-checkout`, inspect the current tree by path and check out only the current
+revision. Compare tree entries with `git ls-tree` instead of fetching historical
+file contents. This exception takes precedence over the full-clone and archive
+instructions below.
+
 **Screen the new checkout first, every time.** Run the `screen-repository` skill
 before reading the diff:
 
@@ -351,6 +359,9 @@ they quoted, and what the adjacent unasserted case is. Credit the reporter in
 place, with a link to the issue. Remove the open question the finding answers.
 
 ## Archive the new pin
+
+An empty `archive_name` exempts the report from this step and the archive
+publication check. Keep it empty and verify the pin directly upstream.
 
 A re-pin moves `revision`. The maintainer's agent must publish and verify that
 commit in [agent-memory-atlas-archive](https://github.com/agent-memory-atlas-archive)

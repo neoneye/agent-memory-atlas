@@ -90,7 +90,22 @@ def self_test() -> int:
             if got != should_fail:
                 print(f"self-test FAILED: {label} expected fail={should_fail}, got {got}")
                 failures += 1
-    print(f"self-test: {len(controls) - failures} of {len(controls)} controls passed")
+    import archive_fork
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        (d / "a.md").write_text('source_url: https://github.com/A/B\narchive_name: ""\n')
+        (d / "b.md").write_text('source_url: https://github.com/a/b\narchive_name: "a--b"\n')
+        (d / "c.md").write_text('source_url: https://github.com/a/c\narchive_name: "a--c"\n')
+        extra = d / "extra.txt"
+        extra.write_text("a/B\na/b.git\na/d\n")
+        with patch.multiple(archive_fork, SYSTEMS=d, EXTRA=extra):
+            if (set(archive_fork.corpus_repos()) != {"a/c"} or
+                    set(archive_fork.corpus_repos(include_extras=True)) != {"a/c", "a/d"}):
+                print("self-test FAILED: archive selection ignored an opt-out or skipped a control")
+                failures += 1
+    print(f"self-test: {len(controls) + 1 - failures} of {len(controls) + 1} controls passed")
     return 1 if failures else 0
 
 
