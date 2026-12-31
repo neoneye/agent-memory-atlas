@@ -1302,6 +1302,7 @@ the same shape, and nothing in this corpus has one.
 
 ### Context Assembly
 
+- [LocalMaxxer](../systems/localmaxxer/#6-retrieval-mechanics) puts the bot's own report and its teammates' handoffs in separate blocks. Follow `jobFinished` in `app/src/renderer/chat.ts` to `botNote` in `app/src/renderer/bots.ts`.
 - [`mem0`](../systems/mem0/): mostly application-owned after search.
 - [`langmem`](../systems/langmem/): application-owned; tools return store/search results.
 - [`honcho`](../systems/honcho/): working representation in `honcho/src/crud/representation.py`.
@@ -1569,6 +1570,8 @@ Repos: most systems; weakest or absent in [`a-mem`](../systems/a-mem/), [`swafra
 mode for its strictest boundary.
 
 Good systems make memory boundaries explicit: user, agent, run, project, workspace, peer, session, space, palace, wing, room, source file, claim scope, sensitivity, scope lattice, namespace. This works because many memory bugs are scope bugs. Swafra's one global corpus shows why a source title is not a scope: two clients or projects can silently retrieve each other's memory. Scope fails when absent or when it is only metadata with no migration, inheritance, access, or conflict policy.
+
+Test what happens when the agent stays the same and the project changes. [LocalMaxxer](../systems/localmaxxer/#6-retrieval-mechanics) matches a chat to its bot by id. Reassigning the bot to a different folder preserves that match and carries the old report into the new job.
 
 ### MCP as a universal adapter
 

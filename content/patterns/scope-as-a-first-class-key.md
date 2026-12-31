@@ -103,6 +103,8 @@ painful, so be honest about whether that is true.
 
 ### Every instance
 
+[LocalMaxxer](../../systems/localmaxxer/#6-retrieval-mechanics) shows why a test with 2 agents can miss a change of assignment. `run` selects the saved report by bot id. Give 2 bots the same name and each reads its own report. Move one bot from folder A to folder B and it takes A's report along. Test both transitions when choosing between a bot key and a bot plus project key.
+
 [Goolux](../../systems/goolux/#6-retrieval-mechanics) applies one SQL predicate to matching facts, recent facts and the batch sent for embedding. Its prompt test puts different database engines under the same key in two projects. The right engine must appear, the other must stay out, and a user preference must also fit. A filter that discards every row fails.
 
 [AgenticOS](../../systems/agenticos/#6-retrieval-mechanics) tests who will hear the answer. A project launch and a person's sick leave both mention Friday. The same member asking in a shared project conversation must get the launch and exclude the absence. The runtime drops personal scope pairs before the query, even though it knows who asked.

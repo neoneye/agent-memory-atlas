@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1100 reports.**
+**This page covers all 1101 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10311,3 +10311,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - **Maturity impression** — The branch tests follow a reference through a merge. The benchmark leaves the global memory environment unspecified.
 - **Study when** parallel tasks work on different versions of the same code.
 - **Do not copy when** correcting a project note must also withdraw every shared copy.
+
+### [`localmaxxer`](../systems/localmaxxer/)
+
+- **Best idea** — Keep the last useful report when the next run asks for help.
+- **Biggest risk** — Reassigning the bot carries a previous project's report into the new job.
+- **Most reusable component** — `botNote` labels a bot's own report separately from the work its teammates just handed over.
+- **Maturity impression** — The write path handles cancellations and questions explicitly. I found no test of which report survives a restart.
+- **Study when** a recurring desktop task can start from a single result.
+- **Do not copy when** each finding needs a dated source that survives the next run.
