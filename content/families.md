@@ -5686,6 +5686,19 @@ A hit lets the person open the conversation. The
 [first message of a fresh task](https://github.com/microsoft/FreeHand/blob/0a88f41e7122cc23be9a9f427f999850f8e4ae7f/src/freehand/session.py#L1465-L1488)
 draws on instruction files and skill descriptions, with no search hits attached.
 
+<a id="baryframe"></a>
+
+**[Baryframe](https://github.com/Barycentric-Solutions/Baryframe/commit/39601f92daf727ad594b643379364f4348a9d2c6) lets the model search older versions of a handoff.**
+Suppose a handoff says the build passed and the owner corrects it to say a
+test failed. [Saving the edit](https://github.com/Barycentric-Solutions/Baryframe/blob/39601f92daf727ad594b643379364f4348a9d2c6/src/app.rs#L1942-L1958)
+appends a new `memory` event. The next prompt gets the correction. If the owner
+enables `/allow recall read`, the model can [search the chat’s events](https://github.com/Barycentric-Solutions/Baryframe/blob/39601f92daf727ad594b643379364f4348a9d2c6/src/controls.rs#L50-L97)
+with `fh recall passed` and find the original handoff. The owner grants permission
+per project, but [the search reads the active session](https://github.com/Barycentric-Solutions/Baryframe/blob/39601f92daf727ad594b643379364f4348a9d2c6/src/controls.rs#L205-L223).
+[Starting a new chat](https://github.com/Barycentric-Solutions/Baryframe/blob/39601f92daf727ad594b643379364f4348a9d2c6/src/app.rs#L712-L719)
+in the same project creates a separate ledger. Its search starts with neither
+version of the handoff.
+
 **One caveat, from the excluded pile rather than from this list.** The boundary is
 about what the window *is*, not about how carefully it is maintained, and the
 best-argued forgetting mechanism this atlas has read belongs to a system on the
