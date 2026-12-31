@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1101 reports.**
+**This page covers all 1102 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10320,3 +10320,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - **Maturity impression** — The write path handles cancellations and questions explicitly. I found no test of which report survives a restart.
 - **Study when** a recurring desktop task can start from a single result.
 - **Do not copy when** each finding needs a dated source that survives the next run.
+
+### [`ember-bots`](../systems/ember-bots/)
+
+- **Best idea** — A delayed read receipt can acknowledge only the result version the reader saw.
+- **Biggest risk** — Chat can pick up another project's release date while a scheduled job misses its own.
+- **Most reusable component** — `recordRetrieved` compares the returned request id with the live report before setting the receipt.
+- **Maturity impression** — The worker tests cover stale calls after receipt eviction. The keyword test would pass with the enabled check removed.
+- **Study when** coordinators need to reopen a worker's claim without losing its history.
+- **Do not copy when** every route into a task must use the same project rules.

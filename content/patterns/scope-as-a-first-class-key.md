@@ -103,6 +103,8 @@ painful, so be honest about whether that is true.
 
 ### Every instance
 
+[Ember Bots](../../systems/ember-bots/#6-retrieval-mechanics) shows why the test has to name the kind of memory. Kiln checks a supervisor's identity against the worker's stored lead before resolving a reference to its report. The keyword matcher on the same host receives the rule list and message text. It cannot distinguish projects that use the same release name.
+
 [LocalMaxxer](../../systems/localmaxxer/#6-retrieval-mechanics) shows why a test with 2 agents can miss a change of assignment. `run` selects the saved report by bot id. Give 2 bots the same name and each reads its own report. Move one bot from folder A to folder B and it takes A's report along. Test both transitions when choosing between a bot key and a bot plus project key.
 
 [Goolux](../../systems/goolux/#6-retrieval-mechanics) applies one SQL predicate to matching facts, recent facts and the batch sent for embedding. Its prompt test puts different database engines under the same key in two projects. The right engine must appear, the other must stay out, and a user preference must also fit. A filter that discards every row fails.

@@ -192,6 +192,8 @@ the one that matters — is unknown in every case.
 
 [Inhabyt](../../systems/inhabyt/) gates its deep recall on a 600M classifier rather than on the main model. Each turn's cheap routes — recent pairs, one session pair, embedding and BM25 excerpts — are handed with the request to LiquidAI D1 Omni 600M, and only a probability over 0.5 that evidence is missing dispatches the recall worker, a full nested model loop over both speakers in every session (`memory.py:67-80`, `:88-118`, `agent.py:588-596`). The check fails open: an exception is logged as `evidence_error` and the turn proceeds without the worker. Every verdict is journalled with its probabilities and timing, and the repository commits no measurement of how often the gate misses.
 
+A keyword gate needs a test where the keyword matches and the gate must stay shut. In [Ember Bots](../../systems/ember-bots/#10-tests-evals-and-benchmarks), the disabled rule has a different keyword from the enabled one. The test passes even if the matcher ignores `enabled`. Give both rules the same keyword and different bodies, then require exactly the enabled body in the model context.
+
 ## Tests to require
 
 - Feed the gate turns that plainly need memory and turns that plainly do not,

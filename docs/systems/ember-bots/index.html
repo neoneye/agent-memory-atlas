@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Kiln injects keyword rules across
+projects on chat submission, while scheduled prompts and new worker
+briefs follow separate paths.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Ember Bots — Agent Memory Atlas">
+    <meta property="og:description" content="Kiln injects keyword rules
+across projects on chat submission, while scheduled prompts and new
+worker briefs follow separate paths.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ember
+Bots — Agent Memory Atlas">
+    <meta name="twitter:description" content="Kiln injects keyword rules
+across projects on chat submission, while scheduled prompts and new
+worker briefs follow separate paths.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Ember Bots — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Ember Bots",
+      "description": "Kiln injects keyword rules across projects on chat submission, while scheduled prompts and new worker briefs follow separate paths.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Desktop agent workspace</p>
+          <h1>Ember Bots</h1>
+          <p class="document-deck">Kiln injects keyword rules across
+projects on chat submission, while scheduled prompts and new worker
+briefs follow separate paths.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/noemit/ember-bots">
+              <span>Source</span>
+              <strong>noemit/ember-bots</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/noemit/ember-bots/commit/c905afbe01ad7c8817472cb49f20ae70291e427d" title="c905afbe01ad7c8817472cb49f20ae70291e427d">
+              <span>Analyzed revision</span>
+              <code>c905afbe…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-31</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/noemit--ember-bots" title="The atlas keeps a copy of the source so you can check the report if the original moves or disappears">
+              <span>Archived source</span>
+              <strong>noemit--ember-bots</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+for the software. Ember reserves its branding and visual
+assets.</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>1,088
+tracked files. The 75 TypeScript files under packages/kiln/src total
+21,197 lines.</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>429
+commits under 5 author names from 5 November to 30 December
+2026.</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>78
+.test.ts files under packages/kiln/test. I read the tests without
+running them.</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Ember Bots is a desktop workspace for directing several agents. Its
+bundled harness, Kiln, can remember a launch date and supply it when
+someone mentions the launch in a fresh chat. The rule reaches chats in
+other projects on the same Kiln, yet a scheduled job in the original
+project can miss it entirely.</p>
+<p>Workers have a different memory. A coordinator can retrieve a
+worker's claim, inspect its evidence and reopen the assignment. The
+scope check, mutation history and negative retrieval test in this report
+all concern worker reports. They give no assurance about the keyword
+rules.</p>
+<p><strong>Licence.</strong> The scope notice in <code>LICENSE</code>
+excludes Ember branding and visual assets, including generated character
+artwork. <code>README.md</code> under <em>Brand and visual assets</em>
+reserves the bot designs while keeping the renderer source under MIT.
+Kiln has its own MIT grant in <code>packages/kiln/LICENSE</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Suppose an operator saves “Launch is on 3 May” under
+<code>launch</code>. A chat about a <em>launcher</em> also qualifies.
+Kiln copies the date into the conversation before the input. The desktop
+transcript omits that copy, so someone reviewing the chat can see the
+question and answer without the date that informed it.</p>
+<p>Changing the rule to 8 May changes what the next match supplies. A
+previous injection holds its own text. The same rule id can therefore
+explain 2 different dates in one conversation
+(<code>context.ts:92-118,139-143,186-201</code> under
+<code>packages/kiln/src/</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Editing the rule changes the next match. A previous conversation entry keeps the date it received.</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Editing the rule changes the next match. A previous conversation entry keeps the date it received.
+flowchart TD
+    A[&quot;Save launch rule&lt;br/&gt;3 May&quot;] --&gt; B[&quot;Chat mentions launcher&quot;]
+    B --&gt; C[&quot;Match launch&quot;]
+    C --&gt; D[&quot;Write 3 May into&lt;br/&gt;conversation context&quot;]
+    D --&gt; E[&quot;Admit chat input&quot;]
+    E --&gt; F[&quot;Edit same rule&lt;br/&gt;to 8 May&quot;]
+    F --&gt; G{&quot;Where is the date read?&quot;}
+    G --&gt;|Past entry| H[&quot;Stored copy&lt;br/&gt;3 May&quot;]
+    G --&gt;|Next match| I[&quot;Live rule&lt;br/&gt;8 May&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The desktop ships a local Kiln. An operator can also connect to a
+standalone host. Kiln opens <code>hearth.sqlite</code> under its
+configured home through <code>@earendil-works/pi-durable</code> 1.7.0.
+Its HTTP server checks a bearer token before routing rule and
+conversation requests (<code>packages/kiln/package.json</code>,
+<code>config.ts:77-90</code>, <code>index.ts:119-177</code>,
+<code>server.ts:169-191</code>,
+<code>server/http.ts:182-188</code>).</p>
+<p>Saving and matching rules needs neither an embedding service nor a
+provider key. Answering needs a model, which can run locally through
+Ollama. A project guide is editable on disk. For rules the operator can
+inspect and repair the live list through <code>/context-rules</code>
+(<code>README.md</code>, <code>server/routes/tasks.ts:61-92</code>).</p>
+<p>Kiln runs <code>backupDatabase</code> at startup and every 24 hours.
+It checks SQLite integrity and table presence, then prunes dated
+snapshots to 30. A snapshot taken before a deletion can contain the
+removed text (<code>index.ts:48,279-288</code>,
+<code>backup.ts:6-35,64-117</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p>Paths below start at <code>packages/kiln/src/</code> unless otherwise
+indicated.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Follow the state change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save a rule</td>
+<td><code>server/routes/tasks.ts</code> →
+<code>parseContextRuleInput</code> → <code>createContextRule</code> in
+<code>context.ts</code>. The commit increments <code>sequence</code> and
+appends the rule.</td>
+</tr>
+<tr>
+<td>Match a chat</td>
+<td>Repository root <code>src/piApi.ts:708-745</code> →
+<code>server/routes/conversations.ts:273</code> →
+<code>handleConversationAction</code> → <code>inputTextOf</code> →
+<code>injectContextForInput</code>.</td>
+</tr>
+<tr>
+<td>Edit or remove</td>
+<td><code>updateContextRule</code> patches the object by id.
+<code>deleteContextRule</code> filters the array. Both operate on
+<code>ContextRulesDoc</code>.</td>
+</tr>
+<tr>
+<td>Delegate</td>
+<td><code>registry.ts:75-83</code> installs <code>Sessions</code>. The
+spawn branch of <code>sessions.ts</code> records the requester,
+supervisor and assignment before submitting the brief.</td>
+</tr>
+<tr>
+<td>Save a finding</td>
+<td><code>SessionTool</code> checks <code>workerAssignment</code>, the
+task version and pending input before writing
+<code>entry.completion</code> and <code>entry.report</code> in one
+commit (<code>sessions.ts:826-870</code>).</td>
+</tr>
+<tr>
+<td>Recall and correct</td>
+<td><code>crewState</code> resolves membership. <code>results</code>
+formats the claim, then <code>recordRetrieved</code> records its
+version. <code>reopen</code> calls <code>submitCrewMessage</code> and
+<code>rearmWorker</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The harness stores one <code>hearth.context-rules</code> document at
+session scope. Its snapshot takes no conversation id. Each
+<code>ContextRule</code> holds <code>id</code>, <code>keywords</code>,
+<code>text</code>, <code>enabled</code> and <code>createdAt</code>. A
+new conversation in the same store can read an existing rule
+(<code>context.ts:18-49</code>).</p>
+<p>Despite its name, <code>hearth.sessions</code> belongs to a
+conversation. Its <code>items</code> map holds the crew. A nested
+request gives the supervisor a reference to the requester's record
+through <code>taskOwner</code>. A fork starts with an empty crew
+(<code>sessions.ts:322-330,1360-1398</code>).</p>
+<p>A worker's assignment version combines its conversation id with
+<code>taskAt</code> or <code>spawnedAt</code>. A completion carries a
+summary, evidence, remaining work, outcome, task version, timestamp and
+request id. These clocks date assignments and writes. Neither record
+models when the asserted fact was true
+(<code>threadResults.ts:3-6</code>,
+<code>sessions.ts:855-864</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>A keyword selects every matching rule.</strong> Kiln joins
+text parts with no separator and lowercases both sides of a substring
+comparison. One hit selects the whole rule once. Array order determines
+injection order. Each body can occupy 20,000 UTF-16 code units and the
+loop submits every match without a combined token budget
+(<code>images.ts:128-138</code>,
+<code>context.ts:44-75,186-201</code>).</p>
+<p><strong>Project guidance has its own lookup.</strong>
+<code>createAgentsMdSection</code> tries <code>AGENTS.md</code>,
+<code>AGENTS.MD</code>, <code>CLAUDE.md</code> and
+<code>CLAUDE.MD</code> in the working directory, then in Kiln's home.
+The first nonempty read wins. Choosing a project guide leaves the
+store-wide keyword list intact (<code>agents.ts:32-61</code>,
+<code>registry.ts:80-83</code>).</p>
+<p><strong>A stored reference alone cannot grant access.</strong> For a
+<code>taskOwner</code> reference, <code>crewState</code> resolves the
+owner's key, checks the worker id and both creator fields, then requires
+a local lead matching the reader. Direct entries come from the reader's
+own crew document. This is the scope check on report retrieval
+(<code>sessions.ts:352-370,882-885</code>).</p>
+<p>Without a name, <code>session results</code> sorts unread claims
+first, then by time, and takes 5. Naming a worker selects that entry
+directly, even with <code>unread: true</code>.
+<code>crewEntryText</code> limits report text to 8,000 code units and
+includes a thread link for a regular report
+(<code>sessions.ts:169-170,659-675,914-951</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>An authenticated client supplies the text. Kiln trims keywords, keeps
+up to 50 of at most 80 code units each and defaults <code>enabled</code>
+to true. A successful commit makes the rule available to the next
+snapshot. I found no extraction job or periodic rewrite of the rule list
+(<code>context.ts:53-90</code>).</p>
+<p>An empty keyword array or blank replacement body on PATCH leaves that
+field unchanged. Disable the rule to pause it. DELETE removes the id
+from the live list. A client can submit the same text under a fresh id.
+The deletion records no rejected value
+(<code>context.ts:68-118</code>).</p>
+<p><strong>Each hit adds an awaited write before input
+admission.</strong> Kiln checks for an admitted retry and an explicit
+busy refusal first. It submits each context entry separately, then opens
+the transaction that admits the input. A failure between those
+operations could leave context without the matching question
+(<code>server/routes/conversationActions.ts:96-139,188-234</code>).</p>
+<p><strong>Worker corrections advance the version.</strong> Reopening
+clears the live completion and reports, and advances <code>taskAt</code>
+by at least 1 even if the clock has not advanced. A delayed completion
+naming the old task fails the version check
+(<code>sessions.ts:514-550,577-594,841-853,1061-1076</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The path into Kiln determines whether the rule runs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Where it enters</th>
+<th>Keyword lookup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desktop chat</td>
+<td><code>piSendPrompt</code> posts <code>type: input</code> to
+<code>/conversations/:id/submit</code></td>
+<td>Yes, for nonblank text</td>
+</tr>
+<tr>
+<td>Scheduled run</td>
+<td><code>scheduler.ts:367-386</code> calls
+<code>conversation.admit</code> inside the run transaction</td>
+<td>Bypasses the HTTP handler</td>
+</tr>
+<tr>
+<td>Initial worker brief</td>
+<td><code>sessions.ts:1410-1416</code> calls <code>handle.submit</code>
+on the new conversation</td>
+<td>Bypasses the HTTP handler</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>contextEntry</code> puts the rule id and raw text in
+<code>data</code>. Its <code>model</code> field carries a user-role
+message with a preamble identifying the injection. The desktop maps
+<code>pi.user</code> and <code>ember.guest-input</code> to human
+messages and skips <code>hearth.context</code>
+(<code>context.ts:125-143</code>, repository root
+<code>src/lib/piMapping.ts:821-884</code>).</p>
+<p>A worker notification can carry identifiers while the claim stays
+available on demand (<code>threadSupervisor.ts:138-155</code>).
+<code>session read</code> returns up to 12 transcript entries with up to
+2,000 code units of evidence each. A coordinator can inspect that page
+without consuming the report's unread flag
+(<code>threadResults.ts:8-30</code>,
+<code>sessions.ts:1035-1058</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>A read receipt belongs to a result version.</strong> Kiln
+formats the answer before marking it read. If another report replaces it
+between those steps, <code>recordRetrieved</code> compares request ids
+and leaves the replacement unread. The supervisor and requester share
+that receipt (<code>sessions.ts:935-946</code>,
+<code>threadResults.ts:24-30</code>).</p>
+<p><strong>The mutation history covers explicit worker claims.</strong>
+In the same commit as the live write, Kiln appends
+<code>hearth.task-completion</code> with the full claim to the worker
+and <code>hearth.thread-result</code> with identifying metadata to the
+owner. Reopening clears the live answer while the completion entry
+survives. A <code>hearth.context</code> entry instead records use of a
+rule. It cannot reconstruct edits between matches
+(<code>sessions.ts:855-867</code>,
+<code>context.ts:92-118,139-143</code>).</p>
+<p><strong>Retrieval changes the warning.</strong> The first result
+calls the worker claim unverified. The next says <em>previously
+retrieved</em>. Both reads return the text. The report's outcome
+describes task progress and a rule's <code>enabled</code> flag controls
+delivery. I found neither a truth verdict that withholds a claim nor a
+pending memory that requires independent human approval
+(<code>sessions.ts:659-672,826-870</code>,
+<code>context.ts:44-49</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the committed tests under <code>packages/kiln/test/</code>. I
+did not run Ember, Kiln or their tests. I found a transcript benchmark
+in <code>scripts/benchmark-transcript.ts</code> and no linked project
+paper or memory benchmark result.</p>
+<ul>
+<li><strong>What reached the model.</strong>
+<code>context.test.ts:65-97</code> checks the rule body and preamble in
+<code>conversation.context()</code> and separately checks the stored
+entry. A data-only write would fail the first check.</li>
+<li><strong>What the matcher test misses.</strong> The disabled rule
+uses <code>seo</code>. The input contains <code>VEDIC</code>. Removing
+the enabled check would leave the expected result unchanged
+(<code>context.test.ts:56-63</code>).</li>
+<li><strong>What must stay out.</strong>
+<code>crewDelivery.test.ts:133-141</code> gives
+<code>crewEntryText</code> both a failure and a stale silent success. It
+requires the failure and excludes the success. This tests the selector
+used by <code>results</code>. The fixture constructs both fields
+together, while the supervisor normally clears the silent copy on a
+shown report (<code>crew.ts:455-489</code>).</li>
+<li><strong>What survives replay.</strong>
+<code>taskLifecycle.test.ts:285-298</code> expects 66 completion events
+beside 64 retained call receipts. Replaying the evicted first call must
+leave the count at 66. <code>threadCoordination.test.ts:250-260</code>
+checks a stale read against a replacement result.</li>
+<li><strong>What survives a restart.</strong>
+<code>flatWorkers.test.ts:250-274</code> closes SQLite after a
+subscription and completes the assignment after reopening. It requires
+the supervisor to resolve the summary and the requester to receive
+exactly 1 result event and 1 notice across 2 ticks.</li>
+<li><strong>Which reads and writes are refused.</strong>
+<code>flatWorkers.test.ts:89-125,175-182</code> exercises supervisor
+access and a stale lead. <code>wire.test.ts:950-993</code> expects a
+busy refusal to leave no context entry. That check covers refusal before
+injection.</li>
+</ul>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<p>Give each assignment a version. Record the version the reader
+actually received and compare it with the live version before marking
+anything read. Keep completion history separate from the bounded set of
+retry receipts.</p>
+<h3 id="avoid">Avoid</h3>
+<p>Putting recall in one transport handler makes prompt origin part of
+memory policy. Send the same keyword through chat, scheduling and
+delegation. Assert the intended text in each resulting model context.
+Include a second project and a disabled rule with the same keyword as a
+live one.</p>
+<h3 id="fit">Fit</h3>
+<p>A single operator can maintain a short shared glossary for several
+bots on one machine. A team with different release calendars per
+repository needs a project key on the rules. A workflow with frequent
+reassignment has more to borrow from the worker result protocol.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>After compaction, which injected dates survive in a resumed
+conversation when the live rule has changed?</li>
+<li>If Kiln stops after a context write and before input admission, how
+many copies reach the model when the desktop retries the same request
+id?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and recovery</strong> —
+<code>packages/kiln/src/config.ts</code>, <code>index.ts</code>,
+<code>backup.ts</code>.</li>
+<li><strong>Rules and prompt assembly</strong> —
+<code>packages/kiln/src/context.ts</code>, <code>agents.ts</code>,
+<code>server/routes/tasks.ts</code>,
+<code>server/routes/conversationActions.ts</code>.</li>
+<li><strong>Background work and reports</strong> —
+<code>packages/kiln/src/scheduler.ts</code>, <code>sessions.ts</code>,
+<code>crew.ts</code>, <code>threadResults.ts</code>,
+<code>threadSupervisor.ts</code>.</li>
+<li><strong>Client</strong> — <code>src/api.ts</code>,
+<code>src/piApi.ts</code>, <code>src/lib/piMapping.ts</code>.</li>
+<li><strong>Tests</strong> —
+<code>packages/kiln/test/context.test.ts</code>,
+<code>wire.test.ts</code>, <code>crewDelivery.test.ts</code>,
+<code>flatWorkers.test.ts</code>, <code>taskLifecycle.test.ts</code>,
+<code>threadCoordination.test.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>I ran these from the root of the pinned checkout.</p>
+<pre class="sh"><code>git grep -nE &#39;context-rules|ContextRule|matchingRules|injectContext|contextRules|hearth.context&#39;
+git grep -nE &#39;crewReportText\(|crewEntryText\(|injectContextForInput\(|contextEntry\(|ContextRulesDoc|hearth.task-completion&#39;
+git grep -n -i -E &#39;context.rules|ContextRule|injectContext|matchingRules|hearth.context|ruleId|taskOwner|hearth.task-completion|hearth.thread-result|silentReport|threadTask|recordRetrieved&#39;
+git grep -inE &#39;tombstone|rejected.value|supersed|bitemporal|valid_from|valid_until|trust.state|audit.log|verified.at|retract|reject.*rule|rule.*reject|context.rule&#39;
+git grep -n -i -E &#39;arxiv|bibtex|@article|@misc|citation|doi[.:/]|locomo|longmemeval|leaderboard|benchmark&#39;
+git ls-files | grep -i -E &#39;citation|paper|bench|eval&#39;</code></pre>
+<h2 id="history">History</h2>
+<p><strong>2026-12-31</strong> — <a
+href="https://github.com/noemit/ember-bots/commit/c905afbe01ad7c8817472cb49f20ae70291e427d"><code class="commit-id" title="c905afbe01ad7c8817472cb49f20ae70291e427d">c905afbe…</code></a>
+— First reading. Scope and mutation history cover <a
+href="#6-retrieval-mechanics">worker reports</a>. The <a
+href="#10-tests-evals-and-benchmarks">negative case</a> selects between
+2 outcomes in a test fixture. I screened the checkout before reading.
+The 1 auto-run finding was a README plugin manifest containing metadata.
+The screen also flagged 4 dependency surfaces inside the cooldown and 1
+manifest with floating ranges. I installed and ran nothing from the
+checkout.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

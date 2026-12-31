@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1099 of 1101 screened at the report's current pin.**
+**Progress: 1100 of 1102 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 2 report(s) have no record at all.
@@ -17,8 +17,8 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 534 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 485 |
+| Repositories with an auto-run surface (`RUNS`) | 535 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 486 |
 | Repositories with build-time execution (`EXEC`) | 777 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 12 |
 | Repositories that could not be screened | 0 |
@@ -185,6 +185,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`eidetic`](../../content/systems/eidetic.md) | `.claude/settings.json`, `hooks/` |
 | [`eliot-memory-os`](../../content/systems/eliot-memory-os.md) | `integrations/claude/eliot/.claude-plugin/plugin.json`, `integrations/claude/eliot/.mcp.json`, `integrations/claude/eliot/hooks/`, `integrations/claude/eliot/hooks/hooks.json` |
 | [`elizaos`](../../content/systems/elizaos.md) | `.gitmodules` |
+| [`ember-bots`](../../content/systems/ember-bots.md) | `.agents/skills/readme-atlas/.claude-plugin/plugin.json` |
 | [`empirica`](../../content/systems/empirica.md) | `.cursorrules`, `.github/copilot-instructions.md`, `.gitmodules` |
 | [`emulo`](../../content/systems/emulo.md) | `.claude-plugin/`, `server.json`, `smithery.yaml` |
 | [`engram`](../../content/systems/engram.md) | `.claude-plugin/`, `.devcontainer/devcontainer.json`, `plugin/claude-code/.claude-plugin/plugin.json`, `plugin/claude-code/hooks/`, `plugin/claude-code/hooks/hooks.json` |

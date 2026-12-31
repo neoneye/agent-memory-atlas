@@ -559,6 +559,8 @@ prefix differs each turn by construction. The block is small enough that the
 tokens do not matter; the cache miss it forces every turn is the cost, and
 nothing in the repository measures it.
 
+Test where a prompt enters the runtime. In [Ember Bots](../systems/ember-bots/#8-agent-integration), a chat that mentions a launch can pick up a saved release date. Schedule the same words on the same host and Kiln admits them directly, bypassing the HTTP handler that looks up the date. A test of the matcher alone cannot detect that difference.
+
 ### Correction
 
 This is where systems diverge sharply.
@@ -1394,6 +1396,7 @@ the same shape, and nothing in this corpus has one.
 
 ### MCP/API/SDK Surfaces
 
+- [Ember Bots](../systems/ember-bots/#7-write-mechanics) keeps rule editing in `packages/kiln/src/server/routes/tasks.ts`. Follow `injectContextForInput` in `server/routes/conversationActions.ts` to see which writes happen before the input transaction.
 - [`mem0`](../systems/mem0/): Python SDK and service/API paths.
 - [`langmem`](../systems/langmem/): LangChain/LangGraph tools.
 - [`honcho`](../systems/honcho/): service endpoints and SDK-facing models.

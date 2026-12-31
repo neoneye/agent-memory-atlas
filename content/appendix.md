@@ -802,6 +802,7 @@ page_kind: comparison
 - [`goolux`](../systems/goolux/)
 - [`meelin`](../systems/meelin/)
 - [`localmaxxer`](../systems/localmaxxer/)
+- [`ember-bots`](../systems/ember-bots/)
 
 ## Repos Inspected
 
@@ -1908,6 +1909,7 @@ page_kind: comparison
 - [Xnett-Dev/goolux](https://github.com/Xnett-Dev/goolux) at [`ba8bb80920237a06f21dfaf0f2f4bb1f6fd4d863`](https://github.com/Xnett-Dev/goolux/commit/ba8bb80920237a06f21dfaf0f2f4bb1f6fd4d863) — I traced standalone memory through the save check, task events and scoped recall. I recomputed the two published a8 pass counts from trial files. Neither suite exercises cross-session recall. I did not run Goolux or its benchmarks.
 - [arkapravasinha/meelin](https://github.com/arkapravasinha/meelin) at [`98aba6172c249b7b7d793de325f74adb3dbfea1d`](https://github.com/arkapravasinha/meelin/commit/98aba6172c249b7b7d793de325f74adb3dbfea1d) — I traced workspace recall, proposed guide rules and global promotion. I recounted the published memory trials and read the reset code. I did not run Meelin or its benchmarks.
 - [LocalMaxxer/LocalMaxxer](https://github.com/LocalMaxxer/LocalMaxxer) at [`e8f3840cabc71c52185e817070ef6dfb2c8b302d`](https://github.com/LocalMaxxer/LocalMaxxer/commit/e8f3840cabc71c52185e817070ef6dfb2c8b302d) — I traced MaxxBot report storage, prompt assembly and handoffs between bots. I did not run LocalMaxxer or measure inference speed.
+- [noemit/ember-bots](https://github.com/noemit/ember-bots) at [`c905afbe01ad7c8817472cb49f20ae70291e427d`](https://github.com/noemit/ember-bots/commit/c905afbe01ad7c8817472cb49f20ae70291e427d) — I traced rule injection through chat, scheduling and delegation and checked worker report retrieval against the committed tests. I did not run Ember or Kiln.
 
 ## What the licences actually say
 
@@ -1942,6 +1944,8 @@ do with the code afterwards, and that is worth knowing before you open the file
 rather than after.
 
 A dependency can change the terms of a deployment. [AgenticOS](../systems/agenticos/#1-executive-summary) ships Apache-2.0 source and documents the separate terms of the PyMuPDF parser in its backend image.
+
+Software and artwork can carry different terms. [Ember Bots](../systems/ember-bots/#1-executive-summary) distributes its renderer under MIT and reserves the bot designs it draws.
 
 ## Commands Used
 
