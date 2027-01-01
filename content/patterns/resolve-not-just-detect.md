@@ -438,6 +438,8 @@ wired: the row changes status and the losing edge is still served
 
 [Meelin](../../systems/meelin/#7-write-mechanics) gives resemblance and replacement different consequences. A `newer` link can put both statements into a result requested with `k=1`. A `replaces` link excludes the older statement. Deleting the replacement removes the link by cascade, restoring the old answer. The committed test requires both results in sequence.
 
+[SuperAgent-OpenCode](../../systems/superagent-opencode/#what-verification-verifies) counts successful repairs by scanning `memory_repair` events. The default allowance is 3 per memory id. Pruning old metrics can reopen the allowance even though the versions record every change. When a repair limit matters, test it again after maintenance.
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

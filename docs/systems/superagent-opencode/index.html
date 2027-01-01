@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A coding agent follows links from
+the current task and can reopen archived tool output after OpenCode
+compacts the conversation.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="SuperAgent-OpenCode — Agent Memory Atlas">
+    <meta property="og:description" content="A coding agent follows
+links from the current task and can reopen archived tool output after
+OpenCode compacts the conversation.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SuperAgent-OpenCode — Agent Memory Atlas">
+    <meta name="twitter:description" content="A coding agent follows
+links from the current task and can reopen archived tool output after
+OpenCode compacts the conversation.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>SuperAgent-OpenCode — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "SuperAgent-OpenCode",
+      "description": "A coding agent follows links from the current task and can reopen archived tool output after OpenCode compacts the conversation.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Task-focused coding memory</p>
+          <h1>SuperAgent-OpenCode</h1>
+          <p class="document-deck">A coding agent follows links from the
+current task and can reopen archived tool output after OpenCode compacts
+the conversation.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/byjameson/SuperAgent-OpenCode">
+              <span>Source</span>
+              <strong>byjameson/SuperAgent-OpenCode</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/byjameson/SuperAgent-OpenCode/commit/f6cb3adfda58ec4929ad8335b3952e25da9b1bc3" title="f6cb3adfda58ec4929ad8335b3952e25da9b1bc3">
+              <span>Analyzed revision</span>
+              <code>f6cb3adf…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2027-01-01</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/byjameson--SuperAgent-OpenCode" title="The atlas keeps a copy of the source so you can check the report if the original moves or disappears">
+              <span>Archived source</span>
+              <strong>byjameson--SuperAgent-OpenCode</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>10,687
+lines across 45 TypeScript files in src/, including 8,303 in the core
+and OpenCode adapter</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>21
+commits by 1 author from 31 December 2026 to 1 January
+2027</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>100
+top-level test declarations in 16 TypeScript files. I read the tests and
+benchmark results without running SuperAgent.</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>SuperAgent-OpenCode gives a coding agent project notes it can revise
+across sessions and an archive it can consult after compaction. Its
+strongest idea is to follow different links depending on why a note
+matched. Its weakest promise is lossless recall. A tool result can
+acquire an archive reference before the archive accepts any text.</p>
+<p><a
+href="https://github.com/byjameson/SuperAgent-OpenCode/blob/f6cb3adfda58ec4929ad8335b3952e25da9b1bc3/docs/WHY_SUPERAGENT.md">Why
+SuperAgent</a> makes 3 claims worth separating. The core can select
+notes and reconstruct context locally without an embedding service or a
+second model. The host can send those notes to its configured provider.
+Recovering a detail depends on what survived capture and what the tool
+can return.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A record of a command's output and a decision about what to do next
+have different authors. The adapter saves the output. The main agent
+decides whether to write a decision and which source to cite. The
+decision defaults to active and the next session in the project can use
+it (<code>src/core/tools-service.ts:68-105</code>,
+<code>src/core/memory.ts:230-247</code>).</p>
+<p><strong>A changed file and a reversed decision have different
+effects.</strong> If verification finds a changed file, it can mark a
+linked note <code>stale</code>. The model can see the warning and the
+note together. If the agent invalidates the decision, the store clears
+its pin and default search and prompt assembly exclude it
+(<code>src/core/verification.ts:123-137</code>,
+<code>src/core/memory.ts:366-374, 484-489</code>,
+<code>src/core/retrieval.ts:106-113, 430-438</code>).</p>
+<p>The <code>trust_state</code> mark rests on that invalidation. The
+field called <code>trust</code> names the source's authority. The
+separate <code>verification</code> field can change rank. Neither a
+source label nor a high score can put an invalidated decision back into
+the default result.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — How a project decision can survive a stale file, leave default recall and return under a new id</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: How a project decision can survive a stale file, leave default recall and return under a new id
+flowchart TD
+    A[&quot;Agent saves a decision&quot;] --&gt; B[&quot;Active project note&quot;]
+    B --&gt; C[&quot;File changes&quot;]
+    C --&gt; D[&quot;Verifier marks it stale&quot;]
+    D --&gt; E[&quot;Eligible for recall&lt;br/&gt;with a warning&quot;]
+    B --&gt; F[&quot;Agent reverses&lt;br/&gt;the decision&quot;]
+    F --&gt; G[&quot;Invalidated and unpinned&quot;]
+    G --&gt; H[&quot;Excluded by default&lt;br/&gt;readable by id&quot;]
+    H --&gt; I[&quot;Agent saves the&lt;br/&gt;same words again&quot;]
+    I --&gt; J[&quot;New active id if no&lt;br/&gt;active duplicate exists&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package targets Node.js 24 or later.
+<code>opencode plugin add superagent-opencode</code> loads the packaged
+adapter through <code>./server</code> after restart. The core uses Node
+built-ins and opens <code>~/.superagent/engine/memory.db</code> by
+default. An existing legacy directory or a configured data directory can
+change that path (<code>package.json</code>,
+<code>src/core/config.ts:347-357</code>,
+<code>src/core/engine.ts:114-128</code>).</p>
+<p>SQLite provides FTS5, transactions and local inspection. The
+synchronous wrapper requests WAL for a disk database and sets a 5-second
+busy timeout. Writers start with <code>BEGIN IMMEDIATE</code>. Store and
+search work offline. The CLI backs up the database with
+<code>VACUUM INTO</code> and offers an encrypted export
+(<code>src/core/db.ts:31-44, 84-108</code>,
+<code>src/core/engine.ts:156-160</code>,
+<code>src/cli.ts:334-356</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Start</th>
+<th>Follow the operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenCode accepts a prompt</td>
+<td><code>src/adapters/opencode/index.ts:559-577</code> journals the
+message and creates a checkpoint for a new admission.
+<code>src/core/journal.ts:106-129</code> looks up the message id
+first.</td>
+</tr>
+<tr>
+<td>Agent saves or corrects a note</td>
+<td><code>src/core/tools-service.ts</code> normalizes the batch.
+<code>MemoryEngine.applyMemoryOps</code> binds the caller and checks the
+operation. <code>MemoryStore.applyOne</code> dispatches it
+(<code>src/core/engine.ts:273-490</code>,
+<code>src/core/memory.ts:609-655</code>).</td>
+</tr>
+<tr>
+<td>OpenCode prepares a request</td>
+<td><code>src/adapters/opencode/index.ts:600-705</code> archives the
+input and calls <code>compileContext</code>.
+<code>src/core/engine.ts:496-565</code> builds the memory block and
+hands the request to <code>src/core/context.ts</code>.</td>
+</tr>
+<tr>
+<td>OpenCode compacts</td>
+<td><code>buildCompactionSummary</code> assembles the replacement and
+the hook sets <code>ev.result</code>
+(<code>src/adapters/opencode/index.ts:118-201, 845-889</code>).</td>
+</tr>
+<tr>
+<td>Agent reopens a source</td>
+<td><code>MemoryToolService.history</code> resolves the memory, tool or
+message reference through <code>ArchiveStore</code>
+(<code>src/core/tools-service.ts:178-222</code>,
+<code>src/core/archive.ts:174-188, 397-435</code>).</td>
+</tr>
+<tr>
+<td>Session goes idle or reverts</td>
+<td>The adapter calls <code>verify</code> or
+<code>rollbackForRevert</code>. The latter calls
+<code>CheckpointManager.rollback</code>
+(<code>src/adapters/opencode/index.ts:924-943, 1139-1162, 1265</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>memories</code> holds the current text, category, content hash,
+importance, confidence, pin, status, provenance and links.
+<code>memory_file_refs</code> ties paths to hashes at write time.
+<code>memory_versions</code> keeps a snapshot per memory id and version.
+The timestamps date edits. They give no separate interval for when the
+decision applied in the project (<code>src/core/schema.ts</code>,
+<code>src/core/memory.ts:163-187</code>).</p>
+<p><strong>Even <code>global</code> has a project boundary.</strong>
+OpenCode uses the host project id or a hash of the normalized directory.
+<code>buildFilter</code> applies the project predicate before admitting
+project and global rows or the caller's session rows.
+<code>isMemoryVisible</code> makes the corresponding decision for ids,
+including the branch check for session records
+(<code>src/adapters/opencode/index.ts:84-91</code>,
+<code>src/core/memory.ts:100-120, 455-480</code>).</p>
+<p><code>history</code> has a wider reach within that project. Search
+defaults to the session when supplied, and
+<code>session_scope: "project"</code> widens it. Retrieval by tool
+reference checks the project directly. A session-scoped note and the log
+it cites therefore have different audiences
+(<code>src/core/tools-service.ts:178-222</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>A matching filename buys more context for the current task
+than for a search hit.</strong> The focused selector starts with up to
+500 active records ordered by pin, importance and update time. It takes
+pins first. Its default budget is 40 records and 1,500 estimated tokens.
+Pins in that pool can exceed both limits and trigger an overflow warning
+(<code>src/core/memory.ts:570-582</code>,
+<code>src/core/config.ts:235-245</code>,
+<code>src/core/retrieval.ts:106-151</code>).</p>
+<ol type="1">
+<li>The core accepts an explicit task id. The OpenCode context hook
+passes the latest user text, file hints and error text. Without a task
+id the selector prefers the latest <code>In Progress</code> record in
+the pool, then a pending task with token overlap. With no usable query
+tokens it can take a pending task by importance.</li>
+<li>Follow explicit <code>relatedIds</code> in either direction, then
+the same <code>taskId</code>, then up to 4 neighbours sharing files per
+seed. Goals and trusted guardrails compete for the remaining space.</li>
+<li>Add automatic hits. Only explicit links expand from these hits.
+Without a task seed, up to 5 high-importance notes outside the task
+groups can fill gaps
+(<code>src/adapters/opencode/index.ts:694-704</code>,
+<code>src/core/retrieval.ts:175-306</code>).</li>
+</ol>
+<p>That distinction keeps a match on a common file from importing
+another task's backlog. It also makes an abandoned
+<code>In Progress</code> marker expensive. A new request can match
+another task and still lose the first places in the block.</p>
+<p>For keyword lookup, <code>autoRetrieve</code> takes up to 16
+meaningful terms and checks overlap again after search.
+<code>MemoryStore.search</code> joins prefix terms with OR and takes up
+to 80 FTS5 candidates, with a <code>LIKE</code> fallback. BM25
+magnitude, importance, recency, pins, verification and authority
+contribute to the score (<code>src/core/retrieval.ts:402-422</code>,
+<code>src/core/memory.ts:87-97, 510-568, 676-700</code>).</p>
+<p>The automatic limit of 8 includes pins and focused records that the
+caller has selected. If 8 of those appear in the initial 60-row pass,
+they can consume the allowance before a new keyword hit gets in
+(<code>src/core/retrieval.ts:153-174, 363-419</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A successful insert is searchable when the tool returns. The caller
+waits for SQLite, including the FTS update, file references and first
+version. <code>memory</code> accepts up to 50 operations. The engine
+loops over them and passes single operations to <code>applyBatch</code>,
+so a failed item can follow a committed one
+(<code>src/core/tools-service.ts:68-105</code>,
+<code>src/core/engine.ts:294-490</code>,
+<code>src/core/memory.ts:257-293, 594-618</code>).</p>
+<p>The tool chooses project scope when omitted. Calling
+<code>MemoryStore.insert</code> directly with a session id defaults to
+session scope. Deduplication compares lowercased, whitespace-normalized
+text against active records in the same project, scope and branch. A
+repeated sentence under a different task can return the existing record
+without adding the new task link. After invalidation the hash is free
+for reuse. There is no rejected-value tombstone on this path
+(<code>src/core/ids.ts:11-18</code>,
+<code>src/core/memory.ts:199-228</code>).</p>
+<p><strong>Rollback adds to the audit.</strong> Each changed row
+increments its version and saves the resulting snapshot with time,
+actor, reason and source message id. Rollback uses that same update
+path. <code>writeVersion</code> uses <code>INSERT OR REPLACE</code>, so
+the fresh key supplied by the writer is what keeps history append-only.
+The schema permits replacement on key reuse
+(<code>src/core/memory.ts:163-174, 328-361</code>,
+<code>src/core/checkpoint.ts:107-155</code>).</p>
+<p>A checkpoint is selective. <code>scopeRecords</code> asks for 5,000
+project/global and 5,000 session rows. <code>MemoryStore.list</code>
+clamps each call to 500. Rollback compares the snapshot to live rows,
+including shared project notes, without checking which session made the
+edit. The restore patch omits <code>trust</code> and
+<code>taskId</code>. A fork copies session records with fresh ids and
+empty <code>relatedIds</code>
+(<code>src/core/checkpoint.ts:58-72, 107-174, 214-244</code>,
+<code>src/core/memory.ts:570-582</code>).</p>
+<p>The ongoing work is verification. OpenCode throttles idle checks to a
+default interval of 20 seconds. The verifier can update stale records
+and open issues. I found no scheduled rewrite of the whole memory store
+in the core or adapters (<code>src/core/config.ts:297-302</code>,
+<code>src/adapters/opencode/index.ts:924-943</code>,
+<code>src/core/verification.ts:121-201</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>OpenCode binds <code>memory</code>, <code>memory_search</code> and
+<code>history</code> to the project. Its context hook appends the
+changing block as a final user-role message. The default
+<code>audit</code> mode preserves the host system prompt
+(<code>src/adapters/opencode/index.ts:752-756, 1022-1055</code>,
+<code>src/core/prompt-optimizer.ts:167-202</code>).</p>
+<p>While the request fits, the compiler defers new compression of old
+tool results. The engine saves up to 400 compressed ids per session.
+Keeping those results short when the budget grows avoids changing the
+cached prefix a second time (<code>src/core/context.ts:148-224</code>,
+<code>src/core/engine.ts:586-596</code>).</p>
+<p><strong>Compaction changes the selection rule.</strong>
+<code>buildCompactionSummary</code> switches from <code>focused</code>
+to <code>all</code> under the memory budget. It adds up to 5 user
+requests, 5 tool summaries with references, 4 archived messages and 8
+open issues. A fact left out during normal work can enter the
+conversation here. Even an empty note store can yield a useful tool
+reference (<code>src/adapters/opencode/index.ts:118-201</code>).</p>
+<p>The hook replaces the native summary by default.
+<code>compaction.replaceNative: false</code> lets the host summarize,
+and reconstruction errors allow native fallback by default.
+<code>compaction.proactive</code> separately controls asking the host to
+compact as archived history grows
+(<code>src/core/config.ts:289-296</code>,
+<code>src/adapters/opencode/index.ts:460-483, 845-889</code>).</p>
+<p>The other adapters have narrower roles. Codex records compaction
+events and Claude Code supplies instructions to the summarizer. Both can
+inject notes on session start and expose tools over stdio MCP. DeepSeek
+Harness registers a system context block and can shorten large tool
+results after execution
+(<code>src/adapters/codex/index.ts:178-207</code>,
+<code>src/adapters/claude/index.ts:273-302</code>, their sibling
+<code>mcp-server.ts</code> files and
+<code>src/adapters/deepseek-harness/index.ts:210-282</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="what-an-archive-reference-guarantees">What an archive reference
+guarantees</h3>
+<p><strong>The adapter computes the reference before it knows the write
+succeeded.</strong> <code>analyzeMessages</code> derives it from session
+and call ids. <code>archiveMessages</code> returns that analysis when
+archiving is disabled and catches storage errors.
+<code>compressionFor</code> accepts the id as enough to make a smaller
+note. The check for dropping an entire protocol group separately
+requires archive coverage
+(<code>src/adapters/opencode/messages.ts:241-258, 334-348</code>,
+<code>src/adapters/opencode/index.ts:327-332, 398-404</code>,
+<code>src/core/context.ts:98-123, 165-180</code>).</p>
+<p>Even on a successful write, 3 limits govern whether a detail comes
+back.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>OpenCode defaults and consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save</td>
+<td><code>maxToolOutputBytes</code> defaults to 2,000,000.
+<code>truncateText</code> uses JavaScript string length and slicing, so
+the unit is UTF-16 code units. A truncation notice replaces the tail
+before SQLite sees it (<code>src/core/config.ts:303-312</code>,
+<code>src/adapters/opencode/index.ts:78-82, 353-364, 1107-1116</code>).</td>
+</tr>
+<tr>
+<td>Find</td>
+<td>FTS indexes the first 500,000 code units. A <code>LIKE</code> scan
+can find later text if the combined FTS search returned zero hits
+(<code>src/core/archive.ts:114-121, 213-217, 353-393</code>).</td>
+</tr>
+<tr>
+<td>Read</td>
+<td><code>history retrieve</code> accepts line ranges for tool results
+and caps the selected text at 6,000 characters by default. A single long
+line cannot be paged by character offset. The serialized tool reply has
+its own 8,000-character cap (<code>src/core/archive.ts:174-188</code>,
+<code>src/core/tools-service.ts:57-66, 186-210</code>,
+<code>src/core/config.ts:314-321</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>A secret redactor is optional and off by default. The engine passes
+it to the archive and memory store, while <code>MessageJournal</code>
+receives the database directly. Treat the journal and backups as
+sensitive even with redaction enabled
+(<code>src/core/engine.ts:117-127</code>,
+<code>src/core/journal.ts:106-157</code>).</p>
+<h3 id="what-verification-verifies">What verification verifies</h3>
+<p>A model can cite a user message to obtain user attribution. Rewriting
+trusted content through the model update path downgrades and unpins it.
+The initial check establishes the source role and project compatibility.
+Whether the note accurately states the user's decision remains a
+judgement for the agent
+(<code>src/core/engine.ts:205-250, 369-400</code>).</p>
+<p>Two distinct hashes in a trusted, pinned instruction category can
+trigger a conflict even when the rules are compatible. The same agent
+can resolve issues with <code>repair</code>. Its update and supersede
+actions require a resolvable evidence id. Invalidation and archival can
+close issues without one. There is no independent human review step here
+(<code>src/core/verification.ts:157-177, 217-307</code>,
+<code>src/core/tools-service.ts:230-240</code>).</p>
+<p><strong>Pruning metrics can change which repairs succeed.</strong>
+The default limit is 3 repairs per memory id. <code>countRepairs</code>
+counts retained <code>memory_repair</code> events. Pruning those events
+reduces the count while leaving the version history in place. Archive
+and metric caps default to unlimited and can run on open when configured
+(<code>src/core/verification.ts:204-229, 299-307</code>,
+<code>src/core/maintenance.ts:106-149</code>,
+<code>src/core/engine.ts:128-150</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the tests and recomputed the following comparisons from the
+committed JSON. I did not run the plugin, its tests or the provider
+benchmarks. I found no project paper in the tree.</p>
+<p><strong>A negative test with a control.</strong> The caller requests
+4 ids. The assertion requires exactly its project fact and its session
+note, excluding a different project and a different session. Returning
+nothing fails. A separate test keeps the auth task and its decision in
+the prompt, excludes a billing fact, then requires that fact in the
+compaction summary (<code>tests/isolation.test.ts:11-24</code>,
+<code>tests/task-focus.test.ts:373-414</code>).</p>
+<p><strong>Task selection.</strong> I summed the 8 rows in <a
+href="https://github.com/byjameson/SuperAgent-OpenCode/blob/f6cb3adfda58ec4929ad8335b3952e25da9b1bc3/benchmark/results-task-focus.json">the
+offline comparison</a>. The estimated memory block fell from 7,624
+tokens across those turns to 2,065 with focus enabled, a 72.9%
+reduction. The harness marks the correct task <code>In Progress</code>
+before each turn and supplies its title and file. That measures the size
+of the selected block given a correct task marker. Finding the right
+task in a neglected backlog is a separate question
+(<code>benchmark/task-focus-ab.ts:258-310</code>).</p>
+<p><strong>Cross-session memory.</strong> In
+<code>benchmark/results-real-api-cross-session-recall-{1..5}.json</code>
+the plugin recovered all 3 generated facts in a fresh session in 5/5
+runs. The baseline answered <code>UNKNOWN</code> each time. The task
+explicitly asks for a project memory write, clears OpenCode's store
+between turns and checks the answer for the expected strings. It
+measures prompted persistence. It leaves the decision to save an
+unsolicited fact untested
+(<code>benchmark/real-api-ab.mjs:403-430, 959-971</code>).</p>
+<p><strong>Native compaction.</strong> The <a
+href="https://github.com/byjameson/SuperAgent-OpenCode/blob/f6cb3adfda58ec4929ad8335b3952e25da9b1bc3/docs/BENCHMARK_NATIVE_COMPACTION.md">comparison</a>
+repeats one line-100 code in a deleted file with a simulated
+12,000-token context. I counted the second-turn recovery check in the 4
+reported runs on <code>deepseek-v4.1-flash-1214</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Result file suffix under
+<code>benchmark/results-real-api-</code></th>
+<th>Native recovered</th>
+<th>Plugin recovered</th>
+<th>Plugin <code>compaction_replaced</code> events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compaction-recall.json</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>compaction-recall-2.json</code></td>
+<td>No</td>
+<td>Yes</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>compaction-vs-native-1.json</code></td>
+<td>No</td>
+<td>Yes</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>compaction-vs-native-2.json</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The plugin recovered the code 4/4 times. Native OpenCode recovered it
+2/4 times and exited on turn 2 in the other runs. Each plugin run
+records 1 auxiliary request. The proxy classifies requests by the
+presence of tools. The assertion allows up to 1 auxiliary request on the
+assumption that it generated the title. It cannot identify the purpose
+of that call (<code>benchmark/proxy-provider.mjs:143-161</code>,
+<code>benchmark/real-api-ab.mjs:469-500, 776-804</code>).</p>
+<p>In the last pair, prompt tokens fell from 36,650 to 32,180 (12.2%),
+uncached prompt tokens fell 85.0% and peak main request characters fell
+47.1%. Completion tokens rose 14.8%. The plugin made 6 main calls
+against 5.</p>
+<p><strong>The experiment changes the system prompt too.</strong> Both
+January runs record <code>plugin</code> mode, which replaces the host
+prompt. The package defaults to <code>audit</code>. The December pair
+omits that setting from the results. The measurements cannot isolate the
+savings from compaction alone
+(<code>benchmark/real-api-ab.mjs:609-633, 673</code>,
+<code>src/core/config.ts:262-269</code>).</p>
+<p><strong>Request rejection.</strong> The <a
+href="https://github.com/byjameson/SuperAgent-OpenCode/blob/f6cb3adfda58ec4929ad8335b3952e25da9b1bc3/benchmark/results-real-api-archive-recall-2026-12-31.json">separate
+recovery run</a> records an HTTP 400 on a 43,310-character baseline
+request against a local 42,000-character ceiling. The plugin passed 4/4
+checks including the deleted log's code. Both arms show
+<code>rejectedRequests: 0</code> because that counter counts budget
+refusals. The size rejection appears in <code>errors</code> and
+<code>failedRequests</code>
+(<code>benchmark/proxy-provider.mjs:174-207</code>,
+<code>benchmark/real-api-ab.mjs:823-824</code>).</p>
+<p>I would put a unique marker beyond each archive limit, include a
+competing FTS hit and require retrieval of the marker through the tool.
+A second case should make the archive write fail and check that the
+outgoing request keeps the original result.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<p>Give the current task a wider set of links than an incidental keyword
+hit. Test both against a shared file with an unrelated task attached.
+Keep a positive control for the decision that must travel with the
+task.</p>
+<h3 id="avoid">Avoid</h3>
+<p>Do not issue a recovery promise from a computed id. Have the archive
+return a receipt with the retained length and a way to page by offset.
+Decide whether to compress only after inspecting that receipt.</p>
+<h3 id="fit">Fit</h3>
+<p>This fits a developer who wants project continuity on one machine and
+can maintain hooks as the host evolves. A team relying on complete logs
+for incident reconstruction needs a separate retention policy and a
+tested export path. Sharing the database also calls for a decision about
+who may roll back a project edit.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How much of the measured prompt saving survives with both arms
+preserving the same host prompt?</li>
+<li>In a project with concurrent sessions, should reverting a prompt
+restore a shared decision that a teammate changed after the
+checkpoint?</li>
+<li>How often does the agent follow a reference successfully when one
+output line exceeds the retrieval cap?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage and mutation</td>
+<td><code>src/core/db.ts</code>, <code>schema.ts</code>,
+<code>memory.ts</code>, <code>ids.ts</code>,
+<code>checkpoint.ts</code></td>
+</tr>
+<tr>
+<td>Search and assembly</td>
+<td><code>src/core/retrieval.ts</code>, <code>archive.ts</code>,
+<code>context.ts</code>, <code>token.ts</code>,
+<code>prompt-optimizer.ts</code></td>
+</tr>
+<tr>
+<td>Capture and upkeep</td>
+<td><code>src/core/engine.ts</code>, <code>journal.ts</code>,
+<code>verification.ts</code>, <code>maintenance.ts</code></td>
+</tr>
+<tr>
+<td>Integration</td>
+<td><code>src/core/tools-service.ts</code>,
+<code>src/adapters/opencode/index.ts</code>, <code>messages.ts</code>,
+<code>dist/adapters/opencode/index.js</code></td>
+</tr>
+<tr>
+<td>Tests and measurements</td>
+<td><code>tests/isolation.test.ts</code>, <code>memory.test.ts</code>,
+<code>task-focus.test.ts</code>,
+<code>verification-checkpoint.test.ts</code>,
+<code>benchmark/real-api-ab.mjs</code>,
+<code>benchmark/proxy-provider.mjs</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="recorded-searches">Recorded Searches</h3>
+<p>From the repository root at the pinned revision I used these searches
+across tracked files.</p>
+<pre class="sh"><code>git grep -niE &#39;tombstone|rejected_value|reject(ed)?[_ -]?hash|valid_from|valid_to|validFrom|validTo|bitemporal|approve|human.review|adjudicat|denylist|reject(ed)?[_ -]?value|valid_until|effective_at&#39; -- .
+git grep -lE &#39;memory_versions|memory_write|memory_update|invalidated|disputed&#39; -- .
+git grep -nE &#39;memory_versions|UPDATE metric_events|DELETE FROM metric_events&#39; -- .
+git grep -inE &#39;fetch\(|node:(https?|net)|XMLHttpRequest|embeddings?|setInterval\(|telemetry|chat.completions&#39; -- .
+git grep -nE &#39;setTimeout\(|setInterval\(|cron|[cC]onsolidat|summariz|summaris|schedule&#39; -- .
+git grep -nE &#39;archiveMessages: false|archiveId|coverageOk|hasArchivedMessage&#39; -- .
+git grep -inE &#39;maxToolOutputBytes|historyRetrieveMaxChars|line_start|char_offset|byte_offset&#39; -- .
+git grep -inE &#39;arxiv|bibtex|@article|@misc|citation|doi[.:/]|leaderboard&#39; -- .</code></pre>
+<h2 id="history">History</h2>
+<p><strong>2027-01-01</strong> — <a
+href="https://github.com/byjameson/SuperAgent-OpenCode/commit/f6cb3adfda58ec4929ad8335b3952e25da9b1bc3"><code class="commit-id" title="f6cb3adfda58ec4929ad8335b3952e25da9b1bc3">f6cb3adf…</code></a>
+— first reading. <a href="#2-mental-model">Invalidation</a>, <a
+href="#5-memory-data-model">scoped reads</a>, <a
+href="#7-write-mechanics">mutation history</a> and <a
+href="#10-tests-evals-and-benchmarks">negative retrieval tests</a>
+earned marks. I screened the checkout before reading it. The screen
+found 0 auto-run surfaces, 0 build-time execution points and 1 manifest
+with floating development ranges. Both npm files were inside the 7-day
+cooldown. I installed and ran nothing from the checkout.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

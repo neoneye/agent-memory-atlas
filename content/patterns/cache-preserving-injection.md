@@ -171,6 +171,7 @@ on how to write one.
 
 ## Seen in the atlas
 
+- **[SuperAgent-OpenCode](../../systems/superagent-opencode/#8-agent-integration)** puts the live task notes at the end of the request and remembers which old tool results it shortened. When the next request fits again, restoring those results would change the prefix a second time. `stickyCompressedIds` keeps the shorter versions in place. The regression test raises the budget from 700 to 100,000 tokens and checks that the first result stays compressed (`tests/context.test.ts:626-660`).
 - **[Hermes Agent](../../systems/hermes-agent/)** — the frozen snapshot, with a
   capacity policy and a write-refusal path that follow from the cache
   constraint.

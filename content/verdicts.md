@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1102 reports.**
+**This page covers all 1103 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10329,3 +10329,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - **Maturity impression** — The worker tests cover stale calls after receipt eviction. The keyword test would pass with the enabled check removed.
 - **Study when** coordinators need to reopen a worker's claim without losing its history.
 - **Do not copy when** every route into a task must use the same project rules.
+
+### [`superagent-opencode`](../systems/superagent-opencode/)
+
+- **Best idea** — A keyword hit can bring its explicit links without pulling in every task that touches the same file.
+- **Biggest risk** — The compiler can replace output with a reference before confirming the archive holds it.
+- **Most reusable component** — `oneHopLinks` separates the rules for expanding a task and expanding a search hit.
+- **Maturity impression** — The tests check what stays out of a focused prompt and what comes back at compaction. The provider comparison changes the system prompt too.
+- **Study when** a coding agent needs to resume work after a large read.
+- **Do not copy when** every byte of tool output must remain recoverable.

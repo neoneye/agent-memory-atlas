@@ -803,6 +803,7 @@ page_kind: comparison
 - [`meelin`](../systems/meelin/)
 - [`localmaxxer`](../systems/localmaxxer/)
 - [`ember-bots`](../systems/ember-bots/)
+- [`superagent-opencode`](../systems/superagent-opencode/)
 
 ## Repos Inspected
 
@@ -1910,6 +1911,7 @@ page_kind: comparison
 - [arkapravasinha/meelin](https://github.com/arkapravasinha/meelin) at [`98aba6172c249b7b7d793de325f74adb3dbfea1d`](https://github.com/arkapravasinha/meelin/commit/98aba6172c249b7b7d793de325f74adb3dbfea1d) — I traced workspace recall, proposed guide rules and global promotion. I recounted the published memory trials and read the reset code. I did not run Meelin or its benchmarks.
 - [LocalMaxxer/LocalMaxxer](https://github.com/LocalMaxxer/LocalMaxxer) at [`e8f3840cabc71c52185e817070ef6dfb2c8b302d`](https://github.com/LocalMaxxer/LocalMaxxer/commit/e8f3840cabc71c52185e817070ef6dfb2c8b302d) — I traced MaxxBot report storage, prompt assembly and handoffs between bots. I did not run LocalMaxxer or measure inference speed.
 - [noemit/ember-bots](https://github.com/noemit/ember-bots) at [`c905afbe01ad7c8817472cb49f20ae70291e427d`](https://github.com/noemit/ember-bots/commit/c905afbe01ad7c8817472cb49f20ae70291e427d) — I traced rule injection through chat, scheduling and delegation and checked worker report retrieval against the committed tests. I did not run Ember or Kiln.
+- [byjameson/SuperAgent-OpenCode](https://github.com/byjameson/SuperAgent-OpenCode) at [`f6cb3adfda58ec4929ad8335b3952e25da9b1bc3`](https://github.com/byjameson/SuperAgent-OpenCode/commit/f6cb3adfda58ec4929ad8335b3952e25da9b1bc3) — I traced the memory tools, OpenCode hooks and archive reads and checked the reported recovery counts against the committed JSON. I did not run the software or benchmarks.
 
 ## What the licences actually say
 

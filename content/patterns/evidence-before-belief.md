@@ -408,6 +408,8 @@ contributor from finishing the job.
 
 [KeenDreams Security Memory](../../systems/keendreams-security/) makes the citation a precondition of the fact and keeps the first one as the quote. `assertFact` refuses a fact whose evidence id is not a stored parent episode, the episode is redacted and hashed before it is stored, and recall shows the first 500 characters of that episode beside each fact (`worker/src/memory/facts.ts:108-119`, `worker/src/search/recall.ts:58-60`). Trust follows the evidence's recorder: a fact starts trusted only when it cites an episode the same allowlisted identity recorded under the allowlisted source (`worker/src/mcp/context.ts:59-78`). Corroboration links further episodes in `fact_evidence` without review, so a trusted fact can list evidence no reviewer saw while its quote stays the original (`worker/src/memory/facts.ts:140-148`).
 
+[SuperAgent-OpenCode](../../systems/superagent-opencode/#what-an-archive-reference-guarantees) computes a tool reference from the session and call ids before it stores the output. The context compiler can shorten the output on the strength of that reference even when archiving is off. Test the distinction by refusing the archive write. A safe compiler keeps the original until the store confirms how much it saved.
+
 ## Implementation checklist
 
 - Store the event before starting asynchronous extraction.
