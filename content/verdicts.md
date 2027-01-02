@@ -6419,13 +6419,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 
 ### [`counterparts`](../systems/counterparts/)
 
-- Best idea: **a contradiction ends in a typed disposition, not a flag.** `changed` cuts the older memory's strength once and labels it earlier, `corrected` archives it out of every recall read while its own id still answers, and `open` keeps both; each settle writes actor, reason and undo detail to `contradiction_settles`, and `undo` reverses exactly what was recorded.
-- Biggest risk: **any session can archive a memory by naming two ids.** `remember` accepts `settle: {holds, over, how: "corrected"}` with no check that the session was shown either memory, and `memoryRefusal` stops only protected and core memories, so a prompt-injected instruction naming an id takes that memory out of recall until the owner runs `counterparts settle --undo`.
-- Most reusable component: the MCP tool registry in `src/adapters/mcp/tools.ts`, where every claim row names the file that enforces it and `test/mcp.test.ts` fails when a named file is missing.
-- Second risk: **removal leaves a hash of the words in two logs.** The removal record and tombstone refuse a content hash because low-entropy content is brute-forceable, while the `gate.deposit` event keeps the deposited text's content hash as its `ref` and the per-project `proposals.jsonl` ledger keeps the normalized content's hash; the chase touches neither.
-- Maturity impression: Business Source License 1.1 from version 0.4.0 (earlier versions MIT), 238,625 lines of TypeScript under `src/` and a 19,815-line hosted server, 5,351 commits on master from 25 August 2026 to 15 December 2026. 9,376 bun test cases in 434 files plus 783 for the hosted server, run by a CI workflow; no committed retrieval result and no paper.
-- Study when: you want contradiction handling with typed outcomes and a reversible trail, an erase path fenced by the import graph, a model's delete as an undoable 24-hour hold, or tool descriptions that cannot claim a mechanism the tree lacks.
-- Do not copy when: projects must not meet in ambient recall, the agent must not be able to retire or delete a memory by itself, a removed text must leave no trace anywhere in the store, or the result is a product or hosted service offered to others.
+- Best idea: **the reason for archival governs what a repeated sentence does.** A pruned note can return under its original id. A corrected note stays archived when its replacement is erased.
+- Biggest risk: **a fresh write can give erased words another id.** A late write-up and a live session get different duplicate decisions. The session can also initiate a deletion that a worker finishes without review.
+- Most reusable component: the removal trail. `deniedIds` reads the same stages the worker and undo path append. A hold includes unchanged joined copies and card facts derived from the source.
+- Second risk: the session briefing filters work by project, while ambient recall admits strong matches across projects.
+- Maturity impression: CI checks the local and hosted suites. The published LoCoMo judgments reproduce the reported score for a December build. The test questions also informed development.
+- Study when: you need a correction to survive the loss of its source or want an undoable deletion window.
+- Do not copy when: a rejected value must stay out across fresh writes, or project separation must hold on every read.
 
 ### [`claude-engram-mlapeter`](../systems/claude-engram-mlapeter/)
 

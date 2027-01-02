@@ -11199,22 +11199,15 @@ and CLI dedup passes merge across supersedes edges and dead flags, and
 skip the status filter. Two marks: <code>trust_state</code>,
 <code>negative_eval</code>; <code>scope_enforced</code> is withheld
 because <code>memory_graph</code> reads across projects.</p>
-<p><strong><a href="../systems/counterparts/">Counterparts</a> models a
-companion for Claude hosts on human memory and types every
-correction.</strong> Claude Code hooks, a stdio MCP server and remote
-connectors feed one SQLite file per owner: the model writes its own
-memories at the Stop ask, recall surfaces them each turn inside 2,048
-bytes, and a lived-day clock decays and archives them. Two memories that
-disagree are settled as <code>changed</code>, <code>corrected</code> or
-<code>open</code> on an undoable trail with actor and reason, and a
-<code>corrected</code> one leaves recall. The erase is fenced by an
-import-graph test, and a model's delete is a 24-hour hold a clock
-finishes. Work memories stay in their project's wake lanes, while
-ambient recall only lifts the bar for another project's work. The weak
-side is the boundary: any session can archive an unprotected memory by
-id, and removal leaves a content hash in two logs. Three marks:
-<code>trust_state</code>, <code>audit_log</code>,
-<code>negative_eval</code>.</p>
+<p><strong><a href="../systems/counterparts/">Counterparts</a>
+distinguishes a forgotten memory from a corrected one when the model
+repeats it.</strong> A live session can revive a pruned note under the
+same id. A plain repeat of a corrected note points to its live
+replacement. Erasing that replacement leaves the old note archived,
+though the same words can get a fresh id. The session briefing scopes
+work by project while per-turn recall raises the threshold for outside
+work. Three marks cover <code>trust_state</code>, <code>audit_log</code>
+and <code>negative_eval</code>.</p>
 <p><strong><a href="../systems/claude-engram-mlapeter/">Claude Engram
 (mlapeter)</a> buffers Claude Code transcripts and lets a nightly sleep
 decide what survives.</strong> Hooks append each turn to a per-project
@@ -18708,23 +18701,18 @@ is memoryless and it is gone in about ten days whether or not it was
 ever discharged. An obligation is the one memory type where the correct
 behaviour is to persist undiminished until it is met and then stop,
 which is a state machine and not a half-life.</p>
-<p><a href="../systems/counterparts/">Counterparts</a> takes the
-retrieval side of the boundary dispute below on purpose. A dated
-memory's arriving window is not a scheduled fire: <em>"Arrival is a cue,
-not a command. There is no bypass lane"</em>
-(<code>src/core/prospective/CONTRACT.md:22</code>), so the calendar
-reaching the date enters the same activation, gate and tier competition
-as a word in the user's turn
-(<code>src/core/counterpart.ts:3581-3601</code>). Its stated rule is
-<em>"Hold debts, lose deadlines"</em> (<code>CONTRACT.md:15</code>): a
-memory that surfaces at its first retrievable moment is a task queue,
-not memory. Of the three requirements below it meets none outright. The
-trigger is a date, not a meaning. Prospectivity is derived from the
-event date and never stored, so there is no open or done state
-(<code>CONTRACT.md:118-121</code>). Archival keeps a row from arriving,
-but it is keyed on the row. The one bypass lane is a
-<code>remind: "plain"</code> item the author asked to be told outright
-on its day (<code>CONTRACT.md:26-27</code>).</p>
+<p><a href="../systems/counterparts/">Counterparts</a> ordinarily treats
+a due date as a retrieval cue. <code>prospective.arrivals</code> gives
+the memory a weight alongside the turn's other cues
+(<code>src/core/counterpart.ts:3870-3887</code>). A writer can instead
+request <code>remind: "plain"</code> for direct delivery.
+<code>plainDue</code> checks <code>done</code> on non-repeating items at
+or past the window's last day, and <code>actedOn</code> records
+references by window
+(<code>src/core/prospective/index.ts:1184-1234</code>,
+<code>:1654-1668</code>). The trigger in both cases is a calendar
+window. A promise to bring something up when a topic recurs needs a
+different trigger.</p>
 <p>Four occupants bracket the design question rather than settling it. A
 declared commitment is a memory; an inferred commitment is a claim about
 someone's intentions, which is a stronger claim than any preference in

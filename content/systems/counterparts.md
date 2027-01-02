@@ -1,255 +1,196 @@
 ---
 title: "Counterparts"
-eyebrow: "Human-memory physics for a Claude Code companion"
-description: "One SQLite memory for Claude hosts: the model writes its own memories, decay archives them, and contradictions settle on an undoable trail."
+eyebrow: "Correction and forgetting in a personal companion"
+description: "Counterparts decides whether repeated words revive a memory, create a new one or point back to a correction."
 root: ../..
 page_kind: system
 source_name: "mlapeter/counterparts"
 source_url: https://github.com/mlapeter/counterparts
 archive_name: "mlapeter--counterparts"
-revision: 50c06dc3b8c87dfd5bd7e9c8d2c60916f0b351a4
-revision_url: https://github.com/mlapeter/counterparts/commit/50c06dc3b8c87dfd5bd7e9c8d2c60916f0b351a4
-analyzed_at: 2026-12-16
-licence: "Business Source License 1.1 from version 0.4.0 (no product, paid dependency or hosted service offered to others without a commercial licence); earlier versions MIT"
-size: "238,625 lines of TypeScript under src/, the store's index.ts alone 6,993 of them, plus 8,443 lines of dashboard JavaScript, 31,930 lines of tooling and a 19,815-line hosted server under hosted/src/"
-activity: "5,351 commits on master, 25 August 2026 – 15 December 2026, by one author under two names plus three commits authored as Claude"
-tests: "9,376 bun test cases in 434 files (250,807 lines under test/), plus 783 cases in 65 files for the hosted server; a CI workflow runs both on every push to master"
+revision: f409b208fbc753140350afe94e8e910a01e96e71
+revision_url: https://github.com/mlapeter/counterparts/commit/f409b208fbc753140350afe94e8e910a01e96e71
+analyzed_at: 2027-01-02
+licence: "Business Source License 1.1 from 0.4.0, with restrictions on commercial offerings and exceptions for internal and entirely free use. Earlier versions MIT"
+size: "262,096 lines of TypeScript under src/ including 7,875 in core/store/index.ts, plus 33,600 under hosted/src/ and 33,647 lines of TypeScript and MJS under tools/"
+activity: "6,641 commits on master from 25 August 2026 to 2 January 2027 under 4 author names"
+tests: "10,563 literal single- or double-quoted test calls across 523 test files under test/ (282,873 lines of TypeScript including helpers), plus 1,394 across 139 hosted test files. Counts describe source declarations"
 capabilities: "trust_state, audit_log, negative_eval"
 capability_evidence:
-  trust_state: "a memory archived with reason corrected, withheld from every recall read and readable only by its own id | src/core/reconsolidation.ts:12-21, :221, :912; src/core/recall/activate.ts:549-559; src/core/dream/index.ts:2993; src/adapters/mcp/deliberate.ts:488-491 | a settle with how corrected sets archived = 1 and archived_reason = corrected on the memory it is over. recallableRow drops archived rows for ambient and deliberate recall, the dream bundle reads live rows only, and a handle expansion shows the row with its standing label | there is no candidate state: a memory is believed from the moment it is minted. The same archived flag also carries the prune, the agent can set it through remember's settle, only the owner can undo it, and an unsettled pair is a label and a ranking weight rather than a filter"
-  audit_log: "removal_record, the append-only record of removals and holds | src/core/store/operational.ts:876-883; src/core/store/index.ts:4395-4412, :5957-5962; src/core/removal-hold.ts:91-98; src/adapters/cli/removal.ts:1-47 | one INSERT writer and no UPDATE or DELETE on the table anywhere in the tree. A removal appends requested, dark, chased and complete; a model's delete appends held, then released or erasing, each with actor and reason, before anything moves; deniedIds reads the table at every recall and cache rebuild | covers removal and the deletion hold only. Settles are recorded in contradiction_settles, whose undo flips an undone flag; the events table is telemetry pruned after 90 lived days"
-  negative_eval: "an archived memory, an archived near-copy, and another project's work must not surface, each beside a positive control on a populated store | test/recall.test.ts:1198-1211; test/contradictions.test.ts:511-520; test/projects-travel.test.ts:259-270, :286-299 | the archive case asserts the sourdough memory is delivered, archives it and asserts the same cue reports it not-a-candidate. The write-neighbours case returns one near-copy and excludes the archived one in the same call. The wake cases keep one folder's work out of another project's Work here lane and keep a folder the host holds home out of every line of the other folder's wake, while the folder's own wake still shows it | the scope cases assert about the wake, not about ambient recall, which carries no hard project filter by default"
+  trust_state: "corrected memories leave ordinary search and retain their correction on direct lookup | src/adapters/mcp/server.ts:3047-3066, src/core/reconsolidation.ts:1007-1035, src/core/store/index.ts:3373-3374, src/core/recall/activate.ts:550-560, src/adapters/mcp/deliberate.ts:787-822 | remember can settle a pair as corrected. The store archives the losing row with that reason. Candidate assembly excludes archived rows and a handle lookup carries the standing label | the archive bit also covers decay. Only forgetting reasons qualify for revival by repetition. The model can correct ordinary memories itself"
+  audit_log: "append-only removal and hold history by memory id | src/core/store/operational.ts:878-885, src/core/store/index.ts:4640-4655, src/core/store/index.ts:6649-6658, src/core/removal-hold.ts:171-188, src/adapters/cli/removal.ts:1032-1079 | a chat deletion appends held. Release and sweep claims append released or erasing. The erase records requested, dark, chased and complete stages. deniedIds reads the log to exclude hidden ids | covers removal. Undo updates the undone flag in contradiction_settles. Tests simulate damaged removal records with direct SQL"
+  negative_eval: "the stored session briefing excludes a disabled folder and retains the local text | test/stored-wake-folder-off.test.ts:68-119, test/projects-travel.test.ts:259-270, test/contradictions.test.ts:511-520 | after publishing a briefing the fixture changes the other folder to off, paused or observer. It excludes two names while requiring the local line and self description. A separate neighbour query returns a live match and excludes an archived one | these tests exercise the wake and write neighbours. Ambient recall allows strong matches from other projects"
 stack_storage: "sqlite, files"
 stack_retrieval: "lexical, vector, graph"
 stack_source: "reviewed"
 matrix:
-  memory_unit: "A memory row: title, body in the model's own words, kind (self, person, entity, skill, place, fact), an about mark (me, us, owner, world, work), three salience dimensions, band, use and return counts, fade, status, feelings and trait rows, source and origin folder"
-  storage: "One SQLite file per owner (counterparts.sqlite, WAL, synchronous FULL) holding bodies, versions, edges, contradictions, beliefs, folder projects and logs; a rebuildable cache SQLite for tokens and static embeddings; JSONL capture buffers per project directory; daily snapshots. A hosted variant serves one such store per account"
-  retrieval: "Ambient per turn on UserPromptSubmit: rarity-weighted token cues, a lagged static-embedding channel, date cues and spreading activation, gated into loud and footnote tiers inside 2,048 bytes and 1,200 ms, with another project's work facing a 1.25 bar lift. A recall tool expands a handle or answers a question through several modes"
-  write: "The model writes memories itself: the Stop hook asks for them and the session_end, chapter and remember tools deposit them through a content-idempotency ledger and a five-gate battery with credential redaction. An updates naming an unrelated memory is held, not settled. A crash fallback covers sessions that ended unasked"
-  update_delete: "updates plus how settles a pair as changed (one strength cut), corrected (archived) or open; beliefs take pressure; merges and the nightly interference sweep fade the older memory. A model may delete a memory it was shown as a 24-hour hold the worker then erases; the owner's console removal blanks the row, chases copies and deny-lists the id"
-  scoping: "One store per owner shared by every project on a machine; one store per account on the hosted server. Work memories stay in their project's wake lanes by origin folder; ambient recall lifts another project's work by 1.25 rather than filtering it; personal memories cross everywhere; directories can be switched off or paused"
-  integration: "Claude Code hooks (five events) and plugin; a stdio MCP server with ten tools on Claude Code, plus wake on Desktop and claude.ai and delete_memory on claude.ai; Codex as a reader host; a loopback HTTP door and a hosted OAuth server for remote connectors; a CLI; a local dashboard; a headless claude -p night run"
-  background: "A detached worker per session boundary and a nightly cycle: decay on a lived-day clock, archival prune after 14 lived days under strength 0.02, interference fades, core promotion, embedding backfill, the 24-hour deletion sweep; an opt-in dream that merges, links, flags and settles, each change undoable"
-  trust: "A corrected settle archives the losing memory out of recall; unsettled, changed and open pairs are labels in front of or after the text; protected and core memories refuse change and correction; no candidate state"
-  strengths: "Every tool claim is a registry row whose mechanism pointer a test checks; the erase is reachable only from the console module and the worker's sweep by import-graph test; settles are typed, attributed, explained and undoable; a model's delete is a recorded, undoable 24-hour hold"
-  risks: "Any session can archive an unprotected memory by id through remember's settle, and only the owner can undo it; a model's delete of a shown memory is erased after 24 hours with no person in the path; removal leaves the deposit's content hash in the events table and the per-project proposal ledger; ambient recall crosses projects"
+  memory_unit: "A memory row with title, body in the model's own words, kind (self, person, entity, skill, place, fact), an about mark (me, us, owner, world, work), three salience dimensions, band, use and return counts, fade, status, feelings and trait rows, source and origin folder"
+  storage: "One SQLite file per owner (counterparts.sqlite, WAL, synchronous FULL) holding bodies, versions, edges, contradictions, beliefs, folder projects and logs. A second SQLite file caches tokens and static embeddings. JSONL capture buffers live outside both databases. A hosted variant serves one such store per account"
+  retrieval: "Per-turn token, semantic, calendar and graph cues compete for 2,048 bytes within 1,200 ms. Deliberate recall can search by question or expand an id with its standing"
+  write: "The model submits memories through remember or session_end. A project ledger checks repeated content and five gates screen proposals. Repeating an eligible pruned body in a live session restores the same id"
+  update_delete: "Changed cuts strength, corrected archives, open keeps both. A deletion hold covers joined exact copies and dependent card facts. The sweep can claim it after 24 hours. Erasure clears deposit hashes but retains capture hashes"
+  scoping: "The wake selects work by project and can rebuild a saved briefing after a folder is disabled. Other projects face a 1.25 multiplier in ambient recall. Hosted requests select a store by authenticated account"
+  integration: "Claude Code hooks and 10 MCP tools, Desktop wake, remote connectors including claude.ai and ChatGPT, Codex as a reader, CLI, dashboard and headless night runs"
+  background: "A worker maintains embeddings, snapshots and deletion holds. Sleep archives eligible rows after 14 lived days below 0.02. Optional model passes consolidate memories and write person cards"
+  trust: "A corrected row leaves search but retains a labelled id lookup. Unsettled pairs affect labels and rank. Sessions can undo detector retellings and reverse some changes"
+  strengths: "Archive reasons control revival. A correction invalidates facts derived for a person card. The removal record doubles as the read filter"
+  risks: "A session can archive an ordinary memory directly. A hold can end in erasure without review. Project boundaries soften during recall and a fresh write can repeat erased words"
 ---
 
 ## 1. Executive Summary
 
-Counterparts is a local-first memory layer for Claude hosts that models itself
-on human memory. On Claude Code it runs through hooks and an MCP server; Claude
-Desktop, claude.ai through a remote connector, and Codex as a reader host
-reach the same store. The model writes its own memories, recall surfaces them
-ambiently each turn, and a nightly cycle decays, archives and consolidates them
-on a lived-day clock. It is aimed at a personal companion rather than at work
-memory, and says so in its README.
+Counterparts gives a personal AI companion a memory shared across sessions.
+The model writes what it learned. When it repeats a note, the reason the note
+left recall determines whether the original returns. The model can also
+correct ordinary memories and initiate erasure without waiting for a person.
 
-What is notable is how much of the correction story is mechanized. Two memories
-that disagree are settled as `changed`, `corrected` or `open`, each settle lands
-on a trail with actor and reason, and any settle can be undone. A `corrected`
-memory is archived out of every recall read and answers to its own id. The
-erase itself lives in one console module that an import-graph test fences from
-anything a model can reach.
+Consider a note about the location of a spare key. After disuse, repeating the
+note can restore its original id and history. After a correction, the same
+write can return a pointer to the replacement. After deletion, a fresh write
+can create another memory with the same words. The distinction matters for
+anyone who expects deletion to prevent relearning.
 
-What is weak is the boundary around those mechanisms. The settle has, in its own
-words, *"No gate on who"*: any session can archive any unprotected, non-core
-memory by naming two ids, and only the owner can undo it. A model can put a
-memory it was shown on a 24-hour deletion hold that a clock, not a person,
-finishes. Removal leaves a hash of the deposited text in two other places.
-Project scoping holds on the wake and not on ambient recall.
-
-**Licence.** The Additional Use Grant in `LICENSE` permits production use only
-where it does not include a *"Commercial Offering"*: any product or service
-offered to third parties that includes the work, any paid product that needs it
-to run, and its functionality offered *"as a hosted, managed or application
-programming interface (API) service"*. Those need a commercial licence from the
-author. The licence covers version 0.4.0 onward and replaced MIT in
-[`4ab3493e6efcbe5a18953c8ba32607c99be5b9d8`](https://github.com/mlapeter/counterparts/commit/4ab3493e6efcbe5a18953c8ba32607c99be5b9d8)
-on 12 November 2026. The README, not `LICENSE`, states that copies of earlier
-versions stay MIT. Each version converts to Apache 2.0 four years after
-publication. `CONTRIBUTING.md` asks contributors for a perpetual, irrevocable,
-sublicensable grant to the author *"under any terms, including commercial
-licenses"*, while their own use of the result stays under the BSL.
-
-Three marks: `trust_state`, `audit_log` and `negative_eval`.
-Section 9 names the four withheld and why. No paper or citation block is in
-the tree. The README calls it the third version of a project whose earlier
-generations were the author's claude-engram, engram and bansai. The
-[windvane](../windvane/) report, which covers 20alexl/claude-engram under its
-later name, and the [engram](../engram/) report cover other authors' projects
-of those names.
+**Licence.** The Additional Use Grant in `LICENSE` restricts third-party
+offerings that bundle or install Counterparts, paid products that require it,
+and hosted or API services. Exceptions 2 and 5 cover internal use and entirely
+free offerings without fees, paid tiers or advertising. The Business Source
+License applies from 0.4.0 under
+[the 12 November 2026 change](https://github.com/mlapeter/counterparts/commit/4ab3493e6efcbe5a18953c8ba32607c99be5b9d8).
+Each version converts to Apache 2.0 after 4 years. The README says earlier
+copies remain MIT. `CONTRIBUTING.md` grants the author perpetual, irrevocable
+rights to sublicense contributions under commercial terms.
 
 ## 2. Mental Model
 
-A memory is a row whose body is the model's own words about something that
-happened. It becomes a belief when a proposal clears the intake: the ledger
-refuses content already accepted in that project, the gate battery redacts
-credentials and refuses stubs, and `mint` writes the row. There is no candidate
-state. Every minted memory is live and recallable at once.
+A proposal that passes intake can become a live memory immediately.
+A contradiction gives the pair a disposition. `changed` cuts the older
+memory's strength once, normally by a factor of 0.5. `corrected` archives
+it. `open` keeps both accounts in circulation. An unsettled pair lowers the
+older account's rank and adds a warning (`src/core/reconsolidation.ts`,
+`src/core/physics/index.ts:756`, `src/core/recall/standing.ts`).
 
-It stops being fully believed in six ways.
+**Falling below reach and leaving search are separate steps.** Deliberate
+recall can find a weak memory that ambient recall skips. The nightly prune
+can archive it after 14 lived days below strength 0.02, subject to the other
+guards in `pruneVerdict` (`src/core/physics/index.ts:2994-2995`,
+`src/core/sleep/prune.ts`).
 
-- **Changed.** A new memory that `updates` it with `how: changed`, a settle, a
-  dream merge or the nightly interference sweep multiplies its `fade` by
-  `CHANGED_FADE` (0.5) once. It stays recallable, labelled *"Earlier (now …)"*
-  (`src/core/reconsolidation.ts:12-38`, `src/core/physics/index.ts:756`).
-- **Corrected.** A `corrected` settle archives it with reason `corrected`. It
-  leaves recall, stays readable by id, and is never deleted.
-- **Below reach.** A computed state: a memory whose strength fell under the
-  physics `REACH` leaves ambient recall and the wake's work lines, and
-  deliberate recall finds it and a use revives it.
-- **Pruned.** The nightly prune archives a memory that has spent
-  `D_FLOOR_DAYS` (14) lived days under strength `PHI_PRUNE` (0.02)
-  (`src/core/physics/index.ts:679-702`, `src/core/sleep/prune.ts:1-27`).
-- **Held for deletion.** A model that was shown a memory in the conversation can
-  delete it through `remember`'s `remove` field or, on claude.ai,
-  `delete_memory`. The memory is hidden at once, an undo inside 24 hours
-  restores it, and the worker's sweep then erases it
-  (`src/core/removal-hold.ts:1-24`).
-- **Removed.** The owner's console removal, or that sweep, blanks the words and
-  deny-lists the id.
+**The same sentence has several possible futures.** These cases assume an
+ordinary memory, matching text in the same folder and a live session on the
+original host. A write-up means a pass over an existing conversation. The ledger ignores
+case and whitespace, but restoring an id requires the stored body to match
+the proposal exactly (`src/core/remember/proposals.ts:948-954`,
+`src/core/counterpart-deposit.ts:284`).
 
-An `open` settle moves nothing and shows both memories together. An unsettled
-pair, flagged by a dream or noticed at write time, labels the older one
-*"Unsettled — may be out of date"* and weighs it down in the gate's ranking; the
-label module states the rule, *"A LABEL, never a filter"*
-(`src/core/recall/standing.ts:10`).
+| State of the original | What happens when the writer repeats it |
+| --- | --- |
+| Live | The ledger reports `duplicate-content`. |
+| Pruned or `faded-by-decay`, with no replacement | The original id returns. Its strength restarts and its original learning date survives. A background write-up leaves it archived. |
+| Corrected, with the replacement live | A plain repeat reports what holds. Explicitly naming the replacement in `updates` can mint a third row. |
+| Corrected, with the replacement itself forgotten or erased | The words can form a new row. The corrected row stays archived. |
+| Held for deletion or erased | A fresh write can mint another id. The original remains denied. A late write-up sees the duplicate. |
 
-An `updates` the model declares is read before it settles. When the two
-memories look unrelated by embedding cosine or shared words, the new memory
-lands and the old one is neither settled nor linked; the model is shown the old
-words and asked to settle explicitly if it meant to
-(`src/core/reconsolidation.ts:64-77`, `:278-279`).
-
-Beliefs about people and things, and core identity memories, follow a slower
-path. A challenge adds pressure, and supersession happens only past a bar, with
-lineage kept (`src/core/revision.ts:22-60`). A protected memory refuses change
-and correction on every path.
+The distinction comes from `repeats`, `forgottenOf` and `freedOfNewer`
+(`src/core/counterpart-deposit.ts:202-252`, `:624-652`). `whyNotBroughtBack`
+checks the denial list, archive reason and replacement chain before
+`bringBackForgotten` resets `fade` and records `memory.brought-back`
+(`src/core/bring-back.ts:46-57`, `:120-141`).
 
 ```mermaid
-%% caption: how a Counterparts memory is minted, how it stops being believed, and which of those states recall filters
+%% caption: A repeated sentence in the same folder can restore an id, mint another or leave the correction in force.
 flowchart TD
-    P["proposal: session_end,<br/>remember, chapter<br/>or crash sweep"] --> L{"same content already<br/>accepted in this project?"}
-    L -- "yes" --> DUP["refused DUPLICATE_CONTENT"]
-    L -- "no" --> G{"gate battery:<br/>secrets, precision,<br/>aliases, emotion, floor"}
-    G -- "refused" --> REJ["nothing stored;<br/>spans stay for the sweep"]
-    G -- "ok" --> LIVE["live memory<br/>archived = 0"]
-    LIVE -- "changed settle, merge,<br/>interference" --> FADE["live, fade cut once,<br/>label: Earlier"]
-    LIVE -- "corrected settle" --> CORR["archived,<br/>reason corrected"]
-    LIVE -- "14 lived days<br/>under 0.02" --> PRUNED["archived,<br/>reason pruned"]
-    CORR -- "owner undo" --> LIVE
-    LIVE -- "model delete of<br/>a shown memory" --> HELD["held: denied at once"]
-    HELD -- "undo inside 24 h" --> LIVE
-    HELD -- "24 h sweep" --> REM["body and hash blanked,<br/>id on the deny list"]
-    LIVE -- "owner remove,<br/>typed confirm" --> REM
-    FADE --> R{"ambient or<br/>deliberate recall"}
-    LIVE --> R
-    CORR -. "excluded;<br/>readable by id" .-> R
-    PRUNED -. "excluded" .-> R
-    HELD -. "excluded" .-> R
-    REM -. "excluded at load<br/>and rebuild" .-> R
+    A["Same words as a prior<br/>accepted proposal"] --> B{"Live session write?"}
+    B -- "No" --> C["Late write-up<br/>Duplicate refused"]
+    B -- "Yes" --> D{"Original held<br/>or erased?"}
+    D -- "Yes" --> E["New id possible<br/>Old id stays denied"]
+    D -- "No" --> F{"Forgotten with<br/>no replacement?"}
+    F -- "Yes" --> G["Restore original id<br/>Keep history and dates"]
+    F -- "No" --> H{"Replacement forgotten,<br/>erased or live and<br/>named for update?"}
+    H -- "Yes" --> I["New id possible<br/>Keep the old trail"]
+    H -- "No" --> J["Duplicate refused<br/>Report replacement<br/>when available"]
 ```
 
 ## 3. Architecture
 
-Counterparts is a Bun package with a host-agnostic core under `src/core/` and
-adapters under `src/adapters/`. On Claude Code, four kinds of process open the
-store: a short-lived hook process per event, a long-running stdio MCP server, a
-detached worker spawned at session boundaries, and the dashboard's local web
-server. A headless `claude -p` night run drives the dream and reflection
-through the same MCP server (`src/adapters/claude-code/night-run.ts`). Codex,
-Claude Desktop and a loopback HTTP door for claude.ai are further adapters over
-the same `McpServer` (`src/adapters/codex/`, `src/adapters/remote/http.ts`).
+The local installation runs short-lived Claude Code hooks, a stdio MCP
+server and a detached worker over a common store. A dashboard can open it
+too. The optional night run starts headless `claude -p` children for model
+work (`src/adapters/claude-code/night-run.ts`).
 
-The store is two SQLite files, called boxes 2 and 3 in the code. Box 2,
-`counterparts.sqlite`, is canonical: memory bodies, versions, edges, feelings,
-beliefs, contradictions, folder projects and every log, in WAL with
-`synchronous = FULL` and a five-second busy timeout
-(`src/core/store/db.ts:189`, `:587`). Box 3 is a rebuildable cache of token
-postings and static embeddings (`src/core/store/cache.ts`). Raw capture lives
-outside both, as JSONL under `spans/` in one directory per hashed project path
-(`src/core/remember/spans.ts:18`). A daily snapshot rotates beside the store.
+**Storage.** `counterparts.sqlite` holds bodies, versions, edges and mutation
+records. It uses WAL and `synchronous = FULL` (`src/core/store/db.ts:253-256`,
+`:594`). A second SQLite file holds rebuildable token postings and static
+embeddings. Project capture files live separately under `spans/`. A snapshot of
+the database and a copy of the capture directory therefore contain different
+evidence (`src/core/store/cache.ts`, `src/core/remember/spans.ts`).
 
-Embeddings come from a static table, potion-base-8M, whose weights ship as the
-data-only package `counterparts-model-potion`, the one runtime dependency. The
-outbound requests under `src/` are a daily update check to the npm registry,
-off by any of four switches (`src/adapters/update-check.ts:1-35`, `:74`), and
-the dashboard's loopback probe. Model work is done by the host session or by a
-`claude -p` child.
-
-`hosted/` is a separate private package for app.counterparts.ai: one process
-serving many people's stores behind accounts and OAuth, the store chosen from
-the bearer token and nothing else, one `McpServer` per store, Litestream
-replication to Cloudflare R2, and outbound calls listed in one file
-(`hosted/CONTRACT.md`, `hosted/src/egress.ts`). Nothing in `src/` imports it.
+**Hosted.** The server takes the store id from the authenticated caller and
+passes it to `withTenant`. It rechecks the person and store before dispatch.
+This separates accounts even though projects within one store can share
+memories (`hosted/src/server.ts:280-375`, `hosted/src/tenants.ts`).
 
 ### Deployment and ergonomics
 
-The install is `bun add -g counterparts` then `counterparts`, which writes the
-hook and MCP entries into Claude Code's configuration; a Claude Code plugin
-manifest is also committed. Bun 1.3 or newer is required, with a Node smoke
-test in CI. No API key is needed and everything runs offline except the host
-model and the update check. The store is SQLite and readable with any client,
-and `counterparts export` refuses to run without either `--passphrase` or an
-explicit `--plaintext` (`src/adapters/cli/export.ts:1-24`). A dashboard shows
-memories, the self page, dreams and mechanism health. `counterparts doctor`
-checks the installation.
+The CLI installation uses `bun add -g counterparts` followed by `counterparts`.
+The package lists Bun 1.3 and Node 22.15 as runtime floors. The plugin
+launcher tries local runtimes and can download a prebuilt executable on
+supported platforms. `COUNTERPARTS_BINARY_DOWNLOAD=off` disables that option
+(`package.json`, `src/adapters/plugin-run.sh`).
+
+Local semantic search uses the `counterparts-model-potion` data package.
+The host supplies the generative model and receives the recalled text.
+The worker can check the npm registry for updates. The local dashboard probes
+a loopback address (`src/adapters/update-check.ts`, `src/adapters/dashboard/web/probe.ts`).
 
 ## 4. Essential Implementation Paths
 
-**Capture.** The hooks append each turn's conversational text to the project's
-span buffer and count substance for pacing (`src/adapters/claude-code/hooks.ts`).
-`Lifecycle` in `src/adapters/lifecycle.ts` holds the host-neutral half: the
-wake, recall per turn, the boundary and the ask's pacing.
+**Capture.** Claude Code hooks pass turns to the lifecycle adapter and append
+text to the folder's span buffer. After enough material accumulates, the Stop
+hook asks the model for a `session_end` write-up and a `chapter`. A fallback
+interpreter processes uncovered spans from quiet sessions missing an end
+boundary (`src/adapters/claude-code/hooks.ts`, `src/adapters/lifecycle.ts`,
+`src/core/remember/fallback.ts`).
 
-**Write.** When enough substance has accrued, the Stop hook returns an ask to
-the model, which answers with `session_end` (memories) and `chapter` (a journal
-entry). `remember` is the deliberate write, and the alias `note` answers as it
-(`src/adapters/mcp/tools.ts`, `TOOL_ALIASES`). Each deposit goes through
-`submitProposal` (`src/core/remember/proposals.ts:624`), whose ledger refusal is
-`DUPLICATE_CONTENT` (`:697`), then the injected gate battery, the update guard
-(`src/core/counterpart-deposit.ts:668`), `updates` resolution and a ledger
-append. `mint.ts` and `Store.put` write and index the row.
+**Deposit.** `remember` also takes a direct write. The deposit builds the
+`repeats` callback and calls `prepareProposal`. An accepted proposal can
+reach `mint` or restore a forgotten row. `applyRevision` routes a declared
+update to a belief challenge, an identity challenge, replacement or a pair
+settlement according to the target (`src/core/counterpart-deposit.ts`,
+`src/core/remember/proposals.ts`, `src/core/revision.ts:220-427`).
 
-**Fallback.** A session that holds uncovered spans, recorded no end boundary and
-went quiet is swept by an injected interpreter in chunks with per-chunk failure
-isolation (`src/core/remember/fallback.ts:1-25`).
+**Correction.** `settleOutcome` passes the session's decision to
+`settleContradiction`. The core checks the pair and calls `supersede`.
+For `corrected`, the store applies the archive instruction with the settle.
+Ordinary search drops the old id. Explicit lookup can show its original words
+and the correcting id (`src/adapters/mcp/server.ts:3047-3066`,
+`src/core/reconsolidation.ts:594-695`, `:1007-1035`,
+`src/core/store/index.ts:3373-3374`, `src/adapters/mcp/deliberate.ts:787-822`).
 
-**Retrieval.** `activate` (`src/core/recall/activate.ts`) builds cues from the
-prompt, reads rarity from true document frequency, probes the token index, adds
-date cues, a lagged semantic ranking and spreading activation, and assembles
-only rows `recallableRow` admits (`:549-591`). The gate then tiers survivors
-into loud and footnote under `BUDGET_BYTES: 2048` and `BUDGET_MS: 1200`
-(`src/core/recall/tunables.ts:971`, `:985`).
+**Derived facts.** With `counterparts dream --cards on`, the night can write
+a person card. A card points to memories by id. A fact the night derives
+cites its sources in `meta.sources`. Changing or correcting a source drops
+dependent facts from the card, except for operations the core classifies as
+the same account, such as a retelling. A session can also put an existing
+memory on a card (`src/adapters/cli/commands-self.ts`, `src/core/dream/cards.ts`,
+`src/core/reconsolidation.ts:1074-1103`).
 
-**Deliberate recall.** The `recall` tool's handle path resolves an exact id or
-title (`src/adapters/mcp/deliberate.ts`). Questions go through separate modes
-for facts, meaning and time (`src/adapters/mcp/facts.ts`,
-`src/adapters/mcp/meaning.ts`, `src/core/recall/time-ask.ts`).
+**Retrieval.** `recallForTurn` combines date and text cues with project
+context and semantic hits. `activate` builds candidates, `recallableRow`
+filters them and the gate assigns prominent lines or footnotes.
+`recall` with a question defaults to `facts` and accepts `meaning`.
+An id or handle takes a separate expansion path (`src/core/counterpart.ts:3870-3887`,
+`src/core/recall/activate.ts`, `src/adapters/mcp/server.ts:3826-3855`).
 
-**Settle.** `settle` (`src/core/reconsolidation.ts:498`) validates both ids with
-`memoryRefusal` (`:476-488`), applies the guards, and goes through `supersede`,
-the one door every "A over B" path takes, which cuts fade or archives and writes
-the pair, a `contradiction_settles` row and an event. `undo` (`:1195`) reverses
-exactly what the trail's detail recorded.
-
-**Sleep.** The nightly cycle runs decay, the archival prune
-(`src/core/sleep/prune.ts`), interference, consolidation, core promotion and log
-retention with no model call.
-
-**Removal.** `src/adapters/cli/removal.ts` implements the erase: record
-`requested`, scan for copies, record `dark`, chase the span buffer and then the
-row through `chaseRemoved` (`src/core/store/owner-op-seam.ts`), record `chased`
-and `complete`. `sweepHeldRemovals` (`:1303`), called from the worker
-(`src/adapters/claude-code/bin/runner.ts:730`), finishes holds older than 24
-hours through the same steps.
+**Sleep and removal.** The sleep cycle handles decay, pruning, linking and
+consolidation. The local worker separately calls `sweepHeldRemovals`.
+The hosted timer drives `sweepSteps` inside the selected store's queue.
+Both use the console's erasure code (`src/core/sleep/cycle.ts`,
+`src/adapters/claude-code/bin/runner.ts:736`, `hosted/src/app.ts:1136-1159`,
+`src/adapters/cli/removal.ts:1754-1775`).
 
 ## 5. Memory Data Model
 
-The `memories` table (`src/core/store/operational.ts:335-396`) carries the
-body, title and verbatim `meta` JSON beside the physics: `type`, `kind`,
+The `memories` table (`src/core/store/operational.ts`) carries the
+body, title and verbatim `meta` JSON beside `type`, `kind`,
 `band`, salience dimensions, `uses`, `returns`, `fade`, `protected`,
 `promoted_identity`, `archived`, `archived_reason` and `superseded_by`. It adds
 `about` (me, us, owner, world, work), `status`, `said_by` and, for beliefs,
@@ -262,301 +203,292 @@ body, title and verbatim `meta` JSON beside the physics: `type`, `kind`,
 | --- | --- |
 | `versions` | prior words and dates of a revised row |
 | `edges`, `cue_edges` | co-activation and cue links for spreading activation |
-| `contradictions` | one row per disagreeing pair: `unsettled`, `settled` or `withdrawn`, with `how`, `holds`, `over` |
-| `contradiction_settles` | the trail: actor, kind, why, day, an `undone` flag and undo detail |
-| `belief_support`, `memory_subjects`, `memory_tags` | beliefs and what supports them; subjects; tags |
+| `contradictions` | one row per pair with state `unsettled`, `settled` or `withdrawn` and fields `how`, `holds`, `over` |
+| `contradiction_settles` | actor, kind, why, day, an `undone` flag and undo detail |
+| `belief_support`, `memory_subjects`, `memory_tags` | belief evidence, subjects and tags |
 | `folder_projects` | which folders the owner joined into one project |
 | `dreams`, `dream_changes`, `reflections` | the night's work, each change recorded for undo |
-| `events` | a durable telemetry log, pruned after 90 lived days unless latched |
+| `events` | telemetry subject to retention, including `gate.deposit` and `memory.brought-back` |
 | `removal_record`, `removal_tombstone` | removal and hold stages, and a content-free skeleton of the removed row |
 
-On a machine there is one store per owner. `origin_scope` is a scope key with
-readers: the wake's "Work here" lane selects `WHERE origin_scope = ?`
-(`src/core/store/reads-memories.ts:175-191`), and `threadPlace` returns `out`
-for a work memory written in a directory outside the session's project, so it
-stays out of that wake's lines (`src/core/self/work.ts:117-123`, `:142-147`).
-Personal memories, marked me, us or owner or unmarked by kind, cross every
-project by design. A per-directory on, off or paused setting in `scopes.json`
-is read by the hooks before anything opens (`src/adapters/scopes.ts`), and a
-folder the host keeps home is fenced from the wake and the night
-(`src/core/dream/slices.ts:732-739`). The hosted server partitions physically:
-one store per account.
+The `person.card.<id>` record stores references and times. A session-authored
+fact remains an ordinary memory. A night-authored card fact carries
+`meta.card` and is excluded from general candidate assembly
+(`src/core/person-card.ts`, `src/core/recall/activate.ts:581`).
 
 ## 6. Retrieval Mechanics
 
-Recall is automatic. Every `UserPromptSubmit` runs `activate` inside a 1,200 ms
-budget and injects at most 2,048 bytes. Cues are tokens weighted by
-informativeness over true document frequency. Lexical evidence is
-length-normalized in the index and capped per document at a multiple of its
-strongest cue.
+**The wake is the briefing delivered at session start.** Its “Work here”
+section queries `origin_scope` for the project's folders. Joining folders
+extends that set. `threadPlace` keeps another project's work out of the local
+thread list (`src/core/store/reads-memories.ts:178-194`,
+`src/core/self/work.ts:146-150`, `:351-387`).
 
-The semantic channel is lagged on the hot path: the worker ranks the previous
-turn against the static embeddings, and the hook reads that ranking. Date cues
-come from `prospective`: a memory whose `event_date` window has arrived is cued
-by the calendar, not by the prompt (`src/core/counterpart.ts:3581-3601`).
-Spreading activation modulates candidates and can add pointer candidates, but
-cannot by itself put one in the loud tier.
+A saved briefing can predate a folder setting. If the normal assembly did
+not produce a briefing, `otherFolderOff` checks for an off, paused or observer
+folder, or unreadable settings. In that case the host tries to assemble the
+briefing again. If that fails, it can deliver a minimal self page
+(`src/adapters/lifecycle.ts:1255-1267`, `src/core/counterpart.ts:975-1005`).
 
-Assembly admits only live rows. `recallableRow` refuses a denied id, an archived
-row, a superseded row, the self page, a per-directory handoff, an entity card
-and a belief, and on the ambient path a row below reach or an aged chapter
-(`src/core/recall/activate.ts:549-591`). The handoff exclusion carries its
-reason: it *"has no project scope of its own that a search could honour"*.
+**Ambient recall crosses projects.** `anotherProjects` compares the stored
+origin folder and work classification with the session's project. The default
+gate multiplies the admission and loud thresholds for outside work by 1.25.
+`RECALL_BY_PROJECT` would exclude it and defaults to `false`. The separate
+`nightClosed` filter supplies an empty set for ordinary deliberate recall
+(`src/core/counterpart.ts:3934-3965`, `src/core/recall/tunables.ts:942-943`,
+`src/core/recall/index.ts:960-961`, `src/adapters/mcp/server.ts:3653-3661`).
 
-Another project's work faces its admit and loud bars multiplied by
-`CROSS_PROJECT_BAR_LIFT` (1.25) in ambient recall; the hard filter
-`RECALL_BY_PROJECT` that would skip it is `false` by default
-(`src/core/recall/tunables.ts:951-952`, `src/core/counterpart.ts:3656-3680`).
-The tunable's own comment says deliberate recall is never filtered. An unsettled
-pair's older memory competes at a reduced weight after it clears its bar.
+**Semantic recall normally uses the current prompt.** The hook can score an
+inline vector when the store has 1 to 50,000 embeddings. Above that ceiling,
+a fresh ranking from the worker can supply the previous turn's hits.
+`SEMANTIC_THIS_TURN` defaults to `true` (`src/core/recall/tunables.ts:757-761`,
+`src/core/recall/session.ts:720-737`, `src/core/counterpart.ts:4387-4402`).
 
-Standing labels are prepended or appended after selection. The render trims
-footnotes before gists and ends the block with a sentinel.
+Token cues use document frequency. Calendar windows add temporal cues through
+`prospective.arrivals`. Spreading activation can contribute related memories.
+`recallableRow` rejects denied, archived and superseded rows and screens out
+handoffs, the self page, entity cards and beliefs. Ambient recall also checks
+reach and chapter age (`src/core/recall/activate.ts:550-596`).
 
 ## 7. Write Mechanics
 
-The primary writer is the model, asked at the Stop boundary to hand back what
-the session taught. `remember` is the in-the-moment write, and its description
-asks for many small memories: *"Err toward too many."* Author-claimed salience
-is a floor, never a ceiling, and novelty is measured, never claimed.
+The proposal ledger compares normalized text hashes with accepted proposals
+in the same folder. The comparison runs when redaction left the draft text
+unchanged. The callback decides which matching proposals count as duplicates.
+Credential screening comes first in the five checks, followed by precision,
+aliases, emotion and a content floor (`src/core/remember/proposals.ts:721-729`,
+`src/core/encode/battery.ts:79-119`).
 
-The gate battery runs all five gates on every proposal and records each
-verdict, secrets first (`src/core/encode/battery.ts:1-12`). A proposal refused
-by a gate claims no coverage, so its spans stay available to the sweep.
+**An unrelated update can leave the new memory intact.** The guard can strip
+`updates` and return the proposed pair for an explicit decision. It checks
+similarity and shared words, with special handling for closes and date
+changes. A writer deliberately repeating old words over their named replacement
+can skip the similarity check (`src/core/counterpart-deposit.ts:292-303`,
+`:1041-1118`, `test/update-guard-sameness.test.ts`).
 
-Deduplication at intake is by normalized content hash within one project's
-ledger. The dream merges near-copies later. An `updates` from the model settles
-when the update guard finds the pair related; one from the crash sweep only
-links, because *"a retelling of a transcript does not settle what the
-experiencer did not"* (`src/core/revision.ts:45-48`).
-
-Prompt-injected content is not specially filtered. The battery checks shape and
-secrets, not truth. A write from a reader host such as Codex cannot settle over
-or stand over the counterpart's identity memories
-(`src/core/reconsolidation.ts:463-474`).
+**The engine can settle a near-copy.** `retellFor` uses `detectRetelling` and
+requests `changed` with actor `detector`. The original remains live at reduced
+strength. The session can undo this decision through `remember` while the
+direct retelling settlement stands (`src/core/counterpart-deposit.ts:743-768`,
+`src/core/reconsolidation.ts:1914-1925`).
 
 ### Operational cost
 
-- **Write:** synchronous in the MCP call, with no model call inside the write
-  path; the model's own turn is the extraction. Lexical indexing happens in the
-  same call; a vector follows from the worker's backfill.
-- **Background:** the sleep cycle walks the live store on each run with
-  arithmetic only. The dream, when the owner opts in, is one `claude -p` run a
-  night over what was lived since the last dream.
-- **Read:** up to 2,048 bytes of recall per turn, and each hook output field
-  held to `HOST_OUTPUT_CHARS` (10,000) (`src/adapters/config.ts:226`). Each
-  prompt's injection opens with a `Now:` line in local time
-  (`src/adapters/claude-code/hooks.ts:758`), so it differs every turn; it is
-  per-turn context, not a system-prompt prefix.
+- The MCP write waits for the deposit and lexical indexing. The worker can
+  backfill embeddings later. The session supplies the prose.
+- Sleep runs arithmetic over stored memories. Optional night children consume
+  model calls for tasks including reflection and card writing.
+- The recall gate budgets 2,048 bytes and 1,200 ms. Claude Code separately
+  limits hook output to 10,000 characters. Recall enters the conversation
+  each turn (`src/core/recall/tunables.ts:962`, `:976`, `src/adapters/config.ts:239`).
 
 ## 8. Agent Integration
 
-Ten MCP tools on Claude Code: `remember`, `recall`, `status`, `session_end`,
-`chapter`, `scope`, `self_page`, `dream`, `reflect` and `meet`
-(`src/adapters/mcp/tools.ts:1702-1713`). Desktop and claude.ai add `wake`;
-claude.ai adds `delete_memory` with `destructiveHint: true`. Each tool spec
-carries claim rows, each naming the file that mechanizes it, and a test fails if
-a named file is missing (`test/mcp.test.ts:680-704`), which catches a renamed
-module but not a renamed function. Most rows are engine rows kept out of the
-description the model reads.
+Claude Code exposes `remember`, `recall`, `status`, `session_end`, `chapter`,
+`scope`, `self_page`, `dream`, `reflect` and `meet`. `note` aliases `remember`.
+Desktop adds `wake`. The claude.ai registry includes `wake` and `delete_memory`.
+The hosted server also recognizes ChatGPT callers (`src/adapters/mcp/tools.ts:1750-1761`,
+`:2467-2500`, `hosted/src/server.ts:250`).
 
-The model has broad agency. It writes memories, sets salience floors, marks
-feelings and traits, re-marks what a shown memory is about, keeps or retires a
-core memory, settles contradictions with any two ids, deletes a shown memory on
-a 24-hour hold, changes a directory's memory setting, and in the night run
-merges and links what its bundle showed it. It cannot protect a memory, undo a
-settle or erase at once; those are console commands.
-
-The wake at `SessionStart` injects the self page the reflection last wrote, a
-handoff pointer for the directory, the project's work lines, open threads,
-reminders and a hints lane. Compaction is treated as a session-ending path for
-capture. `HostLifecycle` isolates the host seam, so a second host needs a new
-adapter, not a new core.
+The model can specify salience, identify the subject and speaker, resolve
+pairs and request deletion. Reader hosts such as Codex face an additional
+identity guard when settling a pair (`src/core/reconsolidation.ts:559-582`).
+The tool registry ties privileges to implementation paths. The test checks
+that each named file exists, so changing a function inside it can leave the
+check green (`test/mcp.test.ts:702-725`).
 
 ## 9. Reliability, Safety, and Trust
 
-**The erase is the strongest part.** It runs only in the console's removal
-module, and a test walks the import graph so that nothing a model can reach
-imports it; the worker's hold sweep is the one other importer
-(`src/adapters/cli/removal.ts:1-10`; `test/cli.test.ts:4692`). The console's
-`--confirm` asks the person to type the id back and changes nothing where no
-person can be asked. Stages are recorded before anything moves, and the deny
-list keeps a restored snapshot from resurrecting the id.
+**Erasing the correction keeps the old claim out of search.** Suppose a
+session corrects the key location from the drawer to the hook. Erasing the
+hook note leaves the drawer note archived. For a direct correction,
+`chaseRemoved` retains the pair and the last settlement's undo details,
+drops the reason text and removes other trail rows. An id lookup can explain
+that the correction was erased (`src/core/store/owner-op-seam.ts:367-404`,
+`:635-636`, `src/core/recall/standing.ts:239-243`).
 
-**A model can start a deletion that no person finishes.** `removeOutcome`
-refuses an id not shown in this conversation and refuses during a night run,
-then appends `held` (`src/adapters/mcp/server.ts:2375-2450`). After 24 hours the
-worker's sweep erases it with the console's own code. The undo window is the
-only check, and it assumes the person reads the result.
+That protects the old row. A subsequent live write of the drawer sentence can
+receive a fresh id. Applications that require a rejected location to stay
+rejected need a separate rule at intake.
 
-**Removal leaves a hash of the words in two places.** The removal record, the
-tombstone and the prune record omit the content hash on purpose, because *"a
-hash of low-entropy content is brute-forceable"*. The `gate.deposit` event
-stores the secrets gate's content hash as its `ref`
-(`src/core/counterpart-deposit.ts:131`), and the chase rewrites only
-`events.rolled` payloads in `events` (`src/core/store/owner-op-seam.ts:229-243`).
-The per-project `proposals.jsonl` ledger keeps the same kind of hash, and no
-file under `src/adapters/cli/` names it. This was read, not reproduced.
+**A session can settle ordinary memories by id.** The explicit `settle`
+handler takes a pair id or `holds` and `over`. The core checks the records,
+including protection and identity status. A session can reverse some direct
+`changed` decisions by swapping the two ids. The core refuses a reversal of
+the owner's ruling. The separate `undo: true` request requires a standing
+detector retelling. For an ordinary correction the owner has
+`counterparts settle --undo` (`src/core/reconsolidation.ts:572-655`, `:730-738`,
+`src/adapters/mcp/server.ts:3120-3150`).
 
-**Any session can archive a memory.** `remember` with `settle: {holds, over,
-how: "corrected"}` reaches `settle` with actor `session` for any two existing
-ids (`src/adapters/mcp/server.ts:2587-2606`). `memoryRefusal` stops only
-protected and core memories (`src/core/reconsolidation.ts:476-488`), and the
-guards turn a settle of an ordinary memory over a reading or world memory into
-`open`. A prompt-injected instruction naming an id would take that memory out of recall
-until the owner runs `counterparts settle --undo`.
+**A chat deletion hides several records at once.** `removeOutcome` checks
+whether the conversation saw or received the id. `holdForRemoval` also holds
+unchanged exact copies joined by sleep and card facts citing those sources.
+A similarity match alone does not establish an exact copy. `now` can cut
+mentions immediately while the memory stays on hold
+(`src/adapters/mcp/server.ts:2806-2827`, `:2881-2927`,
+`src/core/store/joined-copies.ts:101-138`, `src/core/removal-hold.ts:171-188`).
 
-**Concurrency** is handled by WAL, a busy timeout and `BEGIN IMMEDIATE`; the
-hold, its undo and the sweep's claim each re-check inside one write transaction.
+The sweep becomes eligible after 24 hours. An undo can win until the sweep
+claims the hold. Release and claim each recheck the state inside the write.
+The owner can finish removal sooner with `--confirm`
+(`src/core/removal-hold.ts:222-249`, `:267-294`, `test/hold-local.test.ts`).
 
-Capability marks:
+**What remains after erasure depends on the store.** `clearDepositHashes`
+nulls both `events.ref` and `payload.contentHash` on matching `gate.deposit`
+rows while retaining counts. The console identifies residual hashes in
+`proposals.jsonl`, `coverage.jsonl` and `consumed.jsonl` when present.
+It can also report journal passages that quote the memory. A completed
+removal record therefore says little about whether the same words survive
+elsewhere (`src/core/store/operational.ts:2523-2555`,
+`src/core/store/owner-op-seam.ts:325-327`, `src/adapters/cli/removal.ts:485-515`, `:940-955`).
 
-- `trust_state` — awarded on archival with reason `corrected`, which every
-  recall read filters; the limits are in the record.
-- `audit_log` — awarded on `removal_record`; the settle trail flips an `undone`
-  flag and is not append-only.
-- `negative_eval` — awarded; evidence in section 10.
-- `tombstone` — withheld. `removal_tombstone` and the deny list are keyed on
-  the memory id and hold no content by design. The ledger's hash is keyed on
-  accepted content, per project, and is not a rejection record.
-- `bitemporal` — withheld. `event_date`, `occurred_on` and `happened_on` are
-  the date a memory is about. Nothing records when a belief held, and a
-  `changed` settle stores no boundary.
-- `scope_enforced` — withheld. Three read paths reach memories and one carries
-  a project filter. The session-start wake selects its "Work here" lane by
-  `origin_scope` and leaves another project's work out of its other lanes.
-  Per-turn ambient recall multiplies the bars for another project's work by
-  1.25, and its hard filter `RECALL_BY_PROJECT` is `false` by default.
-  Deliberate recall is never filtered. A memory written in one project
-  therefore reaches a query in another.
-- `human_review` — withheld. Nothing waits for a person: the settle, the core
-  retire and the delete are on the model's `remember` tool, and the deletion
-  hold is finished by a clock.
+### Capability decisions
+
+- **`trust_state`** rests on the `corrected` archive reason, its exclusion
+  from search and its distinct handling on a repeat.
+- **`audit_log`** rests on `removal_record`. It appends hold, release, claim
+  and removal stages. `deniedIds` reads those rows. The settlement trail
+  itself changes during undo and erasure (`src/core/store/index.ts:3413`,
+  `:4640-4655`, `:6649-6658`).
+- **`negative_eval`** rests on the populated wake and neighbour tests in
+  [section 10](#10-tests-evals-and-benchmarks).
+- **`tombstone` withheld.** Removal denies ids. The proposal ledger records
+  accepted content per folder. A fresh write can repeat erased words.
+- **`bitemporal` withheld.** The dates in [section 5](#5-memory-data-model)
+  describe events and record history. `changed` records a decision and a
+  strength cut. I found no independent validity interval for the claim.
+- **`scope_enforced` withheld.** Account selection and project-specific
+  wake queries serve distinct purposes. Ordinary recall can return another
+  project's work under the defaults in [section 6](#6-retrieval-mechanics).
+- **`human_review` withheld.** The writing session can settle the pair.
+  A worker can finish its deletion request without a reviewer.
 
 ## 10. Tests, Evals, and Benchmarks
 
-I ran nothing; everything here is from reading the tests at the pin. A bun
-preload redirects `homedir()` to a temp directory for the whole run
-(`test/preload.ts`). `.github/workflows/tests.yml` runs the typecheck, the
-suite under two time zones on Linux and on macOS, a Node smoke test and the
-hosted server's tests on every pull request and push to master, with actions
-pinned by commit.
+I read the Counterparts tests and ran none of them. The CI workflow splits
+the suite into 4 parts per platform and time zone, with separate Node smoke
+and hosted runs (`.github/workflows/tests.yml`).
 
-**The negative cases.** `"archived and superseded memories never surface"`
-(`test/recall.test.ts:1198-1211`) seeds filler, asserts the memory is
-delivered, archives it and asserts the same cue reports it `not-a-candidate`.
-Only the archive half of its title is exercised. The write-neighbours case
-(`test/contradictions.test.ts:511-520`) returns one near-copy and excludes an
-archived one in the same call. Two wake cases
-(`test/projects-travel.test.ts:259-270`, `:286-299`) keep one project's work
-out of another's "Work here" lane and keep a folder the host holds home out of
-every line of another folder's wake, beside positive controls.
+**Exclusion with controls.** A saved briefing drops the names Wendell and
+Mark when another folder is disabled while retaining the local line and part
+of the self page. A separate query returns a live neighbour and excludes an
+archived one (`test/stored-wake-folder-off.test.ts:95-119`,
+`test/contradictions.test.ts:511-520`). The project test exercises a hard
+filter explicitly switched on. It separately checks that the default is off
+(`test/recall-by-project.test.ts:86-108`, `:150-160`).
 
-**The settle suite.** `test/contradictions.test.ts` covers the three kinds,
-settles with their trail, undo, refusals, the update guard and the owner
-console.
+**Retellings.** A session undoes an automatic near-copy settlement and
+recovers the prior strength. The same call on a writer settlement must return
+`not-engine-settled` (`test/retell.test.ts:412-454`).
 
-**Not committed.** `tools/recall-bench/` replays prompts against a copy of the
-owner's store; no input or result file is in the tree. BEAM and LongMemEval
-are named in docs and code comments as runs the author made; no result file for
-either is committed. No paper or citation block is in the tree.
+**Correction and repetition.** A test corrects a workplace and checks both
+search exclusion and labelled lookup by id. A second fixture checks the
+original id and learning date on revival. It exercises a live, held and
+erased replacement with both `changed` and `corrected`
+(`test/contradictions.test.ts:154-177`,
+`test/said-again-after-forgotten.test.ts:107-132`, `:399-461`).
+
+The erased-replacement test requires the old title in the wake before the
+update and excludes it afterwards. On the question paths it checks labels
+wherever the title appears. It requires the title to appear for `changed`
+and checks the exact id lookup for both cases
+(`test/earlier-after-fade.test.ts:281-314`).
+
+**Propagation.** A person-card fixture replaces a bakery job with a print
+shop job. It checks the empty card fact list after correction and the
+replacement after the next night. The deletion case checks that releasing
+the source restores the fact (`test/person-cards-night.test.ts:717-744`).
+
+**Erasure.** The worker test runs a minute on either side of the deadline.
+The remote tool case preserves a separate deposit with identical words.
+Another case holds, restores and erases joined copies together
+(`test/erase-clears-hash.test.ts:146-198`,
+`test/erase-joined-copies.test.ts:176-211`). The CLI suite checks imports of
+the erase module in local and hosted source (`test/cli.test.ts:4692-4757`).
+
+**Replay.** `tools/recall-bench/` replays prompts against a copy of a store.
+The project describes a separate external evaluation harness in `docs/TESTING.md`.
+
+**External evaluation.** I counted 1,466 true and 74 false `judgment_1`
+values in `locomo/harness/counterparts_locomo_judged.json` in the
+[23 December 2026 run archive](https://github.com/mlapeter/counterparts-omnimemeval/releases/tag/omnimemeval-locomo-2026-12-23).
+That gives 95.19%, matching the
+[OmniMemEval LoCoMo row](https://github.com/MemTensor/OmniMemEval/blob/011b752228e64662115266ed393f1978e81f819d/docs/user_memory/benchmark_results/locomo.md).
+The board labels it contributor-run. Opus 5.6 wrote the memories and answered
+the questions. The [run notes](https://counterparts.ai/evals/omnimemeval-locomo/)
+identify a build just before 0.4.12 and development on the same questions.
+This measures an earlier configuration on familiar questions. I did not
+rerun it. I found no project paper in the pinned tree.
 
 ## 11. For Your Own Build
 
 ### Steal
 
-- **Keep a claim registry where every tool promise names the file that
-  enforces it, and fail the build when a named file is gone.** A stated
-  privilege then cannot outlive its mechanism silently.
-- **Type the disposition of a contradiction.** `changed`, `corrected` and
-  `open` do different things to the loser, and a trail with actor, why and undo
-  detail makes each reversible exactly.
-- **Check a declared update against the memory it names before acting on it.**
-  A cosine or word-overlap floor on the pair caught a weaker writer pointing at
-  the wrong memory.
-- **Put the destructive path behind the import graph.** A test that fails when
-  anything model-reachable imports the erase module is a stronger boundary
-  than a flag.
-- **Make a model's delete a hold.** Hide at once, record the stage, allow an
-  undo, erase later from code the model cannot import.
+- **Keep the reason for archival.** Exercise the same sentence after disuse,
+  correction and erasure. Assert both the returned id and the fate of the
+  original row.
+- **Keep a correction in force when its source is erased.** Retain enough
+  information to explain the old row's standing and allow a deliberate undo.
+- **Make derived facts traceable.** Index the facts that cite each source so
+  a hold can hide them together. On release check for other held sources.
 
 ### Avoid
 
-- **An undoable correction the model can make and only a person can undo.**
-  If the agent can archive, either let it undo its own settles or queue the
-  settle for review.
-- **Forbidding content hashes in one table and writing them in two others.**
-  A privacy rule on the removal record has to cover every log the deposit wrote.
+- Treating a repeated tool call as proof that the owner meant to reassert
+  a value. The live-session test describes the writer's context.
+- Equating a completed cleanup with the disappearance of a sentence.
+  Check capture files, independent copies, journals and restored snapshots.
 
 ### Fit
 
-This suits one person who wants a companion with a persistent self across
-Claude hosts and is comfortable with Bun, a nightly background run and a store
-that forgets on purpose. The maintenance model is one author moving fast behind
-extensive in-code contracts, adversarial review notes and CI. A team, a
-workspace whose projects must not meet in recall, anyone who needs a specific
-fact on demand months later, or anyone building a product on it should walk
-away: the design treats fading and cross-project association as features, and
-the licence reserves products and hosted services to the author.
+This fits one person who wants continuity across projects, accepts gradual
+forgetting and can maintain a local worker and optional model runs. Teams
+that need strict project separation or a reviewer before corrections take
+effect should choose a different access model.
 
 ## 12. Open Questions
 
-- How often does a `corrected` settle come from the model rather than the
-  owner in a lived store, and how often is one undone?
-- How often is a model's deletion hold undone, and how often does a person read
-  the result before the sweep?
-- Does the lagged semantic channel surface the previous topic in a turn that
-  changed subject, and how often?
-- Is the `gate.deposit` hash in `events` meant to survive a removal, or was it
-  missed when the removal rule was written?
+- How often does a fresh write after deletion reflect a deliberate restatement
+  by the owner versus a model repeating old context?
+- How often does a user reverse a mistaken hold before the sweep claims it?
+- Above the inline vector ceiling, how often does a topic change make the
+  previous turn's ranking misleading?
 
 ## Appendix: File Index
 
-- **Storage and schema:** `src/core/store/operational.ts`, `src/core/store/index.ts`,
-  `src/core/store/reads-memories.ts`, `src/core/store/db.ts`, `src/core/store/cache.ts`,
-  `src/core/store/paths.ts`.
-- **Write path:** `src/core/remember/proposals.ts`, `src/core/remember/spans.ts`,
-  `src/core/remember/fallback.ts`, `src/core/encode/battery.ts`, `src/core/mint.ts`,
-  `src/core/revision.ts`, `src/core/counterpart-deposit.ts`.
-- **Retrieval:** `src/core/recall/activate.ts`, `src/core/recall/index.ts`,
-  `src/core/recall/gate.ts`, `src/core/recall/standing.ts`,
-  `src/core/recall/tunables.ts`, `src/adapters/mcp/deliberate.ts`.
-- **Scope:** `src/core/self/work.ts`, `src/core/dream/slices.ts`,
-  `src/adapters/scopes.ts`, `src/core/counterpart.ts`.
-- **Correction and forgetting:** `src/core/reconsolidation.ts`,
-  `src/core/sleep/prune.ts`, `src/core/physics/index.ts`,
-  `src/core/removal-hold.ts`, `src/core/store/owner-op-seam.ts`,
-  `src/adapters/cli/removal.ts`.
-- **Background:** `src/core/sleep/`, `src/core/dream/index.ts`,
-  `src/adapters/claude-code/night-run.ts`, `src/adapters/claude-code/bin/runner.ts`.
-- **Integration:** `src/adapters/claude-code/hooks.ts`, `src/adapters/lifecycle.ts`,
-  `src/adapters/mcp/tools.ts`, `src/adapters/mcp/server.ts`, `src/adapters/hosts.ts`,
-  `src/adapters/remote/http.ts`, `hosted/CONTRACT.md`.
-- **Tests:** `test/recall.test.ts`, `test/contradictions.test.ts`,
-  `test/projects-travel.test.ts`, `test/mcp.test.ts`, `test/cli.test.ts`,
-  `test/preload.ts`, `.github/workflows/tests.yml`.
-
-Not read at this pin: the fact, meaning and time question modes, the belief
-(`schemas/`) path beyond its revision table, the dream's internals, the
-dashboard, the sidebar plugin under `hooks/sidebar/`, the Codex adapter, and the
-hosted server beyond its contract, tenancy and egress files.
+- **Capture and deposit** — `src/adapters/claude-code/hooks.ts`,
+  `src/adapters/lifecycle.ts`, `src/core/remember/proposals.ts`,
+  `src/core/remember/spans.ts`, `src/core/remember/fallback.ts`,
+  `src/core/encode/battery.ts`, `src/core/counterpart-deposit.ts`, `src/core/mint.ts`.
+- **State and revival** — `src/core/bring-back.ts`, `src/core/revision.ts`,
+  `src/core/reconsolidation.ts`, `src/core/physics/index.ts`,
+  `src/core/sleep/prune.ts`, `src/core/sleep/cycle.ts`, `src/core/dream/cards.ts`.
+- **Retrieval** — `src/core/recall/activate.ts`, `src/core/recall/gate.ts`,
+  `src/core/recall/session.ts`, `src/core/recall/standing.ts`,
+  `src/core/recall/tunables.ts`, `src/core/self/work.ts`, `src/core/counterpart.ts`.
+- **Storage and erasure** — `src/core/store/operational.ts`, `src/core/store/index.ts`,
+  `src/core/store/owner-op-seam.ts`, `src/core/store/joined-copies.ts`,
+  `src/core/removal-hold.ts`, `src/adapters/cli/removal.ts`.
+- **Interfaces** — `src/adapters/mcp/tools.ts`, `src/adapters/mcp/server.ts`,
+  `src/adapters/mcp/deliberate.ts`, `src/adapters/claude-code/bin/runner.ts`,
+  `hosted/src/server.ts`, `hosted/src/app.ts`.
+- **Tests** — `test/said-again-after-forgotten.test.ts`, `test/retell.test.ts`,
+  `test/earlier-after-fade.test.ts`, `test/erase-clears-hash.test.ts`,
+  `test/erase-joined-copies.test.ts`, `test/person-cards-night.test.ts`,
+  `test/stored-wake-folder-off.test.ts`, `test/recall-by-project.test.ts`.
 
 ### Recorded searches
 
-Checked against the checkout at the pinned revision.
-
-- `git grep -n -E 'RECALL_BY_PROJECT: (true|false)' -- src` — one hit, `src/core/recall/tunables.ts:951`, `false`.
-- `git grep -n -i -E 'valid_from|valid_to|valid_until|validFrom|invalid_at' -- src` — no hits; positive control `git grep -n -E 'event_date' -- src/core/store/operational.ts` hits the DDL.
-- `git grep -n -E '(DELETE FROM|UPDATE|DROP TABLE)[[:space:]]+removal_record'` — no hits; positive control `git grep -n -E 'INSERT INTO removal_record'` hits `src/core/store/index.ts:4404` only.
-- `git grep -n 'proposals.jsonl' -- src/adapters/cli` — no hits; positive control `git grep -n 'proposals.jsonl' -- src/core/remember/spans.ts` hits the writer.
-- `git grep -n -E 'FROM events|UPDATE events|DELETE FROM events' -- src/core/store/owner-op-seam.ts` — two SELECTs and one UPDATE of `events.rolled` payloads; no DELETE.
-- `git grep -n -E 'undoContradiction|settle --undo' -- 'src/adapters/mcp/*.ts'` — no hits; positive control the same pattern on `src/core/counterpart.ts` hits `undoContradiction`.
-- `git grep -l -i -E 'arxiv|bibtex|@article|@misc|doi\.org'` — one hit, a scripted conversation line in `tools/harness/developer-week.ts`; `ls CITATION.cff` finds no file.
-- `git grep -n -E 'fetch\(' -- 'src/*.ts'` — the update check, the runner passing `fetch` to it, and the dashboard's loopback probe.
-- `git ls-files | grep -iE '\.(jsonl|csv|tsv)$'` — no hits; `git ls-files tools/recall-bench` lists code and a README only.
-- `git grep -l -i -E 'longmemeval|locomo|BEAM'` — docs, the CHANGELOG, NOTES files and code comments; no data file.
+- `git grep -n -E '(INSERT INTO|UPDATE|DELETE FROM|DROP TABLE)[[:space:]]+removal_record'` finds the store insert and test-only edits in `test/erase-steps.test.ts`.
+- `git grep -n -E 'RECALL_BY_PROJECT|CROSS_PROJECT_BAR_LIFT|nightClosed'` identifies the defaults, the gate, the night filter and the tests that change the settings.
+- `git grep -n -E 'removal_tombstone|deletedPrior|freedOfNewer|DUPLICATE_CONTENT|rejected_value|rejected_hash'` identifies the id-level record and the exceptions to duplicate refusal.
+- `git grep -niE 'valid_from|valid_to([^k]|$)|valid_until|validFrom|invalid_at|bitemporal|occurred_on'` finds occurrence dates. I found no corresponding validity range in the memory or settlement schema.
+- `git grep -niE 'pending.review|human.review|awaiting.approval|settleOutcome|holdForRemoval|sweepSteps'` traces the session decision and automatic sweep. I found no mandatory human resolution on these paths.
+- `git grep -liE 'arxiv|bibtex|@article|@misc|doi[.]org|^#+ Citation'` finds a scripted exchange in `tools/harness/developer-week.ts`. `git ls-files | grep -i citation` finds no citation file.
 
 ## History
+
+**2027-01-02** — [`f409b208fbc753140350afe94e8e910a01e96e71`](https://github.com/mlapeter/counterparts/commit/f409b208fbc753140350afe94e8e910a01e96e71) — 1,290 commits on. All 3 marks stand. [Repeated writes](#2-mental-model) distinguish disuse, correction and deletion. [Erasure](#9-reliability-safety-and-trust) clears deposit hashes, includes joined copies and preserves direct corrections. Sessions can undo detector retellings. The saved wake rechecks folder settings. The December reading missed inline semantic recall, some reversals, the Node launch path, the direct proposal preparation call, reminder status and licence exceptions. I recounted the published LoCoMo judgments. I screened before reading and found 11 auto-run surfaces, 2 build scripts, 1 fresh manifest and 1 floating dependency surface. I treated `CLAUDE.md` as data and installed, built and ran nothing from Counterparts.
 
 **2026-12-16** — [`50c06dc3b8c87dfd5bd7e9c8d2c60916f0b351a4`](https://github.com/mlapeter/counterparts/commit/50c06dc3b8c87dfd5bd7e9c8d2c60916f0b351a4) — 3,970 commits on, a commit dated 15 December 2026. No mark moved; `scope_enforced` was weighed on the wake's project lanes and withheld, since recall crosses projects ([section 9](#9-reliability-safety-and-trust)). The licence moved from MIT to the Business Source License 1.1 on 12 November 2026, from version 0.4.0. Claims that went stale: `origin_scope` has readers; the confidentiality gate was retired and its column dropped on 21 October 2026, taking that negative case with it; a model can delete a shown memory as a 24-hour hold; the prune waits 14 lived days under the floor; CI exists since 9 October 2026; the prune header's archived-reach sentence was corrected upstream. Screened first: eleven RUNS (plugin manifests, hook registrations, `server.json`), two EXEC (`postinstall`, `prepublishOnly`), three FRESH, one FLOAT, `CLAUDE.md` read as data. Nothing installed, built or run.
 
