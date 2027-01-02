@@ -6708,29 +6708,23 @@ id and passes.</li>
 <h3 id="nornicdb"><a
 href="../systems/nornicdb/"><code>nornicdb</code></a></h3>
 <ul>
-<li>Best idea: <code>ConstraintTemporal</code> — validity declared as a
-schema constraint over <code>(key, valid_from, valid_to)</code> and
-enforced at write time, so a node cannot claim a temporal label without
-the fields. Everywhere else in this atlas validity is a convention two
-queries must remember to share.</li>
-<li>Biggest risk: "search remains current-state focused: current search
-paths are intentionally separate from historical MVCC state" —
-<code>CALL db.temporal.asOf</code> takes a validity instant and an MVCC
-commit version independently, so a Cypher client has both clocks, and
-the hybrid and vector arm a memory client is most likely to call has
-neither.</li>
-<li>Most reusable component: <code>kalman_anti_sycophancy_test.go</code>
-and the filter behind it — fifty measurements of 0.6, one 0.99 asserted
-to stay under 0.8, then recovery, so an agent agreeing enthusiastically
-with itself cannot ratchet a confidence score.</li>
-<li>Maturity impression: 780,000 lines of Go with forty-plus packages,
-MVCC snapshot isolation, Bolt/Cypher/gRPC/GraphQL/Qdrant/MCP surfaces,
-and an audit module citing GDPR, HIPAA, FISMA, SOC2 and SOX by clause
-rather than by name.</li>
-<li>Study when: you are building the memory layer and want validity
-enforceable and history queryable underneath it.</li>
-<li>Do not copy when: you expected a memory product — nothing here
-decides what to remember or resolves a contradiction.</li>
+<li>Best idea: <code>TEMPORAL NO OVERLAP</code> can group by a composite
+key. An address history can enforce one home address at a time without
+excluding a work address.</li>
+<li>Biggest risk: the query form of <code>db.temporal.asOf</code>
+excludes deleted identities even at a cutoff before deletion. The
+deprecated interval form can return a deleted fact at a saved
+commit.</li>
+<li>Most reusable component: <code>temporal_history_query_test.go</code>
+holds the cutoff fixed through deletion and ID reuse, with a successful
+traversal as the control.</li>
+<li>Maturity impression: separate tests cover constraint installation
+over existing data, history pruning, search index admission and the
+correspondence between audit actions and stored changes.</li>
+<li>Study when: you need to distinguish the date a fact applied from the
+date it entered the graph.</li>
+<li>Do not copy when: a past traversal must always reproduce the same
+results after a later deletion.</li>
 </ul>
 <h3 id="engraphis"><a
 href="../systems/engraphis/"><code>engraphis</code></a></h3>

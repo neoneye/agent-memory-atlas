@@ -1,449 +1,313 @@
 ---
 title: "NornicDB"
-eyebrow: "Temporal validity as a constraint"
-description: "A database whose Cypher surface can ask what it recorded, at one commit version, as valid at another instant — two clocks in one call — with validity declarable as a schema constraint and a Kalman filter over confidence so one enthusiastic spike cannot move a memory's score."
+eyebrow: "What survives a historical read"
+description: "NornicDB enforces non-overlapping validity windows and offers 2 forms of historical Cypher lookup with different rules for deleted facts."
 root: ../..
 page_kind: system
 source_name: "orneryd/NornicDB"
 source_url: https://github.com/orneryd/NornicDB
 archive_name: "orneryd--NornicDB"
-revision: e917408d61c32eb537082e7c905a6b1c1d4ff951
-revision_url: https://github.com/orneryd/NornicDB/commit/e917408d61c32eb537082e7c905a6b1c1d4ff951
-analyzed_at: 2026-09-16
-capabilities: "audit_log, scope_enforced, bitemporal"
+revision: 04a8e161b6025023bb4eabc26b27b90932eaa7c3
+revision_url: https://github.com/orneryd/NornicDB/commit/04a8e161b6025023bb4eabc26b27b90932eaa7c3
+analyzed_at: 2027-01-02
+licence: "MIT for NornicDB under LICENSE.md. Separate third-party notices in NOTICES.md"
+size: "1,824,292 lines across 8,344 nonempty Go files including tests"
+activity: "3,219 commits on main from 25 November 2025 to 26 December 2026 under 21 author names"
+tests: "22,262 top-level Go test declarations matching ^func Test[A-Z0-9_] across 5,753 matching _test.go files"
+capabilities: "audit_log, scope_enforced, bitemporal, negative_eval"
 capability_evidence:
-  audit_log: "the compliance audit logger, beside the graph store rather than inside it | pkg/audit/audit.go:597 (`Logger.Log`), pkg/server/server.go:1843, pkg/mcp/auth.go:688-724 | `Log` appends a structured event; the live producers are the retention manager, which calls `LogDataAccess(\"system\", \"retention-manager\", \"node\", recordID, action, …)` for every record it acts on, and the MCP auth middleware, gated on `config.AuditEnabled`. Several further call sites in `pkg/bolt/server.go:740-740` and `pkg/auth/auth.go:480` are commented out, so the trail covers retention and MCP auth, not Bolt query execution | none"
-  scope_enforced: "the namespaced engine's read methods, over one shared store | pkg/storage/namespaced.go:122-127 (`prefixNodeID`), :350-366 (`GetNodesByLabel`) | the namespace is a key prefix, and twenty-seven read methods filter the inner engine's results with `hasNodePrefix`/`hasEdgePrefix` before returning them — a predicate on a stored key, not a separate database file | pkg/storage/namespaced_test.go, namespaced_extra_test.go"
-  bitemporal: "the Cypher temporal procedures over the MVCC graph store | pkg/cypher/call_temporal.go:93-192, dispatched from procedure_registry_builtin.go:256 | `CALL db.temporal.asOf(label, keyProp, keyValue, validFromProp, validToProp, asOf [, systemTime [, systemSequence]])` takes a validity instant and an optional MVCC commit version as separate arguments; with a system version it skips the current-state fast path and reads `GetNodesByLabelVisibleAt(label, version)` before filtering on `[valid_from, valid_to)` | pkg/cypher/temporal_procedures_test.go:120-161 (`TestTemporalAsOf_WithSnapshotVersion` creates a node valid 2024-01-01 to 2024-02-01, records its head version, deletes it, then asserts the same validity instant returns nothing without a system time and returns the node with one)"
+  audit_log: "enabled server audit file for Cypher statements | cmd/nornicdb/main.go:923-947, pkg/cypher/transaction_commit.go:18-25, pkg/server/server_db.go:1465-1480, pkg/bolt/statement_outcome.go:37-65, pkg/audit/statement.go:24-47, pkg/audit/file.go:61 | accepted changes reach the statement record. The logger appends a statement_write event with database, principal, protocol, outcome and statement hash | pkg/server/audit_answer_test.go:86-143 checks logged actions against stored changes. Statement success can precede transaction rollback"
+  scope_enforced: "namespaced node enumeration and label reads | pkg/storage/namespaced.go:126-144, :231-241, :360-366, :456-462, :483-489, :1268-1282, :1326-1336 | NodeWriteInput qualifies the stored ID. AllNodes and both label paths keep IDs matching hasNodePrefix before projecting local IDs | pkg/storage/namespaced_test.go:384-417 uses the same local ID in 2 namespaces on one engine"
+  bitemporal: "deprecated interval overload of db.temporal.asOf | pkg/cypher/procedure_registry_builtin.go:653-661, pkg/cypher/call_temporal.go:128-236, :260-277, :301-318 | the optional commit timestamp and sequence select visible versions before an independent validity instant filters the matching key | pkg/cypher/temporal_procedures_test.go:153-193 recovers a deleted node at the saved version on the history-enabled memory engine. The query overload has different deletion semantics"
+  negative_eval: "historical Cypher, search index population and namespace isolation | pkg/cypher/temporal_history_query_test.go:58-93, pkg/search/search_temporal_test.go:49-97, pkg/storage/namespaced_test.go:384-417 | a fixed historical traversal succeeds before edge deletion and stays empty after ID reuse. The rebuilt text index excludes historical and returns current. Each tenant lists exactly its own row | these cases test graph identity, indexed text and scope. The embedding assertion checks population and dimensions"
 stack_storage: "kv"
 stack_retrieval: "lexical, vector, graph"
-stack_source: "seeded"
+stack_source: "reviewed"
 matrix:
-  memory_unit: "A graph node or edge with properties and an optional vector, under a Neo4j-compatible model"
-  storage: "Badger with MVCC snapshot isolation, an HNSW vector index and prefixed key spaces per index type"
-  retrieval: "Cypher — including temporal procedures that take a validity instant and an MVCC commit version independently — plus hybrid graph and vector search, with knowledge-policy scoring applied as a visibility filter"
-  write: "Transactional, anchored to an MVCC version, with declarable constraints including a TEMPORAL kind"
-  update_delete: "MVCC versions with a retained floor; pruning keeps the head and fails historical reads below it"
-  scoping: "A namespace component in every storage key prefix, plus multi-database separation"
-  integration: "Bolt and Cypher for Neo4j clients, gRPC, GraphQL, a Qdrant-compatible endpoint and MCP"
-  background: "Access accumulation and flushing, decay driven by temporal access patterns, retention and replication"
-  trust: "A confidence property filtered through a per-property Kalman filter that dampens single-measurement spikes"
-  strengths: "Validity can be declared and enforced as a constraint, and a single query can fix both clocks — what was recorded then about what was true then"
-  risks: "The hybrid and vector search arm is current-state only by design, so the two clocks are reachable from Cypher and not from the search path a memory client is most likely to use"
+  memory_unit: "A graph node or relationship with properties. Applications can represent each validity interval with a separate FactVersion"
+  storage: "Badger with MVCC history, temporal indexes and namespaced IDs"
+  retrieval: "Cypher over retained graph history, a deprecated two-clock interval lookup and current BM25 and vector indexes"
+  write: "TEMPORAL NO OVERLAP checks intervals for a single or composite key"
+  update_delete: "The historical query excludes deleted identities and their predecessors after ID reuse. The interval lookup can select pre-delete versions"
+  scoping: "NamespacedEngine checks stored ID prefixes before returning local IDs"
+  integration: "Cypher over Bolt and HTTP, with MCP, GraphQL and gRPC adapters"
+  background: "Access metadata flushing, decay scoring, suppression and index cleanup"
+  trust: "Optional Kalman smoothing per property and score-based visibility"
+  strengths: "A composite key can enforce separate timelines for each subject and predicate"
+  risks: "A historical traversal can lose a previously visible fact after deletion even with the same time argument"
 ---
 
 ## 1. Executive Summary
 
-NornicDB is a Neo4j-compatible graph database with vector search and MVCC
-historical reads, written in Go — roughly 780,000 lines including tests, MIT by
-the README badge and `LICENSE.md`. It is a database first and an agent-memory
-product second, exposing Bolt, Cypher, gRPC, GraphQL, a Qdrant-compatible API
-and MCP.
+NornicDB is a Go graph database with Cypher, vector search and versioned
+storage. It can enforce a separate timeline for each fact. A team tracking
+addresses can prohibit 2 simultaneous home addresses for one person while
+allowing a work address over the same dates.
 
-It earns a place here for two mechanisms that sit below where most memory
-systems operate.
+**Deleting a fact can change the answer to a historical query.** The registered
+`db.temporal.asOf(at, query, parameters)` runs a historical query over
+identities that survive today. Deleting a relationship removes it from a
+traversal at a fixed past instant. Recreating the ID leaves that past result
+empty. The deprecated interval form of the same procedure can retrieve a
+deleted fact by supplying its saved commit version. A client migrating between
+these calls needs a deletion test.
 
-**Temporal validity is a declarable constraint.** Alongside the usual unique and
-required-property constraints, `ConstraintTemporal` exists, and its validator
-enforces its shape: "TEMPORAL constraint requires 3 properties (key, valid_from,
-valid_to)". The storage layer carries a matching index prefix —
-`temporal:namespace:label:keyprops:keyhash:valid_from:nodeID`.
-
-Every other bi-temporal system in this atlas implements validity as a
-*convention*: two columns that the write path fills and the read path is
-expected to filter, with nothing preventing a query from forgetting. Several
-reports here exist because someone did forget — the columns are written and no
-read consults them. NornicDB lets you declare it, so the database rejects a node
-that claims a temporal label without the three properties.
-
-**Confidence is Kalman-filtered per property.**
-`knowledgepolicy/kalman_accumulator.go` runs a Kalman filter over each property's
-measurement stream, and `kalman_anti_sycophancy_test.go` names the failure it
-exists to prevent. The test feeds fifty measurements of 0.6, asserts the filtered
-value has settled near 0.6, then feeds a single 0.99 and asserts the result stays
-below 0.8 — "hallucinated spike should be dampened" — then feeds five more 0.6s
-and asserts recovery to within 0.15.
-
-That is a direct answer to a failure this atlas has described repeatedly and seen
-addressed almost nowhere: an agent that agrees enthusiastically with itself
-ratchets a confidence score upward, and nothing distinguishes fifty independent
-confirmations from one loud one. A filter with a high measurement-noise term
-makes a single spike cheap and a sustained shift expensive.
+**Licence.** `LICENSE.md` grants MIT terms and requires the copyright and
+permission notice in copies or substantial portions. `NOTICES.md` lists
+separate terms for dependencies and bundled models, including MIT for BGE-M3
+and Apache-2.0 for Qwen3. The openCypher test fixtures carry Apache-2.0 terms.
 
 ## 2. Mental Model
 
-The unit is a graph node or edge with properties and an optional vector.
-"Memory" behaviour is layered on top by three packages:
-
-- **`knowledgepolicy`** accumulates access and traversal counts per entity,
-  flushes them asynchronously, and compiles a scoring filter that decides what a
-  query can see;
-- **`temporal`** turns access *patterns* into decay behaviour — the package
-  header states the intent: "Frequently accessed nodes decay SLOWER… Rarely
-  accessed nodes decay FASTER… Nodes with daily patterns maintain longer (routine
-  knowledge)… Burst-accessed nodes get temporary boost (current focus)";
-- **`lifecycle`** and **`retention`** handle the terminal states.
-
-Underneath, MVCC gives every transaction a consistent snapshot and preserves
-older versions down to a retained floor.
+A fact has a **validity interval** in the application and a sequence of
+**commit versions** in the database. The question “What address did we have
+on file in March for January?” needs both. The choice of read determines
+whether a deletion in April can affect that answer.
 
 ```mermaid
-%% caption: reads resolve against one committed MVCC view and a historical read below the retained floor fails rather than guessing, while the search paths are deliberately outside that state
+%% caption: A historical query checks that the graph identity survives today. The interval lookup can select a version that predates deletion.
 flowchart TD
-    W["write in a transaction"] --> MV["anchored to an MVCC version"]
-    MV --> C{"constraints"}
-    C -->|"TEMPORAL: needs key, valid_from, valid_to"| REJ["rejected if the shape is wrong"]
-    C --> OK["committed"]
-    OK --> TI["temporal index:<br/>namespace:label:keyprops:keyhash:valid_from:nodeID"]
-    R["read"] --> SNAP["resolves against one committed view"]
-    R -.->|"historical read below the retained floor"| ENF["ErrNotFound — fails safely"]
-    ACC["access + traversal counts"] --> KAL["Kalman filter per property"]
-    KAL --> SC["knowledge-policy score"]
-    SC --> VIS["visibility filter on results"]
-    ACC --> DEC["temporal decay: pattern-aware"]
-    SRCH["search paths"] -.->|"intentionally separate from historical MVCC state"| SNAP
+    A["Cypher write with a fact key and time bounds"] --> B{"Overlaps another interval<br/>for the same key?"}
+    B -->|Yes| C["Reject the write"]
+    B -->|No| D["Commit the version in Badger"]
+    D --> E{"Which read?"}
+    E --> F["Historical query<br/>Choose a record time"]
+    E --> G["Interval lookup<br/>Choose a commit version"]
+    F --> H["Require the same identity<br/>to be live today"]
+    G --> I["Read versions visible<br/>at that commit"]
+    H --> J["Run the supplied read<br/>over retained graph state"]
+    I --> K["Match the key and test<br/>the validity instant"]
 ```
 
-The two dotted edges are both stated in the README as deliberate: an
-out-of-retention historical read "fails safely with `ErrNotFound`", and "current
-search paths are intentionally separate from historical MVCC state".
+The diagram follows constrained writes with valid bounds and the snapshot
+branch of the interval lookup. Search builds a separate index of current facts.
 
 ## 3. Architecture
 
-Badger as the storage engine with byte-prefixed key spaces per index type, MVCC
-snapshot isolation at the storage layer, an HNSW vector index with tombstoned
-deletes, and multi-architecture builds for CPU, CUDA, Metal and Vulkan.
+`pkg/cypher/procedure_registry_builtin.go:653-661` advertises the query form
+and sends both forms to `callDbTemporalAsOf`. Argument count selects the
+implementation. The query form opens a Badger historical view. The interval
+form uses a temporal lookup provider or scans label candidates at the
+requested version.
 
-Forty-plus packages under `pkg/`, including `audit`, `compliance`, `encryption`,
-`kms`, `security`, `auth`, `heimdall`, `replication`, `retention`, `multidb`,
-`observability` and `eval` — the operational surface of a database rather than a
-memory library.
-
-The HNSW implementation documents its own trade in the file header: "`Remove()`
-tombstones a vector via a dense `deleted []bool` flag", "Neighbor lists are not
-eagerly rewired (tombstones keep deletes cheap)", with `TombstoneRatio()`
-exposed and a note that rebuilding "avoids tombstone growth from hot upsert
-workloads". Those are index tombstones — a different mechanism from a
-rejected-value record, and this report does not count them toward the mark.
+The namespace wrapper qualifies local IDs on write. It passes a scope into
+label reads and verifies the returned IDs before stripping their prefixes.
+`AllNodes` takes a different route through the same filter. It enumerates
+the shared engine first, so a correct tenant result can entail a store-wide
+read.
 
 ## 4. Essential Implementation Paths
 
-**Constraint validation** —
-`pkg/storage/badger_constraint_validation.go:164-200` for nodes and `:717` for
-edges, both requiring the three temporal properties.
-
-**Temporal index** — `pkg/storage/badger.go:36`, the prefix layout.
-
-**Access accounting** — `pkg/knowledgepolicy/access_accumulator.go` (atomic
-per-entity deltas), `access_flusher.go` (asynchronous flush with a
-supernode-suppression path and metrics).
-
-**Scoring and visibility** — `pkg/knowledgepolicy/scorer.go`,
-`scoring_filter.go`, `compiled_binding.go`, `resolver.go`.
-
-**Kalman** — `pkg/knowledgepolicy/kalman_accumulator.go`
-(`ProcessKalmanMutation`, "inlined from `pkg/filter/kalman.go` for
-zero-allocation hot path"), with `Q` scaled by 0.001 and `R` taken from config.
-
-**Audit** — `pkg/audit/audit.go`.
+| Question | Start here | Follow to |
+| --- | --- | --- |
+| Can 2 facts coexist? | `pkg/storage/badger_constraint_validation.go:173-199` | `pkg/storage/temporal_key.go:55-82` and `pkg/storage/temporal_constraint.go:83-106` |
+| Can a historical traversal see a deleted edge? | `pkg/cypher/temporal_history_query.go:36-84` | `pkg/storage/historical_read.go:443-514` |
+| Which clock selects the version? | `pkg/cypher/call_temporal.go:168-229` | `pkg/storage/badger_mvcc_indexed_reads.go:158-198` |
+| Which versions enter search? | `pkg/search/search.go:3380-3395` | `pkg/storage/namespaced.go:541-550` and `pkg/storage/badger_temporal_index.go:532-616` |
 
 ## 5. Memory Data Model
 
-The property graph is the model, so the memory-specific state lives in access
-metadata rather than on the node: `AccessMetaEntry` carries `accessCount`,
-`traversalCount`, `lastAccessedAt`, `lastTraversedAt` and a
-`KalmanFilters map[string]*KalmanPropertyState` — one filter per property being
-smoothed.
+An application can store a `FactVersion` node per interval. Its properties
+identify the fact, describe the value and give its bounds. A change to that
+node creates database history independently of the dates in its properties.
+`docs/examples/canonical-bootstrap.cypher:52-66` also declares `asserted_at`
+as a required timestamp. The “tritemporal” model in `docs/project-details.md`
+depends on the application to use that property. Neither procedure signature
+has an assertion-time selector.
 
-Keeping the filter state keyed by property name is the detail that makes the
-anti-sycophancy mechanism usable: `confidenceScore` is filtered independently of
-anything else, and a system can smooth exactly the properties an agent is
-allowed to move.
-
-Namespace is a component of the storage key prefix rather than a column, so
-scoping is structural in the key layout and cannot be omitted by a query that
-forgets a predicate — the same shape of guarantee as
-[Octopoda](../octopoda-os/)'s row-level security, reached at the key level.
+Access metadata has a different lifetime. `AccessMetaEntry.KalmanFilters`
+keeps an estimate and filter parameters per property, so measurements of
+one signal do not change another signal's estimate.
 
 ## 6. Retrieval Mechanics
 
-Cypher over the graph, hybrid graph-and-vector retrieval, and a knowledge-policy
-scoring filter that acts on visibility — the test names
-(`scorer_property_visibility_test.go`,
-`access_flusher_property_suppression_test.go`) show that scoring decides what is
-returned, not only how it is ordered.
+### Historical query
 
-**Two clocks are reachable from Cypher, and the atlas's question is which read
-path carries them.** `db.temporal.asOf` is a registered built-in procedure
-(`procedure_registry_builtin.go:256`) whose signature is
-`asOf(label, keyProp, keyValue, validFromProp, validToProp, asOf [, systemTime
-[, systemSequence]])`. The sixth argument is a **validity** instant; the seventh
-and eighth are an **MVCC commit timestamp and sequence** — the record clock. They
-are independent, and the code treats them as such: with no system version the
-call takes a fast path through `GetTemporalNodeAsOf` over current state, and with
-one it deliberately skips that path (`ok && !hasSnapshot`) and reads
-`GetNodesByLabelVisibleAt(label, version)` before applying the `[valid_from,
-valid_to)` window.
+`CALL db.temporal.asOf(at, query, parameters) YIELD row` opens a read-only
+view at `at`. The executor clears the outer transaction, parameters and
+temporal viewport, then supplies the inner parameters. If January is the
+validity date and March is the record date, pass March as `at` and express
+January's interval test inside `query`.
 
-A committed test demonstrates the difference rather than asserting it. It creates
-a node valid from 2024-01-01 to 2024-02-01, captures its head version, **deletes
-it**, then asks for the validity instant 2024-01-15 twice: without a system time
-the result is empty, and with the captured commit timestamp and sequence the node
-comes back. The same validity instant answers differently depending on when you
-ask the database to have been. That is bitemporality, exercised.
+The view checks the current head and the intervening versions. A tombstoned
+head excludes the node. A delete between the cutoff and a recreated head
+also excludes it. An edge needs both endpoints. Past properties and labels
+can therefore survive an edit while a deleted identity disappears.
+`historical_read.go:342-356` distinguishes a cutoff before creation
+(`ErrNotFound`) from history lost to pruning (`ErrHistoryNotRetained`).
+The view omits embeddings and applies visibility policy to historical data.
 
-**The README's limitation is real and it is about a different arm.** "Search
-remains current-state focused: current search paths are intentionally separate
-from historical MVCC state." The hybrid graph-and-vector search a memory client
-reaches for does not consult either clock; the Cypher procedure surface does. So
-the capability is not stranded at the storage layer — it is reachable through the
-system's primary query language, and absent from its similarity search. A memory
-client that speaks Cypher has both clocks; one that only calls the vector
-endpoint has neither.
+### Interval lookup
 
-**"Tritemporal facts" is the two clocks and a property.** The README claims
-tritemporal facts three times (`README.md:78`, `:223`, `:232`); the canonical
-graph ledger guide is where the third clock would come from, a `FactVersion` that
-carries `asserted_at` and `asserted_by` beside `valid_from` and `valid_to`. The
-engine gives that property no meaning. The temporal procedures take one interval
-— two property names the caller chooses — and the MVCC selectors, so a call has
-two axes whichever properties it names, and nothing selects among versions by
-assertion time. Outside the docs and the tests, the only file that writes
-`asserted_at` is `neural/scripts/generate_nornicdb_cypher_dataset.py`, a generator
-of example Cypher. The guide's own examples set `valid_from` and `asserted_at` to
-`datetime()` in the same committing statement, so as written all three read one
-instant. An assertion time here is a property any graph could hold, reachable
-with `WHERE` and nothing more; the mark is `bitemporal`.
+The deprecated overload takes `label, keyProp, keyValue, validFromProp,
+validToProp, asOf` and optionally `systemTime, systemSequence`. With a
+commit time, the executor skips the current lookup and reads
+`GetNodesByLabelVisibleAt`. An omitted sequence selects the maximum sequence
+at that timestamp. It matches the key, includes the start, excludes the end
+and chooses the latest matching start. This API names a single key property
+even when the schema groups by more than one.
 
-MVCC retention is handled with an explicit safety posture: pruning "preserves the
-current head and a retained floor per logical key; requests below that retained
-floor fail safely with `ErrNotFound`". A historical read that has aged out
-returns a clean not-found rather than a stale or partial answer.
+### Search
+
+`Service.shouldIndexNode` asks a supporting engine which version is valid
+at `time.Now().UTC()`. Badger consults the temporal constraints for the
+node's labels. The text and vector index builders use this decision.
+The exact vector path checks again for a pending refresh or an unindexed
+node (`pkg/search/exact_vector_search.go:600-616`). A current hit is
+insufficient evidence for what a historical query would have returned.
 
 ## 7. Write Mechanics
 
-Transactional, anchored to an MVCC version, with constraint validation before
-commit. Deletes are versioned rather than destructive at the storage layer, and
-the vector index tombstones rather than rewires.
+For an address history, the schema can declare the following constraint.
 
-There is no rejected-value record and no supersession semantics above the version
-chain: a corrected fact is a new version of a node, and re-asserting a previously
-deleted value succeeds. What the database provides instead is the ability to
-*ask what was true before*, which is the other half of correction and the half
-most memory systems lack.
+```cypher
+CREATE CONSTRAINT address_history FOR (n:Address)
+REQUIRE (n.person, n.kind, n.valid_from, n.valid_to) IS TEMPORAL NO OVERLAP
+```
+
+The final 2 names identify bounds. Every preceding property belongs to
+the grouping key and must have a value. Either bound may be absent, but
+at least 1 must be present. Finite bounds must increase. Consecutive
+windows can meet at the same instant. An overlap under the same key fails
+validation, including when a constraint is added over existing data.
+This leaves the choice of which claim to close with the writer.
+
+**An access can also change visibility.** With `Memory.DecayEnabled`,
+`pkg/nornicdb/db.go:1253-1325` connects the accumulator, flusher and
+suppression check. A configured `ON ACCESS` assignment can supply a numeric
+measurement. A null result skips the filter. The first measurement seeds
+the estimate directly. Subsequent samples use `Q × 0.001` and the configured
+`R`, with automatic mode recomputing `R` from the rolling standard
+deviation and scale. The first observation deserves its own test because
+smoothing starts with the second.
+
+The scorer compares the resulting policy score with the visibility
+threshold. A suppression change can rewrite the stored visibility flag and
+queue index cleanup. The flusher also keeps per-property suppression markers.
 
 ## 8. Agent Integration
 
-Bolt and Cypher for anything that speaks Neo4j, a Qdrant-compatible gRPC
-endpoint for anything that speaks Qdrant, GraphQL, native gRPC, and MCP. A
-memory layer built on this does not have to choose between a graph client and a
-vector client.
-
-The `eval`, `inference`, `localllm`, `embed` and `linkpredict` packages mean
-embedding and link prediction can run inside the database rather than in the
-application, which is the design decision that makes the access-pattern decay
-possible at all — the database sees every access.
+Bolt and HTTP clients can issue Cypher directly. The repository also
+contains MCP, GraphQL, native gRPC and Qdrant-compatible adapters. A memory
+client that needs historical answers should preserve the record cutoff and
+validity date as distinct inputs, including when a search result supplied
+the initial entity ID.
 
 ## 9. Reliability, Safety, and Trust
 
-**Audit log — awarded.** `pkg/audit` declares itself as implementing "immutable
-audit trails required by major regulatory frameworks" and names them with
-article numbers — GDPR Art.30 and Art.15, HIPAA §164.312(b) and
-§164.308(a)(1)(ii)(D), FISMA AU-2 and AU-3, SOC2 CC7.2, SOX §404 — with
-append-only entries, structured JSON, real-time alerting and a seven-year default
-retention. Citing the specific clause a control answers, rather than a framework
-name, is what makes a compliance claim checkable.
+**Audit log.** With `compliance.audit_enabled`, the server attaches its
+logger to HTTP and Bolt. Cypher reports changes to the enclosing statement.
+The logger appends the principal, database, protocol, statement hash,
+action and outcome. A successful statement inside an explicit transaction
+can subsequently roll back. The event alone cannot reconstruct a fact's
+value or prove its commit. Separately, the retention callbacks pass a
+record ID and action to the audit consumer after deletion or archival
+(`pkg/nornicdb/db.go:966-989`, `pkg/server/server.go:1911-1919`).
 
-**What that trail actually covers is narrower than the clause list implies.**
-`Logger.Log` has two live producers: the retention manager, which calls
-`LogDataAccess("system", "retention-manager", "node", recordID, action, …)` for
-every record it acts on (`pkg/server/server.go:1843`), and the MCP auth
-middleware, gated on `config.AuditEnabled` (`pkg/mcp/auth.go:688-724`). The call
-sites that would log Bolt query execution and authentication are present as
-commented-out code — `// e.audit.LogDataAccess(user, user, "query", query,
-"EXECUTE", true, "")` in `pkg/bolt/server.go:740`, `// auditLogger.Log(audit.Event{`
-in `pkg/auth/auth.go:480`. The mark is for the mechanism and the retention trail
-it carries; a reader planning on GDPR Art.15 coverage of query access should
-grep those two files first.
+**Scope and time.** The scope mark covers the prefix predicate on stored
+node IDs. The bitemporal mark covers the interval overload in section 6.
+The negative retrieval cases below check the actual returned material.
 
-**Scope — awarded**, and the tier is the read path rather than the layout. The
-namespace is a key prefix (`prefixNodeID`: `"123"` becomes `"tenant_a:123"`), and
-`NamespacedEngine`'s read methods do not rely on that alone — `GetNodesByLabel`
-asks the inner engine for every node with the label and then keeps only those
-whose id carries the prefix, with twenty-seven such filters across the file. One
-store, filtered on the way out, which is a predicate and not a partition.
-Multi-database separation sits above it.
-
-**Bitemporal — awarded**, on the Cypher temporal procedures. `db.temporal.asOf`
-accepts a validity instant and an MVCC commit version as separate arguments and
-honours both, and `TestTemporalAsOf_WithSnapshotVersion` proves the axes are
-independent by deleting the node and getting it back at the same validity instant
-under an older commit version. The mark names that read path and not the other
-one: the hybrid and vector search arm is current-state by design and consults
-neither clock, which is the limitation section 6 records.
-
-**Trust state — no.** `confidenceScore` is a filtered float. The Kalman work is a
-trust *model* of unusual quality with no trust *state* attached to a node.
-
-**Tombstone — no.** The HNSW `deleted []bool` flags are index bookkeeping.
-
-**Human review, negative eval — no** on what was inspected.
-
-**One caution about the surface.** Forty-plus packages including encryption,
-KMS, replication, GPU kernels and SIMD, with compliance and audit among them,
-is a large amount of security-relevant machinery for any single reviewer to
-assess. This report checked the memory-relevant packages and did not audit the
-security ones; a deployment decision should not treat this section as coverage of
-them.
+**Limits.** Decay suppression and confidence scores express visibility and
+weight. I found no separate epistemic state governing these reads. The
+deindex worker clears tombstones by entity ID when suppression lifts.
+That mechanism does not block a rejected value on a fresh write. The
+review queue in `pkg/cypher/migration_query_shapes_test.go` models a
+translation workflow in client Cypher. I found no corresponding memory
+approval gate reserved for a person.
 
 ## 10. Tests, Evals, and Benchmarks
 
-**No paper.** The test discipline is the evidence: `pkg/knowledgepolicy` alone
-carries benchmark tests, property tests, scenario tests, integration tests and a
-legacy-fallback test beside almost every implementation file, and the
-anti-sycophancy test is written as a behavioural specification with three
-assertions covering settle, spike and recovery.
+**Deletion produces different answers in the committed fixtures.**
 
-`pkg/eval` exists in the tree. No committed benchmark result or scorecard was
-found, and the README makes no retrieval-quality claim — it claims
-Neo4j-compatibility, hybrid retrieval and MVCC, which are architectural claims a
-reader can check by reading rather than by running.
+- `pkg/cypher/temporal_history_query_test.go:58-93` traverses an `OWNS`
+  edge on Badger, deletes it and recreates it. The original cutoff yields
+  1 row before deletion and 0 after either operation. The test repeats
+  the exclusion for the account. Lines 112-128 expect an explicit error
+  after pruning.
+- `pkg/cypher/temporal_procedures_test.go:153-193` saves the head of a
+  January fact on the in-memory engine with MVCC history. After deletion,
+  15 January returns nothing against current state and the fact at the
+  saved commit. These cases use different storage engines.
+- `pkg/search/search_temporal_test.go:49-97` builds indexes over adjacent
+  versions. Searching for `historical` returns nothing and `current` returns
+  1 result. The surviving embedding sets the dimensions to 3. In
+  `pkg/storage/namespaced_test.go:384-417`, both tenants write `node-1`
+  and each must list exactly 1 row bearing its own tenant value.
 
-**I ran nothing.** The screen flagged `.githooks/` as an auto-run surface, two
-`Makefile`s with build-time execution, and five dependency manifests inside the
-seven-day cooldown including `go.mod` and `go.sum`. A tree with active git hooks
-is one to read only.
+**Other controls.** `pkg/cypher/temporal_composite_key_test.go:17-96`
+changes one key component at a time and tests pre-existing overlaps.
+`pkg/server/audit_answer_test.go:86-143` compares HTTP audit actions with
+before-and-after storage observations. In
+`pkg/knowledgepolicy/kalman_anti_sycophancy_test.go:8-35`, 50 samples of
+0.6 precede a single 0.99. The estimate must stay at or below 0.8 and
+return within 0.15 of 0.6 after 5 more baseline samples, with manual
+`Q=0.05` and `R=50`.
+
+**Published evidence.** TJ Sweet's [workshop draft](https://github.com/orneryd/NornicDB/blob/04a8e161b6025023bb4eabc26b27b90932eaa7c3/docs/research/papers/persistence-semantics-nornicdb/paper.md)
+describes the persistence model. Section 7 proposes 7 evaluations, including
+replay and suppression. The separate [SciFact results](https://github.com/orneryd/NornicDB/blob/04a8e161b6025023bb4eabc26b27b90932eaa7c3/docs/performance/retrieval-recall-benchmark.md#native-bge-reranker)
+report nDCG@10 rising from 0.67043 to 0.72292 with native BGE reranking.
+Recall@100 remains 0.93563 because the same 100 candidates are reordered.
+That comparison measures document ranking. It leaves deletion and historical
+recall unmeasured.
+
+I read the implementation, tests and published results. I did not build
+or run NornicDB, its tests or its benchmarks.
 
 ## 11. For Your Own Build
 
 ### Steal
 
-- **Make temporal validity a constraint, not a convention.** `TEMPORAL (key,
-  valid_from, valid_to)` validated at write time means a node cannot claim a
-  temporal label without the fields, and a reader cannot forget them. Several
-  reports in this atlas exist because a validity pair was written and never
-  queried; a declared constraint is the structural fix.
-- **Put the namespace in the key prefix.** Scoping that lives in the key layout
-  cannot be omitted by a query that forgets a predicate.
-- **Filter a confidence signal before you trust it.** A Kalman filter with a
-  large measurement-noise term makes one enthusiastic 0.99 cost almost nothing
-  and a sustained shift cost what it should. The test is the specification: settle,
-  spike, recover.
-- **Name the failure in the test file.** `kalman_anti_sycophancy_test.go` tells a
-  reader in the filename what the mechanism is defending against.
-- **Keep filter state per property.** One filter per property name means you can
-  smooth exactly the values an agent is allowed to move and leave the rest alone.
-- **Fail a stale historical read, don't approximate it.** Below the retained
-  floor, `ErrNotFound` — a clean refusal beats a plausible answer from the wrong
-  version.
-- **Cite the clause, not the framework.** "HIPAA §164.312(b)" is checkable;
-  "HIPAA compliant" is not.
-- **Derive decay from access pattern, not just recency.** Daily-pattern nodes
-  persisting and burst-accessed nodes getting a temporary boost is a better model
-  of what an agent needs than a single half-life.
+- Put the entire fact key in the overlap constraint. Test an identical
+  interval under a second key as the acceptance control.
+- Distinguish a fact that did not exist from one whose history aged out.
+  Give the caller a separate error for the latter.
+- Hold the query time fixed while deleting and recreating an ID. Assert
+  the expected rows at all 3 steps.
 
 ### Avoid
 
-- **Do not build the temporal machinery and route search around it.** The
-  constraint, the index and MVCC are all present, and "search remains
-  current-state focused" means a memory client gets none of it.
-- **Do not read index tombstones as memory tombstones.** The HNSW `deleted`
-  flags are a delete-cost optimisation with a `TombstoneRatio()` to watch, not a
-  record of a rejected value.
-- **Do not assume a memory story from a database feature list.** Everything here
-  that behaves like memory — decay, access scoring, visibility — lives in
-  `knowledgepolicy` and `temporal`, and both are layers a client has to opt into.
+- Treating a statement audit entry as a receipt for a committed fact.
+- Migrating a historical lookup by changing only the procedure arguments.
+  Decide whether deletion should also remove the fact from past answers.
 
 ### Fit
 
-This suits a team that wants one engine for graph, vector and history and is
-willing to run a database — particularly one already speaking Bolt or Qdrant that
-would rather not add a second system. The MVCC historical reads are a genuine
-capability almost no memory store has.
-
-It is not a memory product. Nothing here decides what to remember, extracts a
-fact, resolves a contradiction or forgets on purpose beyond decay. Those are the
-application's job. What NornicDB offers is a substrate where validity is
-enforceable and history is queryable — and a reader building the layer above
-should start from `pkg/knowledgepolicy` and the temporal constraint, and check
-whether the search-path separation blocks what they need.
+NornicDB suits an application that owns fact identity and corrections and
+wants the storage layer to enforce disjoint validity windows. A client
+needing exact replay of deleted content must account for the lifetime
+checks on the historical query.
 
 ## 12. Open Questions
 
-- **Will search ever meet MVCC?** The separation is stated as intentional; what
-  it would take to answer "what did the graph say about X last March" through the
-  search path rather than a point read is the question a memory client cares
-  about most.
-- **What sets `Q` and `R` in practice?** The anti-sycophancy behaviour is
-  entirely a function of the noise terms; the test pins `Q=0.05, R=50.0` in
-  manual mode, and what an automatic mode chooses was not traced.
-- **What consumes the knowledge-policy score?** The property-visibility tests
-  show it gates results; whether a client can inspect why something was filtered
-  was not established.
-- **Is the temporal constraint used by anything shipped?** It is validated and
-  indexed; no built-in query path that exploits it was found.
+- How do both overloads answer the same delete-and-recreate fixture on
+  Badger with identical retention settings?
+- When a future interval begins without a write, how quickly do text and
+  vector indexes converge on the newly valid node?
 
 ## Appendix: File Index
 
-**Temporal constraint and index** —
-`pkg/storage/badger_constraint_validation.go:164-200` (node validation), `:717`
-(edge validation), `pkg/storage/badger.go:36` (`prefixTemporalIndex`),
-`pkg/storage/badger_edge_constraint_validation_test.go:163`,
-`pkg/storage/constraint_validation.go`
+| Mechanism | Additional anchors |
+| --- | --- |
+| Namespace write and return filter | `pkg/storage/namespaced.go:126-144, 483-489, 1268-1282, 1326-1336` |
+| Version visibility and live identity | `pkg/storage/historical_read.go:292-356, 376-426`, `pkg/cypher/call_temporal.go:260-318` |
+| Text and vector admission | `pkg/search/text_catalog_continuation.go:512`, `pkg/search/vector_index_population.go:371` |
+| Access measurement | `pkg/knowledgepolicy/access_flusher.go:272-326`, `pkg/knowledgepolicy/on_access_runtime.go:44-74`, `pkg/knowledgepolicy/kalman_accumulator.go:10-104` |
+| Visibility and cleanup | `pkg/knowledgepolicy/scorer.go:227-267`, `pkg/storage/badger_deindex_enqueue.go:139-217` |
+| Audit wiring | `cmd/nornicdb/serve_audit.go:20-45`, `pkg/bolt/session_messages.go:185-189, 289, 418`, `pkg/cypher/statement_change.go:57-84`, `pkg/audit/audit.go:692` |
 
-**The two clocks** — `pkg/cypher/call_temporal.go`
-(`callDbTemporalAsOf` `:93-192`, the fast-path skip `:134`,
-`coerceOptionalMVCCVersion` `:269-286`, `temporalNodesByLabel` `:316-324`),
-`pkg/cypher/procedure_registry_builtin.go:256` (registration),
-`pkg/cypher/call.go:3952` (dispatch),
-`pkg/storage/badger_mvcc.go:1450` (`GetNodesByLabelVisibleAt`),
-`pkg/storage/badger_temporal_index.go:367`
-(`GetTemporalNodeAsOfInNamespace`),
-`pkg/cypher/temporal_procedures_test.go:120-161`
+**Recorded searches** from the repository root at this pin.
 
-**Recorded searches.** Run from a checkout at
-`5c03eb157216c421b234202f2a12587a81bd3706`.
-
-- **The system clock is not a decorative argument.**
-  `grep -rn "GetNodesByLabelVisibleAt" --include="*.go" pkg` — implementations on
-  `BadgerEngine`, `WALEngine`, `NamespacedEngine`, `AsyncEngine`, the
-  size-tracking and transaction wrappers, plus a benchmark. The Cypher call
-  reaches it only when a system version was supplied.
-- **The search arm does not.** `grep -n -i "current search paths are
-  intentionally separate" README.md` — `README.md:97`, unchanged.
-- **"Tritemporal" is a README word.** `grep -rniE "tri-?temporal" .
-  --exclude-dir=.git` — `README.md:78`, `:223`, `:232`, and nothing else.
-- **The third clock has no engine writer or reader.** `grep -rliE "asserted_?at" .
-  --exclude-dir=.git --exclude-dir=docs --exclude="*_test.go" --exclude="*.md"` —
-  `neural/scripts/generate_nornicdb_cypher_dataset.py` only; the same search over
-  tests alone finds seven `_test.go` files, and `pkg/cypher/call_temporal.go`
-  mentions no assertion or decision time.
-
-**Kalman / anti-sycophancy** — `pkg/knowledgepolicy/kalman_accumulator.go`
-(`ProcessKalmanMutation`), `kalman_anti_sycophancy_test.go`,
-`kalman_multiagent_test.go`, `pkg/filter/kalman.go`
-
-**Access and scoring** — `pkg/knowledgepolicy/access_accumulator.go`,
-`access_flusher.go`, `access_meta.go`, `scorer.go`, `scoring_filter.go`,
-`compiled_binding.go`, `resolver.go`, `inverse_decay_scenario_test.go`
-
-**Decay** — `pkg/temporal/decay_integration.go` (the pattern-to-decay mapping
-`:1-13`), `pattern_detector.go`, `relationship_evolution.go`
-
-**Audit and compliance** — `pkg/audit/audit.go` (the framework clause list
-`:3-19`), `pkg/compliance/`, `pkg/retention/`, `pkg/lifecycle/`
-
-**Vector index** — `pkg/search/hnsw_index.go` (the tombstone trade `:6-7`,
-`TombstoneRatio` `:619`), `pkg/qdrantgrpc/vector_index_cache.go`
-
-**Interfaces** — `pkg/bolt/`, `pkg/cypher/`, `pkg/graphql/`, `pkg/nornicgrpc/`,
-`pkg/qdrantgrpc/`, `pkg/mcp/`
-
-**MVCC** — `docs/user-guides/transactions.md`,
-`docs/user-guides/historical-reads-mvcc-retention.md`,
-`docs/user-guides/canonical-graph-ledger.md`
+```sh
+git grep -inE 'tri-?temporal|asserted_?at|IsCurrentTemporalNode|GetNodesByLabelVisibleAt'
+git grep -inE 'LogStatementChange|ProcessKalmanMutation|NewDecayIntegration|VisibilitySuppressed'
+git grep -inE 'rejected[_ -]?value|trust[_ -]?state|epistemic|human[_ -]?review|pending[_ -]?(approval|review)|review[_ -]?queue|tombstone|quarantin(e|ed)|unverified|verified[_ -]?fact|reject(ed|ion)[_ -]?(fact|claim|memory)'
+```
 
 ## History
+
+**2027-01-02** — [`04a8e161b6025023bb4eabc26b27b90932eaa7c3`](https://github.com/orneryd/NornicDB/commit/04a8e161b6025023bb4eabc26b27b90932eaa7c3) — 1,578 commits since September. The [historical query](#6-retrieval-mechanics) excludes deleted identities. The deprecated interval form retains both clocks. Node constraints accept composite keys and an open start. Bolt and HTTP emit statement audit records. Added `negative_eval`. The September reading missed the tenant isolation test, open ends, temporal filtering at index admission, the paper and the SciFact results. The [tests](#10-tests-evals-and-benchmarks) distinguish the deletion rules. Screening found 1 hook directory, 2 build-time execution surfaces and 8 floating dependencies. I ran no upstream code.
 
 **2026-09-16** — [`e917408d61c32eb537082e7c905a6b1c1d4ff951`](https://github.com/orneryd/NornicDB/commit/e917408d61c32eb537082e7c905a6b1c1d4ff951) — re-read after 58 commits. The bitemporal anchors are byte-identical at both commits, as are `pkg/audit/audit.go`, `pkg/mcp/auth.go` and the namespaced-storage test, so `bitemporal` needed no re-derivation. All three marks hold. `pkg/storage/namespaced.go` gained 109 lines and deleted none: six new read methods for the projected and embedding-free paths the search work in this window needed. Each was checked against the scope predicate rather than assumed — `GetNodeWithoutEmbeddings` and its batch form prefix the id going in and unprefix it coming out, the two prefix streams delegate to the already-scoped `StreamNodes`, and `StreamNodesByLabelProjected` skips any row failing `hasNodePrefix` before it reaches the visitor. A namespaced engine that grows a read surface is exactly where a scope mark decays, and here it did not. The audit call sites moved a few lines with their files and are updated. Nothing was installed, built or run.
 

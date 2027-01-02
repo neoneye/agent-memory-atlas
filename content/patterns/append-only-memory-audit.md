@@ -84,6 +84,8 @@ audit trails that disagree are worse than one.
 
 ### Every instance
 
+[NornicDB](../../systems/nornicdb/#9-reliability-safety-and-trust) checks its HTTP audit trail against the store. A test observes data before and after each statement and requires exactly 1 event with the matching hash and read or write action. A successful statement can belong to a transaction that rolls back. Record the final transaction outcome separately if a reader needs proof of commit.
+
 [kannaka-memory](../../systems/kannaka-memory/#9-reliability-safety-and-trust) derives the set of muted memories from the audit itself. A retraction appends the memory ID, a content hash, an optional correction ID, the actor, time, reason and the preceding line’s hash. Withdrawal appends a second decision. The test checks that the original file survives as a byte-for-byte prefix while the active set becomes empty. The chain covers retractions and withdrawals. Creation and deletion have a separate publication path.
 
 [Ember Bots](../../systems/ember-bots/#9-reliability-safety-and-trust) gives retry receipts and claim history different lifetimes. Kiln keeps 64 successful call receipts per worker. A [replay test](../../systems/ember-bots/#10-tests-evals-and-benchmarks) completes 66 assignments, counts 66 appended outcomes, then retries the first call after its receipt has gone. The assignment version rejects the replay and the history must stay at 66.

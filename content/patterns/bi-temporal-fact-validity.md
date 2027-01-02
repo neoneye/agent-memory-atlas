@@ -96,6 +96,8 @@ Most personal preferences do not need as-of queries.
 
 ### Every instance
 
+[NornicDB](../../systems/nornicdb/#6-retrieval-mechanics) shows why a migration test should delete a fact. The deprecated interval form of `db.temporal.asOf` can recover it at a saved commit while holding the validity date fixed. The query form checks that the same identity survives today. Even recreating the ID leaves the old traversal empty.
+
 [AgenticOS](../../systems/agenticos/#6-retrieval-mechanics) tests both clocks by holding the event date fixed. A correction empties the old interval and writes a replacement over its former extent. Searching with an earlier `known_at` selects the revision preserving the old end and status. The headcount fixture requires 20 before the correction, 22 after it and an empty answer in the gap before the next observation. An undated start qualifies for present recall but fails the dated predicate.
 
 The `bitemporal` mark asks only that validity time be tracked separately from
@@ -395,12 +397,10 @@ thing to settle when a system claims one:
   during recall, and recall sorts by it. That is recency, not assertion.
 - **Three columns, two axes.** [memv](../../systems/memv/) carries `valid_at`,
   `invalid_at` and `expired_at`: an interval on one clock and an end on the other.
-- **Claimed, not built.** [NornicDB](../../systems/nornicdb/)'s README advertises
-  "tritemporal facts". Its temporal procedures take one interval, named by two
-  property names the caller chooses, and an MVCC version: two axes per call. The
-  third is an `asserted_at` property in a user guide's example schema, written by
-  the user's own Cypher and read by no engine code, and the guide's examples set
-  it to the same `datetime()` as `valid_from` in the same committing statement.
+- **A timestamp in the application schema.** [NornicDB](../../systems/nornicdb/)
+  declares `asserted_at` as a required timestamp in its example ledger.
+  The application decides how to query it. The interval procedure selects
+  by validity and commit version.
 - **Said, but not queryable.** [Utopia](../../systems/utopia/) carries
   `attested_from` and `attested_to`: the date of the *document* that attested the
   fact, set at insert, moved only earlier when the same assertion is observed

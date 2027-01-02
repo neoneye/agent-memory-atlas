@@ -33184,32 +33184,27 @@ describes is not a mechanism the code runs</td>
 </tr>
 <tr>
 <td><a href="../systems/nornicdb/"><code>nornicdb</code></a></td>
-<td>A graph node or edge with properties and an optional vector, under a
-Neo4j-compatible model</td>
-<td>Badger with MVCC snapshot isolation, an HNSW vector index and
-prefixed key spaces per index type</td>
-<td>Cypher — including temporal procedures that take a validity instant
-and an MVCC commit version independently — plus hybrid graph and vector
-search, with knowledge-policy scoring applied as a visibility
-filter</td>
-<td>Transactional, anchored to an MVCC version, with declarable
-constraints including a TEMPORAL kind</td>
-<td>MVCC versions with a retained floor; pruning keeps the head and
-fails historical reads below it</td>
-<td>A namespace component in every storage key prefix, plus
-multi-database separation</td>
-<td>Bolt and Cypher for Neo4j clients, gRPC, GraphQL, a
-Qdrant-compatible endpoint and MCP</td>
-<td>Access accumulation and flushing, decay driven by temporal access
-patterns, retention and replication</td>
-<td>A confidence property filtered through a per-property Kalman filter
-that dampens single-measurement spikes</td>
-<td>Validity can be declared and enforced as a constraint, and a single
-query can fix both clocks — what was recorded then about what was true
-then</td>
-<td>The hybrid and vector search arm is current-state only by design, so
-the two clocks are reachable from Cypher and not from the search path a
-memory client is most likely to use</td>
+<td>A graph node or relationship with properties. Applications can
+represent each validity interval with a separate FactVersion</td>
+<td>Badger with MVCC history, temporal indexes and namespaced IDs</td>
+<td>Cypher over retained graph history, a deprecated two-clock interval
+lookup and current BM25 and vector indexes</td>
+<td>TEMPORAL NO OVERLAP checks intervals for a single or composite
+key</td>
+<td>The historical query excludes deleted identities and their
+predecessors after ID reuse. The interval lookup can select pre-delete
+versions</td>
+<td>NamespacedEngine checks stored ID prefixes before returning local
+IDs</td>
+<td>Cypher over Bolt and HTTP, with MCP, GraphQL and gRPC adapters</td>
+<td>Access metadata flushing, decay scoring, suppression and index
+cleanup</td>
+<td>Optional Kalman smoothing per property and score-based
+visibility</td>
+<td>A composite key can enforce separate timelines for each subject and
+predicate</td>
+<td>A historical traversal can lose a previously visible fact after
+deletion even with the same time argument</td>
 </tr>
 <tr>
 <td><a href="../systems/notarium/"><code>notarium</code></a></td>
@@ -52335,7 +52330,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>763 of 1103:</em> <a
+<p><em>764 of 1103:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -52861,7 +52856,8 @@ href="../systems/nodedb/"><code>nodedb</code></a>, <a
 href="../systems/nodedb-lite/"><code>nodedb-lite</code></a>, <a
 href="../systems/nooa-memory/"><code>nooa-memory</code></a>, <a
 href="../systems/noosphere-lite-mcp/"><code>noosphere-lite-mcp</code></a>,
-<a href="../systems/notarium/"><code>notarium</code></a>, <a
+<a href="../systems/nornicdb/"><code>nornicdb</code></a>, <a
+href="../systems/notarium/"><code>notarium</code></a>, <a
 href="../systems/nougenshards/"><code>nougenshards</code></a>, <a
 href="../systems/nova-ai/"><code>nova-ai</code></a>, <a
 href="../systems/nram/"><code>nram</code></a>, <a
@@ -53146,7 +53142,7 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-763 repositories of
+764 repositories of
 1103 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together

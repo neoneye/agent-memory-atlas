@@ -3974,6 +3974,8 @@ mark: `provisional` is counted by every health surface and filtered by no query,
 `when` is a validity range nothing reads, and a review verdict lands in a memo
 rather than on the node it judged — see [growmos](../systems/growmos/).
 
+[NornicDB](../systems/nornicdb/#6-retrieval-mechanics) separates the lifetime of a graph identity from the validity of the fact it represents. A fixed historical traversal can lose an edge after deletion even when its endpoints survive. Reusing the edge ID does not restore that traversal.
+
 **Memary** is the family's minimum viable
 member and the clearest one to read: a LlamaIndex graph, plus forty lines that
 count how often each entity has been mentioned — the smallest complete instance of

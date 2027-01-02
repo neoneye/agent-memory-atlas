@@ -1889,12 +1889,12 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 
 ### [`nornicdb`](../systems/nornicdb/)
 
-- Best idea: `ConstraintTemporal` — validity declared as a schema constraint over `(key, valid_from, valid_to)` and enforced at write time, so a node cannot claim a temporal label without the fields. Everywhere else in this atlas validity is a convention two queries must remember to share.
-- Biggest risk: "search remains current-state focused: current search paths are intentionally separate from historical MVCC state" — `CALL db.temporal.asOf` takes a validity instant and an MVCC commit version independently, so a Cypher client has both clocks, and the hybrid and vector arm a memory client is most likely to call has neither.
-- Most reusable component: `kalman_anti_sycophancy_test.go` and the filter behind it — fifty measurements of 0.6, one 0.99 asserted to stay under 0.8, then recovery, so an agent agreeing enthusiastically with itself cannot ratchet a confidence score.
-- Maturity impression: 780,000 lines of Go with forty-plus packages, MVCC snapshot isolation, Bolt/Cypher/gRPC/GraphQL/Qdrant/MCP surfaces, and an audit module citing GDPR, HIPAA, FISMA, SOC2 and SOX by clause rather than by name.
-- Study when: you are building the memory layer and want validity enforceable and history queryable underneath it.
-- Do not copy when: you expected a memory product — nothing here decides what to remember or resolves a contradiction.
+- Best idea: `TEMPORAL NO OVERLAP` can group by a composite key. An address history can enforce one home address at a time without excluding a work address.
+- Biggest risk: the query form of `db.temporal.asOf` excludes deleted identities even at a cutoff before deletion. The deprecated interval form can return a deleted fact at a saved commit.
+- Most reusable component: `temporal_history_query_test.go` holds the cutoff fixed through deletion and ID reuse, with a successful traversal as the control.
+- Maturity impression: separate tests cover constraint installation over existing data, history pruning, search index admission and the correspondence between audit actions and stored changes.
+- Study when: you need to distinguish the date a fact applied from the date it entered the graph.
+- Do not copy when: a past traversal must always reproduce the same results after a later deletion.
 
 ### [`engraphis`](../systems/engraphis/)
 - Best idea: approval is a different kind of caller. `POST /dashboard/review/approve` cannot be reached by a bearer token — it needs the HttpOnly browser session and a per-session CSRF value — so an agent that can call every other tool structurally cannot bless its own memory, and it must supply a written reason.
