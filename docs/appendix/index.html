@@ -22898,36 +22898,74 @@ by key. The licence is non-commercial with no rider on analysis. Screen:
 0 auto-run, 0 build-time exec, 0 inside cooldown, 1 unpinned surface
 (four git requirements, two without a commit); nothing installed, built
 or run.</li>
-<li><strong><code>davidondrej/cloudroom</code> was examined and has no
-report: its one memory, the Director's lessons, is stored and edited by
-a hosted website whose code is not in the tree.</strong> Apache-2.0,
-with the GUI's MIT notice from BB retained in <code>NOTICE</code>, at <a
-href="https://github.com/davidondrej/cloudroom/commit/1e88bd85682e96079c5befe6a5dbc842b33b4e51"><code class="commit-id" title="1e88bd85682e96079c5befe6a5dbc842b33b4e51">1e88bd85…</code></a>,
-17 December 2026, 263 commits since 17 September 2026; the repository
-was published as <code>cloudroom-core</code> before its rename. It runs
-Claude Code, Codex, Pi and OpenCode in sandboxes from a Rust core of
-70,392 lines under <code>core/src</code> and a TypeScript GUI with about
-sixty plugins. The Director plugin keeps lessons, each holding the
-user's exact words beside the Director's reading of them, a
-<code>general</code>, <code>project</code> or <code>thread</code> scope,
-a <code>disabled</code> flag and an <code>auto</code> flag for lessons
-the Director saved itself through
-<code>room-cli director learn correct --auto</code>
-(<code>gui/plugins/director/src/learn.ts:61-73</code>,
-<code>gui/plugins/director/server.ts:2278</code>, <code>:2343</code>).
-Every read, teach, update, forget and seed goes to
-<code>/api/desktop/director</code> on cloudroom.dev, and the plugin
-keeps only the returned record in its key-value store; with nobody
-signed in it has no lessons
-(<code>gui/packages/sdk/src/areas/cloudroom.ts:612</code>,
-<code>gui/plugins/director/server.ts:554-627</code>). The open side is
-the prompt: <code>lessonsDelta</code> sends every active lesson once,
-newest first, then only added, edited or removed ones by id so the
-prefix cache survives, and it renders the scope as a label for the model
-rather than filtering on it
-(<code>gui/plugins/director/src/prompt.ts:20-60</code>). Searched:
-<code>git grep -n -E 'api/desktop/director'</code> finds the SDK comment
-and two plugin comments and no route handler.</li>
+<li><a id="cloudroom"></a><strong><code>davidondrej/cloudroom</code>
+lets the Director carry lessons between threads.</strong> I read GUI
+v232 and core 0.1.189 at <a
+href="https://github.com/davidondrej/cloudroom/commit/57d2e5abf3e338b0f6936f0afa72036791be98e3"><code class="commit-id" title="57d2e5abf3e338b0f6936f0afa72036791be98e3">57d2e5ab…</code></a>
+on 2027-01-02 (Apache-2.0, BB’s MIT notice in <code>NOTICE</code>). The
+public code shows which lessons reach the model. The hosted service
+decides what a correction or deletion changes in the account, so
+Cloudroom has no standalone report.
+<ul>
+<li><strong>Where a correction lands.</strong> The desktop plugin sends
+<code>teach</code> for corrections, edits and forgetting. Even the
+fallback when <code>save_scan</code> fails sends <code>teach</code> with
+event <code>seed</code> (<a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/server.ts#L2436-L2446"><code>server.ts</code></a>).
+The <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/apps/server/src/services/cloudroom/routes.ts#L838-L849">desktop
+route</a> forwards the request to <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/apps/server/src/services/cloudroom/sandboxes.ts#L3158-L3163"><code>/api/desktop/director</code></a>
+via the <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/apps/server/src/services/cloudroom/sandboxes.ts#L1615-L1621">account
+client</a>. In a cloud thread the <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/core/src/session/director.rs#L30-L46">Rust
+handler</a> forwards the CLI arguments and session to the website. I
+found no implementation of the hosted lesson store with
+<code>git grep -niIE 'lesson|save_scan|api/(desktop|core)/director'</code>
+across the checkout.</li>
+<li><strong>How long a correction can take to arrive.</strong> The
+plugin <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/server.ts#L676-L689">caches
+the response</a> under <code>learned</code> with the account ID. <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/server.ts#L715-L734"><code>learned(true)</code></a>
+can reuse a copy under 10 minutes old even on a scheduled ping. If a
+refresh fails it can keep using an older copy. A change made on another
+device can therefore take longer than 10 minutes to reach a prompt. My
+17 December entry overstated the network dependency. At the <a
+href="https://github.com/davidondrej/cloudroom/blob/1e88bd85682e96079c5befe6a5dbc842b33b4e51/gui/plugins/director/server.ts#L596-L608">December
+pin</a> I described every read as a website request, overlooking the
+cache.</li>
+<li><strong>Which lessons apply?</strong> Suppose the Director learns
+“run tests before pushing” for project A. For a stopped thread in
+project B, <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/server.ts#L2171-L2194"><code>discover</code></a>
+excludes that lesson before asking for a match. It takes up to 40 active
+lessons that are general or match the project name or thread ID. A <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/server.ts#L1903-L1922">fresh
+Director ping</a> focused on B passes the whole lesson list to <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/src/prompt.ts#L20-L60"><code>lessonsDelta</code></a>.
+The model sees the rule labelled “project A”. Later pings send changes
+by ID, including a removal line for a paused or forgotten lesson.</li>
+<li><strong>Which text counts as the rule?</strong> In
+<code>room-cli director lessons --compact</code>, a taught lesson
+favours <code>meaning</code>, the Director’s interpretation. For a
+lesson kept from a scan card, <code>words</code> holds the rule and
+<code>meaning</code> can hold an observation. <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/src/scan.ts#L426-L443">The
+formatter</a> recognises those lessons by matching scope, target and
+text against kept items in the <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/server.ts#L466-L474">10
+most recent scans</a> (<code>src/scan.ts:11</code>). Once the matching
+card drops out, the same lesson can display the observation instead.
+Automatic lessons carry their own <code>auto</code> flag and keep using
+<code>words</code>. I read the <a
+href="https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/src/scan.test.ts#L59-L88">formatter
+tests</a> for paused and kept lessons. The screen found 0 auto-run
+surfaces, 2 build-time hooks, 11 dependency files inside the cooldown
+and 104 unpinned surfaces. I installed and ran nothing from
+Cloudroom.</li>
+</ul></li>
 <li><strong><code>veersaraf/forgetting-bench</code> was examined and has
 no report, because it measures the thing rather than being it — and its
 measurements are worth carrying anyway.</strong> MIT, Python, 3,304

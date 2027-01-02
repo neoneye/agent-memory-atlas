@@ -5702,6 +5702,16 @@ per project, but [the search reads the active session](https://github.com/Baryce
 in the same project creates a separate ledger. Its search starts with neither
 version of the handoff.
 
+**[Cloudroom](../appendix/#cloudroom) separates moving a conversation from learning a rule.**
+When a coding task moves to the cloud, [Teleport](https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/core/src/session/teleport.rs#L876-L888)
+records the native conversation ID, file path and queued prompts together,
+then schedules that conversation to resume. A different thread can benefit
+from the work through the Director. Its [mini-scan](https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/src/scan.ts#L501-L510)
+asks the model to infer habits from messages across threads. The Director
+can save a project rule and [use it to offer help](https://github.com/davidondrej/cloudroom/blob/57d2e5abf3e338b0f6936f0afa72036791be98e3/gui/plugins/director/server.ts#L2171-L2194)
+when another agent stops with a question. The rule can be wrong even when
+the conversation that suggested it was copied perfectly.
+
 **One caveat, from the excluded pile rather than from this list.** The boundary is
 about what the window *is*, not about how carefully it is maintained, and the
 best-argued forgetting mechanism this atlas has read belongs to a system on the
